@@ -53,3 +53,50 @@ g 800  69.3 s beauty  80.5 s total
 take: hid set cards ['tommy_c25_ladle_tap', 'tommy_c25_ladle_tap_decal']
 take: built camp_close_tank in 4.7 s
 01:20.117  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0785.png'
+01:34.268  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0785.png'
+g 785  72.0 s beauty  86.0 s total
+02:41.684  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0786.png'
+02:52.277  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0786.png'
+g 786  67.5 s beauty  78.0 s total
+03:57.727  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0787.png'
+04:07.989  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0787.png'
+g 787  65.5 s beauty  75.7 s total
+05:12.466  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0788.png'
+05:22.647  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0788.png'
+g 788  64.5 s beauty  74.7 s total
+06:26.747  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0789.png'
+06:37.143  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0789.png'
+g 789  64.1 s beauty  74.5 s total
+07:40.968  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0790.png'
+07:51.323  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0790.png'
+g 790  63.9 s beauty  74.2 s total
+08:56.695  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0791.png'
+09:07.482  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0791.png'
+g 791  65.4 s beauty  76.2 s total
+10:11.754  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0792.png'
+10:21.975  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0792.png'
+g 792  64.3 s beauty  74.5 s total
+11:25.480  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0793.png'
+11:36.265  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0793.png'
+g 793  63.6 s beauty  74.3 s total
+12:40.282  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0794.png'
+12:50.792  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0794.png'
+g 794  64.1 s beauty  74.5 s total
+13:53.249  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0795.png'
+14:03.754  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0795.png'
+g 795  62.5 s beauty  73.0 s total
+15:08.125  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0796.png'
+15:18.194  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0796.png'
+g 796  64.4 s beauty  74.4 s total
+16:20.364  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0797.png'
+16:30.379  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0797.png'
+g 797  62.2 s beauty  72.2 s total
+17:32.228  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0798.png'
+17:42.099  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0798.png'
+g 798  61.9 s beauty  71.7 s total
+18:43.747  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0799.png'
+18:53.728  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0799.png'
+g 799  61.7 s beauty  71.6 s total
+19:56.332  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/beauty/f_0800.png'
+20:06.503  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s26/work/shade/f_0800.png'
+g 800  62.7 s beauty  72.8 s total

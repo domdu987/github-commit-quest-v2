@@ -127,3 +127,6 @@ g 2091  90.7 s beauty  113.4 s total
 01:41:51.109  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2092.png'
 01:42:12.416  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2092.png'
 g 2092  89.1 s beauty  110.3 s total
+00:01.376  cycles           | WARNING CUEW initialization failed: Error opening the library
+take: hid set cards ['general25_march_flag', 'general25_march_flag_decal']
+take: built street_close_tail in 1.1 s
