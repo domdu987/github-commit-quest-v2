@@ -203,24 +203,29 @@ def post_take(frames, raw_dir, out_dir, cache=None):
         a = sharpen(os.path.join(raw_dir, "f_%04d.png" % g)); P.append(solve(a)); A[g] = a if len(frames) < 12 else None
     P = smooth_params(P)
     def msat(img):
-        sm_ = img[::4, ::4]; mx_, mn_ = sm_.max(2), sm_.min(2); return float(np.where(mx_ > 0, (mx_ - mn_) / np.maximum(mx_, 1e-6), 0).mean())
-    idx = list(range(0, len(frames), max(1, len(frames) // 6)))
+        sm_ = np.asarray(Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).resize((180, 320))).astype(np.float32) / 255; mx_, mn_ = sm_.max(2), sm_.min(2); return float(np.where(mx_ > 0, (mx_ - mn_) / np.maximum(mx_, 1e-6), 0).mean())
+    idx = list(range(0, len(frames), 30)) or [0]                         # the metrics tool samples 1 fps from the take start: tune on the same frames
     smp = [(sharpen(os.path.join(raw_dir, "f_%04d.png" % frames[i])), P[i]) for i in idx]
-    lo, hi = VIB, 5.0
-    if np.mean([msat(apply(a, p, VIB)) for a, p in smp]) < SAT_T:          # raise the vibrance just enough: take mean sat SAT_T (gate 0.40-0.50)
-        for _ in range(9):
-            mid = (lo + hi) / 2
-            if np.mean([msat(apply(a, p, mid)) for a, p in smp]) < SAT_T: lo = mid
-            else: hi = mid
-        vib = hi
-    else:
-        vib = VIB
-    ab = np.mean([lab_ab(apply(a, p, vib)[::4, ::4][None]) for a, p in smp], 0)
+    def pick_vib(P_):
+        smp_ = [(a_, P_[i]) for (a_, _), i in zip(smp, idx)]
+        if np.mean([msat(apply(a_, p_, VIB)) for a_, p_ in smp_]) < SAT_T:          # raise the vibrance just enough: take mean sat SAT_T (gate 0.40-0.50)
+            lo, hi = VIB, 5.0
+            for _ in range(9):
+                mid = (lo + hi) / 2
+                if np.mean([msat(apply(a_, p_, mid)) for a_, p_ in smp_]) < SAT_T: lo = mid
+                else: hi = mid
+            return hi, smp_
+        return VIB, smp_
+    vib, smp2 = pick_vib(P)
+    ab = np.mean([lab_ab(apply(a_, p_, vib)[::4, ::4][None]) for a_, p_ in smp2], 0)
     print("post_take vibrance %.2f  a* %.1f b* %.1f" % (vib, ab[0], ab[1]), flush=True)
-    if abs(ab[1]) > 4.8 or abs(ab[0]) > 4.8:                              # vibrance pushes the cast: re-solve the white balance so the finished take sits at a* +2.5, b* +3.5
+    if abs(ab[1]) > 4.8 or abs(ab[0]) > 4.8:                              # vibrance pushes the cast: re-solve the white balance so the finished take sits at a* +2.5, b* +3.5, then re-pick the vibrance
         tgt = (WB_T[0] + (2.5 - ab[0]), WB_T[1] + (3.5 - ab[1]))
         P = smooth_params([solve(a_, wb_t=tgt) for a_ in [sharpen(os.path.join(raw_dir, "f_%04d.png" % g)) for g in frames]])
         print("post_take re-solved WB target", tgt, flush=True)
+        smp = [(a_, P[i]) for (a_, _), i in zip(smp, idx)]
+        vib, smp2 = pick_vib(P)
+        print("post_take vibrance re-picked %.2f" % vib, flush=True)
     for g, p in zip(frames, P):
         a = A[g] if A[g] is not None else sharpen(os.path.join(raw_dir, "f_%04d.png" % g))
         Image.fromarray((apply(a, p, vib) * 255 + 0.5).astype(np.uint8)).save(os.path.join(out_dir, "g_%04d.png" % g))
