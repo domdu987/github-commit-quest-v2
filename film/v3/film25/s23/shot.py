@@ -17,7 +17,7 @@ V = 0.10                                                 # D / frame (3 D/s: the
 YAW = 90.0                                               # tank heading (deg): north, along the free lawn west of the trench
 REAR, GAP = -19.8, 1.3
 WALL_D = 6.5
-PHI = 14.0                                               # view direction: PHI deg left of the travel direction (the pair marches screen-right and away)
+PHI = 6.0                                               # view direction: PHI deg left of the travel direction (the pair marches screen-right and away)
 
 
 class Take(D.Rig):
@@ -48,8 +48,8 @@ class Take(D.Rig):
         dist = 5.0 - 0.7 * w
         loc = P - self.ud * dist + Vector((0, 0, 0.9))
         right = self.ud.cross(Vector((0, 0, 1))).normalized()
-        look = P + Vector((0, 0, 2.7)) + right * 0.2 + self.ud * 1.0
-        return (loc, look), 30.0
+        look = P + Vector((0, 0, 2.5)) + right * 0.0 + self.ud * 1.0
+        return (loc, look), 23.0
 
     def gen_pose(self, g):
         ph = (g - G0) / 24.0

@@ -1,7 +1,7 @@
-take.mkv (1 fr)                        luma 0.506 p1 0.079 p99 0.914 lc 0.0312 sat 0.418 chroma 26.7 a -1.8 b +5.6 p98 0.90 blue 0.39 warm 0.39 neut 0.09 M 73  PASS  (guides off: lc,chroma,warm_frac)
+take.mkv (1 fr)                        luma 0.512 p1 0.085 p99 0.872 lc 0.0264 sat 0.434 chroma 27.9 a -3.5 b +6.6 p98 0.95 blue 0.40 warm 0.27 neut 0.17 M 73  MISS  (guides off: p1,p99,lc,chroma,warm_frac)
 
 --- jitter ---
-overall median jitter px 1.23
+overall median jitter px 0.86
 
 --- qa_auto ---
 # QA_AUTO PASS  (take.mkv, 36 frames, 30.00 fps, g 676-711)
