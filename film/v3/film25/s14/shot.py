@@ -33,7 +33,7 @@ def model_pos(g):
 def build(rig):
     rig.set_look(True); rig.open_shell(floor_col=(0.30, 0.12, 0.07))
     rig.eng = rig.actor("eng", "engineer25")
-    rig.backdrop((TC[0], 51.0, 0.0), -90.0, w=30.0, h=14.0, col=(0.46, 0.41, 0.36), name="wall")
+    rig.backdrop((TC[0], 51.0, 0.0), -90.0, w=30.0, h=14.0, col=(0.52, 0.26, 0.16), name="wall")
     for ob in F.bpy.data.objects:
         if ob.name in ('gantry', 'chart_wood') and ob.name == 'gantry': ob.visible_shadow = False
 
