@@ -20,3 +20,4 @@ All 18 plan rows delivered as 16 takes (633 frames). Deviations: no 6-frame hand
 | s68 (row 68-70) | g 2009-2092 | 63 s | take.mkv (3 fr) luma 0.505 p1 0.099 p99 0.923 lc 0.0403 sat 0.416 chroma 26.0 a +1.1 b +5.5 p98 0.95 blue 0.37 warm 0.56 neut 0.15 M 80 PASS (guides off: p1,chroma) |
 | s67 (row 67) | g 1961-2008 | 30 s | take.mkv (2 fr) luma 0.483 p1 0.054 p99 0.697 lc 0.0378 sat 0.414 chroma 23.3 a +1.2 b +1.3 p98 1.00 blue 0.42 warm 0.51 neut 0.07 M 69 PASS (guides off: p99,lc,chroma) |
 | s23 (row 23) | g 676-711 | 57 s | take.mkv (1 fr) luma 0.512 p1 0.085 p99 0.880 lc 0.0266 sat 0.434 chroma 28.8 a -4.0 b +2.8 p98 0.93 blue 0.43 warm 0.24 neut 0.15 M 77 PASS (guides off: p1,p99,lc,warm_frac) |
+| s14 (row 14) | g 353-395 | 77 s | take.mkv (1 fr) luma 0.499 p1 0.153 p99 0.818 lc 0.0270 sat 0.303 chroma 19.3 a +1.0 b +4.1 p98 0.69 blue 0.29 warm 0.68 neut 0.18 M 65 MISS (guides off: p1,p99,lc,chroma,sat_p98) |
