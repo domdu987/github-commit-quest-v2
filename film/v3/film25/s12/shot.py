@@ -63,8 +63,7 @@ def acts(g):
     base = pr.get("angle", -82)
     since = g - PING
     if since >= 0:                                                                # ping: the stick whirls (helmet spins ~1.5 turns) then wobbles
-        w = min(1.0, since / 10.0)
-        pr["angle"] = round(base - 540 * (1 - (1 - w) ** 2) + 12 * math.exp(-max(0, since - 10) / 5.0) * math.sin(since * 1.5), 2)
+        pr["angle"] = round(base + 48 * math.exp(-since / 7.0) * math.sin(since * 1.9), 2)          # the stick whips round and wobbles; the helmet stays up in the sky
         tc["squash"] = [1.05, 0.95] if since < 3 else [1.0, 1.0]
         tc["expr"] = "shocked"
     else:
