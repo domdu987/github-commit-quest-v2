@@ -26,6 +26,18 @@ JUN = (1.90, 0.60)
 CAM = (0.60, -2.60, 2.80)                                  # 11-28 fix pass: z 2.80 (eye level).  At 0.95 the rider ran THROUGH the junior's head; at 1.75 (integration) he still ran ON it (k30: his foot on the junior's crown, the roof he ran on hidden behind the head, final-tier gate still).  From 2.80 the roofs are seen from above, mid-frame, and the junior's head sits well below them
 
 
+def _launch_fix(tk):
+    """review 11-29: gait9.roof_run keeps both start feet planted (the far foot until 0.16 s before the first landing)
+    while the root already leaps away; Seq.pose then drops the hip to keep reaching them until they are out of reach,
+    and the hip pops back up (the figure sank into / behind the car for 4-9 frames, then jumped up in one frame).
+    The take starts on the launch, so both start stances end at t = 0 and the feet swing through the first flight."""
+    for key in ("n", "f"):
+        st = tk.feet[key]
+        if st and st[0][0] <= 0.0 < st[0][1]:
+            st[0] = (-0.25, 0.0, st[0][2], st[0][3])
+    return tk
+
+
 def setup(F):
     L.prep(F, alarm=True)
     L.nudge_cone(F)
@@ -40,7 +52,7 @@ def frame(F, g, t, u):
     tau = tt - t0
     jm, jn = F.c_james, F.c_jun
     a, b = L.C_(G, *JAMES_A), L.C_(G, *JAMES_B)
-    tk = L.take_cached(F, "james", lambda: L.roof_take(F, jm, a, b, stride=2.10, speed=8.8))
+    tk = L.take_cached(F, "james", lambda: _launch_fix(L.roof_take(F, jm, a, b, stride=2.10, speed=8.8)))   # review 11-29
     d = (b - a); d.z = 0.0; d.normalize()
     run_end = tk.dur - 0.45
     L.seq_put(F, jm, tk, min(t - t0 + 0.05, tk.dur), a, d, view="side", upd=dict(expr="terrified", blink=0, visor="down", gaze=(-1.4, 0.0) if tau > run_end else (0.0, 0.0)))

@@ -24,6 +24,18 @@ PPD = {"c_james": 360}
 P0, P1 = (9.00, 2.50), (14.20, -1.00)                         # corner frame: the SUV l2_b's east edge -> over the gap -> l1_a's roof
 
 
+def _launch_fix(tk):
+    """review 11-29: gait9.roof_run keeps both start feet planted (the far foot until 0.16 s before the first landing)
+    while the root already leaps away; Seq.pose then drops the hip to keep reaching them until they are out of reach,
+    and the hip pops back up (the figure sank into / behind the car for 4-9 frames, then jumped up in one frame).
+    The take starts on the launch, so both start stances end at t = 0 and the feet swing through the first flight."""
+    for key in ("n", "f"):
+        st = tk.feet[key]
+        if st and st[0][0] <= 0.0 < st[0][1]:
+            st[0] = (-0.25, 0.0, st[0][2], st[0][3])
+    return tk
+
+
 def setup(F):
     L.prep(F, alarm=True)
     L.nudge_cone(F)
@@ -37,7 +49,7 @@ def frame(F, g, t, u):
     tau = tt - t0
     jm = F.c_james
     a, b = L.C_(G, *P0), L.C_(G, *P1)
-    tk = L.take_cached(F, "james", lambda: L.roof_take(F, jm, a, b, stride=2.20, speed=9.4))
+    tk = L.take_cached(F, "james", lambda: _launch_fix(L.roof_take(F, jm, a, b, stride=2.20, speed=9.4)))   # review 11-29
     d = (b - a); d.z = 0.0; d.normalize()
     sw = Vector((d.y, -d.x, 0.0))                              # the side of his line away from the lens' look (south-west)
     if sw.dot(G.n) > 0: sw = -sw

@@ -224,3 +224,41 @@ Gate: 37 frames at final tier 720x1280 (`run_ep.py --frames ... --tag gate`, 4 p
 Final-render estimate from the gate (scratchpad `wk/estimate.py`): A 24 shots / 1152 f, gate 49-107 CPU s (median 73), steady ~66;
 B 9 / 441 f, 33-98 (median 41), steady ~40; C1 4 / 183 f, 0.5-8 CPU s.  Scene 02 = 26-30 CPU h = 6.9-8.0 h wall on 4 workers.
 Draft 360x640 complete again: 1776 / 1776, every shot's sig matches its current module.
+
+## SCENE 02 FINAL RENDER AND CONFORM (2026-11-28 17:07 -> 11-29 00:41)
+- Render: `run_ep.py --scene sc02 --tier final --size 720x1280`, 1776 / 1776 frames, every sig matching its module. Wall 7.4 h in two runs
+  (17:07-20:20, a container restart stopped it at 977 frames; resumed 20:25-00:38 with --spawn 4, no worker deaths). Logged 28.9 CPU h for
+  the frames (A 1152 f x 72.6 s, B 441 f x 44.9 s, C1 183 f x 2.3 s) + 0.3 CPU h of stage builds. Peak memory of the render cgroup 10.6 GB
+  in the resumed run (limit 14.3 GB; the first run peaked at 13.7 GB with the 1140-ppd S035 rasters).
+- Conform (scene alone, no hook frames): `finish_ep.py comp --worker i/4` x4, then `finish_ep.py video --scene sc02 --tier final --size 720x1280
+  --ass ../audio/captions_ep1.ass --out out/DZ09_EP1_sc02_916_v1.mp4` (the 55 scene captions are identical in captions_ep1.ass and
+  captions_ep1_new.ass), `finish_ep.py sheet ... --sheet-u 0.5 --sheet out/sc02_final_sheet.png`.
+- Measured on the mp4: 1776 frames, 74.000 s, 720x1280, 24 fps; first frame = S025 f_0001 (PSNR 38.3 dB); every frame matches its comp frame
+  above the captions (PSNR min 34.7, median 38.4 dB); no black frames, min mean luma 34.6; the red flash is frame 1194 only; captions 55 / 55,
+  start/end within 8 ms of narr_ep1_timing.json; audio -14.0 LUFS, true peak -1.9 dBTP, LRA 3.8, gain -0.90 dB on mix_sc02.wav, lag 0 ms
+  against narr_ep1.wav from film 53.333 s. Check script: scratchpad wk/check_final.py.
+
+## INDEPENDENT REVIEW OF THE SCENE 02 FINAL (2026-11-29 00:44 -> 01:55)
+Reviewer did not make the shots. Looked at: both sides of all 36 cuts (full size), every 0.5 s frame (action / vehicle shots
+full size, close-ups and inserts at half size), all 36 S054 frames (head crops), frame-by-frame strips where frame differences jumped.
+- **Defect found and fixed: figures sinking at the start of a roof run.** `gait9.roof_run` keeps both start feet planted (the far
+  foot until 0.16 s before the first landing) while the root already leaps; `Seq.pose` lowers the hip to keep reaching them until they
+  are out of reach, then the hip pops back. On screen: S055 the rider sank behind / into the dark sedan for k1-k9 (hip down 3.9 D) and
+  popped onto its roof at k10; S056 James dipped k2-k4 (1.5 D) and jumped up at k5; S057 junior and rider dipped k2-k5 (0.6 / 0.9 D).
+  Fix (`review 11-29` in s055.py, s056.py, s057.py only, a local `_launch_fix` on the take; gait9 and s050.py untouched): both start
+  stances end at t = 0, the feet swing through the first flight. Checked by logging the hip per frame (scratchpad `rev2/dbg/hippop.py`:
+  launch dips gone, only 1-2 frame landing bobs of 0.2-0.4 D remain), draft frames, then the final frames in the mp4.
+  S060's over-the-boot infected has the same take but its `hip` is overridden in the shot, and he is behind the taxi then: no visible effect.
+  S059 crowd takes: 1-frame 0.24 D dips on 20-50 px figures (not fixed). Takes built anew every frame (S050, S053 Kong) are not covered by the log.
+- Re-render: `run_ep.py --scene sc02 --shots S055,S056,S057 --tier final --size 720x1280 --spawn 4` (118 frames, 01:13-01:41, no
+  restarts; S055 31.4, S056 46.2, S057 34.7 CPU s a frame), `finish_ep.py comp --frames 1462:1580 --worker i/4`, `finish_ep.py video`
+  (same command and output name as above), sheet again. Pre-fix file kept: `out/DZ09_EP1_sc02_916_v1_prefix.mp4`. New mp4: 1776 frames,
+  74.000 s; against the pre-fix mp4 only frames 1449-1559 differ (outside S055-S057 only S054 k24/k35/k36 at PSNR 44.8 = encoder);
+  audio decodes bit-identical; -14.0 LUFS, -1.9 dBTP. Old final frames of S055-S057 and the original modules: scratchpad `rev2/`.
+- Weak points seen, not changed: S050 k13->k14 the standing cutter jumps into Kong's hands in one frame; S049 puts Kong at frame right
+  while S046 / S050-S052 have him at frame left (screen-direction flip, as the plan wrote S049); S055 k39 junior's face half cut at the
+  left edge; S040 a large dark unreadable mass top centre and no alarm car / driver visible (plan); S059 (mean luma 36), S057, S039, S041
+  darker than the hook's darkest tenth; S035 / S041 / S048 softer (macro depth of field).
+- Audio by measurement (stems = mix up to the common limiter gain): per-second speech margin over the bed min 10.3 dB (s 13), median
+  19.8; the mix report's 0.4 s method gives min -4.1 / p5 12.8 dB here (20 of 544 windows under 12 dB, all phrase tails with an effect
+  hit in the gap), not the 14.0 the report states. Music alone is under the voice in every window. No clipping, no gaps.
