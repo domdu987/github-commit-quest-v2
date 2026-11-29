@@ -53,7 +53,7 @@ if __name__ == "__main__":
     for k in ("fill",):
         F.PRESETS[PRESET].pop(k, None)
     Tk = pup.PupTake(PRESET, cam_of, lambda g, T_: T_.TK.set_crossing(T_.H, 1.0))
-    sd = os.path.join(HERE, "work", "sprites"); os.makedirs(sd, exist_ok=True)
+    sd = os.path.join(HERE, "work", "sprites_%d" % gs[0]); os.makedirs(sd, exist_ok=True)
     for i, (n, m, *_r) in enumerate(RUN):
         Tk.add(n, m, pose_fn(i), (lambda ii: (lambda g: pos_of(ii, g)))(i), sd, contact=dict(width=1.5, depth=0.7, opacity=0.6))
     Tk.pose(gs)

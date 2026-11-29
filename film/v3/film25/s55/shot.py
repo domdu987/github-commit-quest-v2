@@ -58,7 +58,7 @@ if __name__ == "__main__":
     Tk = pup.PupTake(PRESET, cam_of)
     GZ[0] = F.gh(*POS)
     pup.backdrop(POS, FACE, dist=2.0, gz=GZ[0])
-    sd = os.path.join(HERE, "work", "sprites"); os.makedirs(sd, exist_ok=True)
+    sd = os.path.join(HERE, "work", "sprites_%d" % gs[0]); os.makedirs(sd, exist_ok=True)
     Tk.add("gen", "german_b25", pose_of, feet_of, sd)
     Tk.pose(gs)
     out = os.path.join(HERE, "work", "draft") if cmd == "draft" else os.path.join(HERE, "frames")
