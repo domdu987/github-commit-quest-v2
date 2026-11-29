@@ -1,4 +1,4 @@
-take.mkv (1 fr)                        luma 0.491 p1 0.149 p99 0.838 lc 0.0275 sat 0.360 chroma 24.3 a +2.7 b +1.6 p98 0.98 blue 0.33 warm 0.64 neut 0.20 M 88  MISS  (guides off: p1,p99,lc,chroma)
+take.mkv (1 fr)                        luma 0.475 p1 0.135 p99 0.818 lc 0.0263 sat 0.425 chroma 28.4 a +3.4 b +3.9 p98 1.00 blue 0.31 warm 0.66 neut 0.18 M 97  PASS  (guides off: p1,p99,lc)
 
 --- jitter ---
 overall median jitter px 0.62

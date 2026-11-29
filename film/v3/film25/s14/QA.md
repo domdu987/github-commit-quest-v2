@@ -8,7 +8,7 @@
 
 ## light_metrics
 ```
-take.mkv (1 fr)                        luma 0.491 p1 0.149 p99 0.838 lc 0.0275 sat 0.360 chroma 24.3 a +2.7 b +1.6 p98 0.98 blue 0.33 warm 0.64 neut 0.20 M 88  MISS  (guides off: p1,p99,lc,chroma)
+take.mkv (1 fr)                        luma 0.475 p1 0.135 p99 0.818 lc 0.0263 sat 0.425 chroma 28.4 a +3.4 b +3.9 p98 1.00 blue 0.31 warm 0.66 neut 0.18 M 97  PASS  (guides off: p1,p99,lc)
 ```
 ## qa_jitter
 ```
@@ -17,6 +17,6 @@ overall median jitter px 0.62
 ## Framing numbers (from the per-frame meta)
 - highest head top y 0 px (rule: heads above y 880 means head bottoms; head tops far above), lowest feet y 0 px (feet are below the frame edge when > 1280 or above y 860 when in frame).
 ## Notes
-- Close INSERT, no face: warm oak table (warm area lamp + the set's lamp), blueprint-blue paper plan sheet (replaces the green baize), model trench groove; the model Mark I (set_model_tank u 0.04 -> 0.96, eased) climbs the near lip, bridges the groove and comes down the far side, tracks scrolling; the hook solves the pose on the table/groove profile so the tracks touch at all times. The engineer's hand: a simple 3D forearm with rolled cuff and palm from the bottom edge, fingers on the hull, moving with the model (stylised, not the cast25 hand). Vibrance 1.65 (1.95 for g 361-372 over the groove, where the wood tiles dominate).
+- Close INSERT, no face: warm oak table, blueprint-blue paper plan sheet (replaces the green baize), model trench groove; the model Mark I (set_model_tank u 0.04 -> 0.96, eased) climbs the near lip, bridges the groove and comes down the far side, tracks scrolling; the hook solves the pose on the table/groove profile so the tracks touch at all times. The engineer's hand: a simple 3D forearm with rolled cuff and palm from the bottom edge, fingers on the hull, moving with the model (stylised, not the cast25 hand). Grade vibrance 1.65 (1.95 + sat x1.25 for g 364-369 over the groove, where the wood dominates; per-frame sat varies 0.42-0.52).
 ## Files
 shot.py, d25.py / c25.py / post_d.py / finish.py (in ../s21), meta.json, contact.jpg, QA_AUTO.md, phone_sheet.jpg, take.mkv (frames, raw and work stay out of git).
