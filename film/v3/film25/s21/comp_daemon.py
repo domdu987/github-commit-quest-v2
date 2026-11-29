@@ -14,6 +14,7 @@ while True:
                 try:
                     kw = {}
                     if os.path.basename(td) in ("s27", "s26"): kw = dict(vib=2.0, sat=1.5, wb=(0.0, 2.5))
+                    if os.path.basename(td) == "s59": kw = dict(vib=1.7)
                     if os.path.basename(td) == "s14": kw = dict(vib=1.65, wb=(1.0, 4.0))
                     if os.path.basename(td) == "s64": kw = dict(vib=2.0, wb=(-2.0, 3.5), sat=1.12, gamma=0.84)
                     if os.path.basename(td) == "s66": kw = dict(vib=1.8, wb=(-3.0, 3.5), gamma=0.95, sat=1.1)
