@@ -36,7 +36,7 @@ def normal_map(spr_path, out_path, R=0.9, ppd=PPD):
     return out_path
 
 
-def backdrop(pos, face_deg, dist=2.0, size=(9.0, 7.0), col=(0.03, 0.16, 0.48), gz=0.0):
+def backdrop(pos, face_deg, dist=2.0, size=(9.0, float(os.environ.get('BD_H', 3.4))), col=(0.50,0.21,0.14), gz=0.0):
     """a plain grey-olive plate `dist` D behind the figure (opposite to the camera side), facing the camera: the near backdrop that catches the cast shadow"""
     a = math.radians(face_deg)
     c = Vector((pos[0] - math.cos(a) * dist, pos[1] - math.sin(a) * dist, gz + size[1] / 2 - 0.5))
