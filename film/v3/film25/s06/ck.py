@@ -18,9 +18,10 @@ def main(M):
     M.PRESET_NAME = M.PRESET
 
     def pre():
-        import factory as FA
+        import factory as FA, front as FR
+        mod = FA if M.PRESET in FA.PRESETS else FR
         for k, v in getattr(M, "PRE", {}).items():
-            FA.PRESETS[M.PRESET][k] = v
+            mod.PRESETS[M.PRESET][k] = v
         if getattr(M, "pre_extra", None): M.pre_extra()
 
     def build(rig):
@@ -29,7 +30,8 @@ def main(M):
         if getattr(M, "FACTORY", True):
             rig.open_shell(floor_col=getattr(M, "FLOOR", (0.30, 0.12, 0.07)))
         for nm, mem in M.ACTORS.items():
-            setattr(rig, nm, rig.actor(nm, mem))
+            cp = getattr(M, "CANVAS_POSE", {}).get(nm)
+            setattr(rig, nm, rig.actor(nm, mem, canvas_pose=cp))
         if getattr(M, "PLATE", None):
             pl = M.PLATE if isinstance(M.PLATE, list) else [M.PLATE]
             for i, (c, fd, w, h, col) in enumerate(pl):

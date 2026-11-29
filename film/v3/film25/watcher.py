@@ -24,6 +24,14 @@ M = {  # take: (label, g0, g1, first, last, move)
  "s03": ("3+4", 44, 84, 44, 83, "tilt down with the hull, then pan / push onto the dial"),
  "s13": ("13", 316, 353, 316, 352, "PUSH 12 %, WHIP out over the last 5 frames"),
  "s35": ("35", 1016, 1043, 1016, 1042, "FOLLOW the hammer, slide right"),
+
+ "s10": ("10", 232, 260, 232, 259, "PUSH 10 %"),
+ "s11": ("11", 260, 285, 260, 284, "FOLLOW the helmet up (tilt)"),
+ "s12": ("12", 285, 316, 285, 315, "PUNCH 20 % on the ping"),
+ "s89": ("8+9", 191, 232, 191, 231, "FOLLOW pan from the Tommy to the German"),
+ "s07": ("7", 154, 191, 154, 190, "crane-down tilt + PUSH 10 %"),
+ "s42": ("42", 1266, 1301, 1266, 1300, "PULL 10 % as the crew push"),
+ "s59": ("59", 1746, 1778, 1746, 1777, "PULL 10 % (reveal the Tommies)"),
  "s38": ("38", 1095, 1135, 1095, 1134, "slow ARC 6 deg round the crate"),
 }
 while True:

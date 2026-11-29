@@ -65,8 +65,8 @@ def normal_map(spr_path, out_path, R=NORMAL_R, ppd=384):
     return out_path
 
 
-def pick_ppd(member, want=384):
-    cv = cast25.CANVAS25[member] if member in cast25.CANVAS25 else None
+def pick_ppd(member, want=384, canvas=None):
+    cv = canvas or (cast25.CANVAS25[member] if member in cast25.CANVAS25 else None)
     for ppd in (want, 352, 320, 288, 256):
         w, h = (cv[2] - cv[0]) * ppd, (cv[3] - cv[1]) * ppd
         if abs(w - round(w)) < 1e-6 and abs(h - round(h)) < 1e-6:
@@ -98,9 +98,10 @@ class Rig(C.Take):
                 if n.type == "BACKGROUND":
                     n.inputs["Strength"].default_value = SKY_K
 
-    def actor(self, name, member, contact=None):
-        ppd = pick_ppd(member)
-        a = self.make_actor(name, member, self.spr_dir, contact=contact or dict(width=1.6, depth=0.8, opacity=0.7))
+    def actor(self, name, member, contact=None, canvas_pose=None):
+        cvs = cast25.CANVAS25_POSES.get(canvas_pose) if canvas_pose else None
+        ppd = pick_ppd(member, canvas=cvs)
+        a = self.make_actor(name, member, self.spr_dir, canvas=cvs, contact=contact or dict(width=1.6, depth=0.8, opacity=0.7))
         self.ppd[name] = ppd; self.member[name] = member
         return a
 
