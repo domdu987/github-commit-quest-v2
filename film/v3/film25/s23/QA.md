@@ -8,11 +8,11 @@
 
 ## light_metrics
 ```
-take.mkv (1 fr)                        luma 0.512 p1 0.085 p99 0.872 lc 0.0264 sat 0.434 chroma 27.9 a -3.5 b +6.6 p98 0.95 blue 0.40 warm 0.27 neut 0.17 M 73  MISS  (guides off: p1,p99,lc,chroma,warm_frac)
+take.mkv (1 fr)                        luma 0.512 p1 0.085 p99 0.880 lc 0.0266 sat 0.434 chroma 28.8 a -4.0 b +2.8 p98 0.93 blue 0.43 warm 0.24 neut 0.15 M 77  PASS  (guides off: p1,p99,lc,warm_frac)
 ```
 ## qa_jitter
 ```
-overall median jitter px 0.86
+overall median jitter px 0.87
 ```
 ## Framing numbers (from the per-frame meta)
 - highest head top y 443 px (rule: heads above y 880 means head bottoms; head tops far above), lowest feet y 1086 px (feet are below the frame edge when > 1280 or above y 860 when in frame).

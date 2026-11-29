@@ -1,3 +1,3 @@
 import sys; sys.path.insert(0,'.')
 import post_d as PD
-for g in range(1880,1932): PD.compose(g,'../s64/work','../s64/frames',vib=2.0,wb=(4.0,3.0),sat=1.3,gamma=0.84)
+for g in range(676,712): PD.compose(g,'../s23/work','../s23/frames',gamma=0.9,wb=(-1.0,2.0),vib=2.0)
