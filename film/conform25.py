@@ -10,6 +10,9 @@ P = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(P); out = sy
 WORK = os.environ.get("WORK", out + "_work"); FR = out + "_frames"; os.makedirs(FR, exist_ok=True); os.makedirs(WORK, exist_ok=True)
 BRANCHES = ["render25/t1", "render25/t2", "render25/t3"]
 git = lambda *a: subprocess.run(["git", "-C", R] + list(a), capture_output=True, text=True, check=True).stdout
+# director's conform-side fixes for takes without faces (a grade or push the team could not land); key = take dir name
+_PUSH = "scale=1440:2560:flags=lanczos,zoompan=z='1+%.2f*(1-cos(PI*on/%d))/2':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=720x1280:fps=30"
+FIX = {"s07": "colorbalance=bs=0.14:bm=0.20:bh=0.08:rm=-0.05:gm=-0.03,eq=saturation=1.55," + _PUSH % (0.10, 36)}  # aerial: yellow cast b +12.8 -> +5.9, sat .36 -> .44, eased 10 % push
 
 # ---------------------------------------------------------------- 1. collect takes from the branches
 takes = []
@@ -25,12 +28,13 @@ for b in BRANCHES:
         when = int(git("log", "-1", "--format=%ct", ref, "--", td).strip() or 0)
         d = os.path.join(WORK, b.replace("/", "_"), name); os.makedirs(d, exist_ok=True)
         mk = d + "/take.mkv"
-        if not os.path.exists(mk) or os.path.getmtime(mk) < when:
+        if not os.path.exists(mk) or os.path.getmtime(mk) < when or name in FIX:
             with open(mk, "wb") as fo:
                 for f in parts:
                     fo.write(subprocess.run(["git", "-C", R, "show", "%s:%s" % (ref, f)], capture_output=True, check=True).stdout)
             for f in glob.glob(d + "/g_*.png"): os.remove(f)
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mk, "-start_number", str(m["first_g"]), d + "/g_%04d.png"], check=True)
+            vf = ["-vf", FIX[name]] if name in FIX else []
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mk] + vf + ["-start_number", str(m["first_g"]), d + "/g_%04d.png"], check=True)
         m.update(name=name, branch=b, when=when, have={int(f[-8:-4]): f for f in glob.glob(d + "/g_*.png")})
         takes.append(m)
 src, missing, used = {}, [], {}
