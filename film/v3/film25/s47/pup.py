@@ -17,6 +17,8 @@ from mathutils import Vector
 C, F = T.C, T.F
 bpy = C.bpy
 PPD = 384
+P.EXP_MAX = float(os.environ.get('PUP_EXP_MAX', 4.5))                  # darker plates need more exposure headroom (depth.py used 4.5)
+P.WB_T = (float(os.environ.get("PUP_WBA", 0.5)), float(os.environ.get("PUP_WBB", 0.5)))
 P.VIB = float(os.environ.get('PUP_VIB', 1.7))                       # background vibrance (post25 default 1.25 leaves puppet takes under the sat gate)
 NM_CACHE = {}
 
