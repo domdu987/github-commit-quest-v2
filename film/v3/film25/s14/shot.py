@@ -13,7 +13,7 @@ ROW = (14, 353, 396)
 HANDLE = 6
 G_TAKE = (ROW[1] - HANDLE, ROW[2] - 1 + HANDLE)
 TC = (-18.0, 43.0); TOP = 1.9
-ENG = (-17.7, 47.0, 0.0)
+ENG = (-17.8, 47.3, 0.0)
 
 
 def u_model(g):
@@ -33,22 +33,19 @@ def model_pos(g):
 def build(rig):
     rig.set_look(True); rig.open_shell(floor_col=(0.30, 0.12, 0.07))
     rig.eng = rig.actor("eng", "engineer25")
-    rig.backdrop((TC[0] - 4.5, 51.0, 0.0), -90.0, w=9.0, h=12.0, col=(0.46, 0.17, 0.09), name="plate0")
-    rig.backdrop((TC[0] + 4.5, 51.0, 0.0), -90.0, w=9.0, h=12.0, col=(0.07, 0.30, 0.30), name="plate1")
+    rig.backdrop((TC[0], 51.0, 0.0), -90.0, w=30.0, h=14.0, col=(0.46, 0.41, 0.36), name="wall")
     for ob in F.bpy.data.objects:
         if ob.name in ('gantry', 'chart_wood') and ob.name == 'gantry': ob.visible_shadow = False
 
 
 def cam_at(g, mp):
-    """FOLLOW the model tank from the front-right above (3/4 top-down), then PULL / swoop to the engineer's face"""
+    """chest height on the NEAR side of the table, looking across: the model tank big in the foreground, the engineer behind the far edge; then PULL / swoop to his face"""
     s = (g - G_TAKE[0]) / float(G_TAKE[1] - G_TAKE[0])
-    f_loc = mp + Vector((1.2 + 0.4 * s, -4.6 + 0.4 * s, 3.4 - 0.2 * s)); f_look = mp + Vector((1.1, 0.3, 0.1))
+    fx = 0.55 * mp.x + 0.45 * ENG[0]
+    f_loc = Vector((fx + 0.0, 38.8 + 0.4 * s, 2.9)); f_look = Vector((fx, 45.0, 2.5))
     w = C.smooth((g - 378) / 18.0)
-    c_loc = Vector((-18.3, 44.0, 3.0)); c_look = Vector((-17.7, 47.0, 2.25))
-    mid = (f_loc + c_loc) * 0.5 + Vector((1.5, -1.5, 2.0)) * math.sin(math.pi * w)           # a slight arc
-    loc = R.lerp(f_loc, c_loc, w) + (mid - (f_loc + c_loc) * 0.5) * 0.9
-    look = R.lerp(f_look, c_look, w)
-    return loc, look, R.lerp(30.0, 34.0, w)
+    c_loc = Vector((-18.0, 43.6, 3.0)); c_look = Vector((-17.8, ENG[1], 2.25))
+    return R.lerp(f_loc, c_loc, w), R.lerp(f_look, c_look, w), R.lerp(40.0, 34.0, w)
 
 
 def state(g):
