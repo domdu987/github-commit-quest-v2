@@ -3,7 +3,6 @@ Pipeline: film/v3/film25/s21/{d25,post_d,finish,qa_write}.py (Look A: beauty 24 
 | take | frames | s/frame (wall, 2 procs x 2 thr) | light_metrics |
 |---|---|---|---|
 | s21 (row 21) | g 602-625 | 99 s | take.mkv (1 fr)                        luma 0.499 p1 0.090 p99 0.972 lc 0.0478 sat 0.416 chroma 28.7 a +2.9 b +5.4 p98 0.90 blue 0.29 warm 0.55 neut 0.26 M 85  PASS  (guides off: p1,p99) |
-| s23 (row 23) | g 676-711 (36) | 73 s | take.mkv (1 fr)                        luma 0.497 p1 0.097 p99 0.846 lc 0.0255 sat 0.404 chroma 34.4 a +5.6 b -3.7 p98 0.88 blue 0.36 warm 0.26 neut 0.02 M 78  PASS  (guides off: p1,p99,lc,warm_frac) |
 | s19 (row 19) | g 522-551 (30) | 68 s | take.mkv (1 fr)                        luma 0.500 p1 0.095 p99 0.972 lc 0.0461 sat 0.407 chroma 27.6 a +2.3 b +4.8 p98 0.90 blue 0.36 warm 0.54 neut 0.23 M 83  PASS  (guides off: p1,p99,chroma) |
 | s43 (row 43) | g 1301-1330 | 65 s | take.mkv (1 fr) luma 0.499 p1 0.096 p99 0.974 lc 0.0463 sat 0.419 chroma 27.4 a +2.3 b +4.7 p98 0.90 blue 0.48 warm 0.47 neut 0.05 M 82 PASS (guides off: p1,p99,chroma,blue_frac) |
 | s44 (row 44) | g 1331-1367 (37) | ~95 s | take.mkv (1 fr)                        luma 0.498 p1 0.097 p99 0.963 lc 0.0461 sat 0.408 chroma 27.8 a +2.2 b +4.2 p98 0.90 blue 0.40 warm 0.50 neut 0.04 M 81  PASS  (guides off: p1,p99,chroma) |
@@ -20,3 +19,4 @@ All 18 plan rows delivered as 16 takes (633 frames). Deviations: no 6-frame hand
 | s66 (row 66) | g 1932-1960 | 43 s | take.mkv (1 fr) luma 0.485 p1 0.139 p99 0.834 lc 0.0464 sat 0.463 chroma 31.2 a -3.4 b +3.3 p98 1.00 blue 0.49 warm 0.26 neut 0.03 M 95 PASS (guides off: p1,p99,blue_frac,warm_frac) |
 | s26 (row 26) | g 785-816 | 74 s | take.mkv (1 fr) luma 0.475 p1 0.085 p99 0.974 lc 0.0549 sat 0.430 chroma 27.9 a -3.8 b +3.4 p98 1.00 blue 0.40 warm 0.25 neut 0.06 M 79 PASS (guides off: p1,p99,chroma,warm_frac) |
 | s68 (row 68-70) | g 2009-2092 | 63 s | take.mkv (3 fr) luma 0.505 p1 0.099 p99 0.923 lc 0.0403 sat 0.416 chroma 26.0 a +1.1 b +5.5 p98 0.95 blue 0.37 warm 0.56 neut 0.15 M 80 PASS (guides off: p1,chroma) |
+| s23 (row 23) | g 676-711 | 58 s | take.mkv (1 fr) luma 0.506 p1 0.079 p99 0.914 lc 0.0312 sat 0.418 chroma 26.7 a -1.8 b +5.6 p98 0.90 blue 0.39 warm 0.39 neut 0.09 M 73 PASS (guides off: lc,chroma,warm_frac) |
