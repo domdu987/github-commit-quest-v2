@@ -368,7 +368,7 @@ def run(shot, cmd, gs, out_root=None, scale=None, samples=None, sh_samples=None)
         geos = {g: rig.card_geo(g) for g in set(samp)}
         best = None; P.ITERS_ = 7
         tmp = os.path.join(TAKE, "work", "ag"); os.makedirs(tmp, exist_ok=True)
-        for vib, ck_, (wba, wbb) in itertools.product((1.0, 1.25, 1.5), (1.0, 2.0, 3.0), ((2.0, 4.5), (0.0, 1.0), (-1.0, -2.0))):
+        for vib, ck_, (wba, wbb) in itertools.product((1.0, 1.25, 1.6, 2.0), (1.0, 2.0, 3.0), ((2.0, 4.5), (0.0, 1.0), (-1.0, -2.0))):
             P.VIB = vib; P.COOLK = ck_; P.WB_T = (wba, wbb); ds = []
             for g in samp:
                 shp = os.path.join(out_root, "shade", "f_%04d.png" % g)
