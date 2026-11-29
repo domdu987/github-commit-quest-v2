@@ -6,18 +6,18 @@
 
 ## light_metrics
 ```
-take.mkv (1 fr)                        luma 0.501 p1 0.141 p99 0.777 lc 0.0252 sat 0.375 chroma 24.8 a +1.9 b +4.6 p98 0.81 blue 0.43 warm 0.49 neut 0.01 M 61  MISS  (guides off: p1,p99,lc,chroma,sat_p98,M)
+take.mkv (1 fr)                        luma 0.497 p1 0.133 p99 0.792 lc 0.0259 sat 0.485 chroma 34.0 a +2.6 b +3.7 p98 1.00 blue 0.43 warm 0.48 neut 0.01 M 83  PASS  (guides off: p1,p99,lc)
 ```
 
 ## qa_jitter
 ```
-overall median jitter px 0.92
+overall median jitter px 0.82
 ```
 
 ## qa_auto
 PASS
 
 ## Faces
-- g 1659: 1138 px exactly #fef7f6
-- g 1673: 1190 px exactly #fef7f6
-- g 1687: 1218 px exactly #fef7f6
+- g 1659: 1136 px exactly #fef7f6
+- g 1673: 1187 px exactly #fef7f6
+- g 1687: 1214 px exactly #fef7f6
