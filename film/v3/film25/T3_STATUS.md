@@ -9,7 +9,6 @@ Pipeline: film/v3/film25/s21/{d25,post_d,finish,qa_write}.py (Look A: beauty 24 
 | s20 (row 20) | g 552-601 | 77 s | take.mkv (2 fr) luma 0.497 p1 0.095 p99 0.973 lc 0.0484 sat 0.454 chroma 33.2 a +2.3 b +4.7 p98 0.90 blue 0.34 warm 0.50 neut 0.16 M 96 PASS (guides off: p1,p99) |
 | s24 (row 24) | g 712-759 | 71 s | take.mkv (2 fr) luma 0.490 p1 0.093 p99 0.974 lc 0.0553 sat 0.465 chroma 33.2 a +2.5 b +4.9 p98 0.90 blue 0.31 warm 0.52 neut 0.10 M 91 PASS (guides off: p1,p99) |
 | s18 (row 18) | g 485-521 | 43 s | take.mkv (1 fr) luma 0.513 p1 0.123 p99 0.879 lc 0.0303 sat 0.456 chroma 36.1 a -0.9 b +1.1 p98 0.98 blue 0.41 warm 0.14 neut 0.08 M 80 PASS (guides off: p1,p99,lc,warm_frac) |
-| s67 (row 67) | g 1961-2008 | 40 s | take.mkv (2 fr) luma 0.482 p1 0.056 p99 0.686 lc 0.0374 sat 0.411 chroma 23.5 a +1.7 b +1.3 p98 1.00 blue 0.43 warm 0.50 neut 0.07 M 69 PASS (guides off: p99,lc,chroma) |
 | s25 (row 25) | g 760-784 | 49 s | take.mkv (1 fr) luma 0.501 p1 0.111 p99 0.773 lc 0.0441 sat 0.422 chroma 31.9 a -3.1 b +3.9 p98 0.83 blue 0.40 warm 0.21 neut 0.07 M 70 PASS (guides off: p1,p99,sat_p98,warm_frac) |
 
 All 18 plan rows delivered as 16 takes (633 frames). Deviations: no 6-frame handles rendered; no pull requests; sampled at 20 spl (s21: 24) and 70 % scale on wides; staff officers = tommy_a25 / tommy_d25 stand-ins; 27 / 26 hull backdrop swapped to a calm teal plate; s64 uses the cockpit preset only; s68's tank rear is mostly out of frame at the end; vibrance 1.4-2.4 per take (see QA.md).
@@ -20,3 +19,4 @@ All 18 plan rows delivered as 16 takes (633 frames). Deviations: no 6-frame hand
 | s26 (row 26) | g 785-816 | 74 s | take.mkv (1 fr) luma 0.475 p1 0.085 p99 0.974 lc 0.0549 sat 0.430 chroma 27.9 a -3.8 b +3.4 p98 1.00 blue 0.40 warm 0.25 neut 0.06 M 79 PASS (guides off: p1,p99,chroma,warm_frac) |
 | s68 (row 68-70) | g 2009-2092 | 63 s | take.mkv (3 fr) luma 0.505 p1 0.099 p99 0.923 lc 0.0403 sat 0.416 chroma 26.0 a +1.1 b +5.5 p98 0.95 blue 0.37 warm 0.56 neut 0.15 M 80 PASS (guides off: p1,chroma) |
 | s23 (row 23) | g 676-711 | 58 s | take.mkv (1 fr) luma 0.506 p1 0.079 p99 0.914 lc 0.0312 sat 0.418 chroma 26.7 a -1.8 b +5.6 p98 0.90 blue 0.39 warm 0.39 neut 0.09 M 73 PASS (guides off: lc,chroma,warm_frac) |
+| s67 (row 67) | g 1961-2008 | 30 s | take.mkv (2 fr) luma 0.483 p1 0.054 p99 0.697 lc 0.0378 sat 0.414 chroma 23.3 a +1.2 b +1.3 p98 1.00 blue 0.42 warm 0.51 neut 0.07 M 69 PASS (guides off: p99,lc,chroma) |
