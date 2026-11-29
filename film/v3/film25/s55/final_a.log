@@ -1,0 +1,20 @@
+00:07.850  cycles           | WARNING CUEW initialization failed: Error opening the library
+take: built t2_german in 7.6 s
+01:29.086  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1630.png'
+01:30.419  cycles           | WARNING Image file /home/user/github-commit-quest-v2/film/v3/film25/s55/work/sprites/gen_0100.png does not exist.
+01:30.965  cycles           | ERROR Failed to load 1 image files
+02:26.994  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1630.png'
+g 1630 79.3 s
+   face px #fef7f6: 6747
+04:44.856  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1631.png'
+05:44.220  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1631.png'
+g 1631 122.0 s
+   face px #fef7f6: 7025
+07:16.833  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1632.png'
+07:53.121  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1632.png'
+g 1632 79.5 s
+   face px #fef7f6: 7134
+09:28.785  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1633.png'
+10:05.804  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1633.png'
+g 1633 81.7 s
+   face px #fef7f6: 7055
