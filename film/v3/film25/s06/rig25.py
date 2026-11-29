@@ -364,11 +364,11 @@ def run(shot, cmd, gs, out_root=None, scale=None, samples=None, sh_samples=None)
         spec = importlib.util.spec_from_file_location("lm", os.path.join(C.PROJ, "film25", "tools", "light_metrics.py"))
         src = open(spec.origin).read().split("for p in sys.argv[1:]:")[0]
         ns = {}; exec(compile(src, "lm", "exec"), ns)
-        samp = [gs[0], gs[0], gs[len(gs) // 2], gs[-1]]   # light_metrics samples a short take at 1 fps = the first frame: weight it x2
+        samp = [gs[i] for i in range(0, len(gs), 30)]   # light_metrics samples the take at 1 fps: frame 0, 30, 60 ...
         geos = {g: rig.card_geo(g) for g in set(samp)}
         best = None; P.ITERS_ = 7
         tmp = os.path.join(TAKE, "work", "ag"); os.makedirs(tmp, exist_ok=True)
-        for vib, ck_, (wba, wbb) in itertools.product((1.0, 1.25, 1.6, 2.0), (1.0, 2.0, 3.0), ((2.0, 4.5), (0.0, 1.0), (-1.0, -2.0))):
+        for vib, ck_, (wba, wbb) in itertools.product((1.0, 1.3, 1.7), (1.0, 2.5), ((2.0, 4.5), (-1.0, -2.0))):
             P.VIB = vib; P.COOLK = ck_; P.WB_T = (wba, wbb); ds = []
             for g in samp:
                 shp = os.path.join(out_root, "shade", "f_%04d.png" % g)

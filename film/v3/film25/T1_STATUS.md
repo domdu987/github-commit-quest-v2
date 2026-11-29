@@ -61,3 +61,4 @@
 - row 10: g 232-259 (28 fr) | 28 s/frame | take.mkv (1 fr)                        luma 0.451 p1 0.071 p99 0.974 lc 0.0512 sat 0.531 chroma 28.5 a -1.5 b -1.0 p98 1.00 blue 0.48 warm 0.44 neut 0.08 M 114  MISS  (guides off: p99,blue_frac)
 - row 11: g 260-284 (25 fr) | 29 s/frame | take.mkv (1 fr)                        luma 0.504 p1 0.060 p99 0.962 lc 0.0435 sat 0.393 chroma 23.3 a -1.3 b -1.5 p98 0.82 blue 0.58 warm 0.39 neut 0.09 M 85  MISS  (guides off: p99,chroma,sat_p98,blue_frac,warm_frac)
 - row 10: g 232-259 (28 fr) | 28 s/frame | take.mkv (1 fr)                        luma 0.451 p1 0.071 p99 0.974 lc 0.0512 sat 0.531 chroma 28.5 a -1.5 b -1.0 p98 1.00 blue 0.48 warm 0.44 neut 0.08 M 114  MISS  (guides off: p99,blue_frac)
+- row 10: g 232-259 (28 fr) | 28 s/frame | take.mkv (1 fr)                        luma 0.453 p1 0.070 p99 0.974 lc 0.0515 sat 0.516 chroma 28.4 a -0.7 b -1.5 p98 0.96 blue 0.49 warm 0.43 neut 0.08 M 109  MISS  (guides off: p99,blue_frac)
