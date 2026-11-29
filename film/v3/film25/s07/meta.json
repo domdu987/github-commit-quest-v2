@@ -1,0 +1,10 @@
+{
+ "g0": 154,
+ "g1": 191,
+ "first_g": 154,
+ "n_frames": 37,
+ "transition_in": {
+  "type": "cut",
+  "frames": 0
+ }
+}
