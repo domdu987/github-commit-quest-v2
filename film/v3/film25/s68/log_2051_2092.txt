@@ -130,3 +130,129 @@ g 2092  89.1 s beauty  110.3 s total
 00:01.376  cycles           | WARNING CUEW initialization failed: Error opening the library
 take: hid set cards ['general25_march_flag', 'general25_march_flag_decal']
 take: built street_close_tail in 1.1 s
+01:15.067  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2051.png'
+01:28.145  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2051.png'
+g 2051  59.2 s beauty  72.2 s total
+02:25.021  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2052.png'
+02:37.627  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2052.png'
+g 2052  56.9 s beauty  69.5 s total
+03:35.822  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2053.png'
+03:49.557  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2053.png'
+g 2053  58.2 s beauty  71.9 s total
+04:49.005  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2054.png'
+05:02.810  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2054.png'
+g 2054  59.5 s beauty  73.3 s total
+06:01.142  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2055.png'
+06:15.636  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2055.png'
+g 2055  58.4 s beauty  72.8 s total
+07:16.741  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2056.png'
+07:26.881  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2056.png'
+g 2056  61.2 s beauty  71.2 s total
+08:16.464  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2057.png'
+08:27.541  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2057.png'
+g 2057  49.6 s beauty  60.7 s total
+09:14.392  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2058.png'
+09:24.656  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2058.png'
+g 2058  46.9 s beauty  57.1 s total
+10:13.599  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2059.png'
+10:22.696  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2059.png'
+g 2059  49.0 s beauty  58.0 s total
+11:14.314  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2060.png'
+11:23.104  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2060.png'
+g 2060  51.7 s beauty  60.4 s total
+12:13.222  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2061.png'
+12:22.377  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2061.png'
+g 2061  50.2 s beauty  59.3 s total
+13:11.266  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2062.png'
+13:19.998  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2062.png'
+g 2062  48.9 s beauty  57.6 s total
+14:07.752  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2063.png'
+14:18.474  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2063.png'
+g 2063  47.8 s beauty  58.5 s total
+15:02.562  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2064.png'
+15:11.581  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2064.png'
+g 2064  44.1 s beauty  53.1 s total
+15:58.320  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2065.png'
+16:06.811  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2065.png'
+g 2065  46.8 s beauty  55.2 s total
+16:53.513  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2066.png'
+17:02.205  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2066.png'
+g 2066  46.8 s beauty  55.4 s total
+17:47.682  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2067.png'
+17:56.297  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2067.png'
+g 2067  45.5 s beauty  54.1 s total
+18:39.808  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2068.png'
+18:51.461  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2068.png'
+g 2068  43.6 s beauty  55.2 s total
+19:34.837  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2069.png'
+19:43.522  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2069.png'
+g 2069  43.4 s beauty  52.1 s total
+20:30.865  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2070.png'
+20:39.589  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2070.png'
+g 2070  47.4 s beauty  56.1 s total
+21:25.835  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2071.png'
+21:34.860  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2071.png'
+g 2071  46.3 s beauty  55.3 s total
+22:18.213  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2072.png'
+22:30.412  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2072.png'
+g 2072  43.4 s beauty  55.6 s total
+23:14.034  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2073.png'
+23:22.816  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2073.png'
+g 2073  43.7 s beauty  52.4 s total
+24:09.437  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2074.png'
+24:18.342  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2074.png'
+g 2074  46.7 s beauty  55.5 s total
+25:03.681  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2075.png'
+25:12.809  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2075.png'
+g 2075  45.4 s beauty  54.5 s total
+25:59.269  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2076.png'
+26:08.138  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2076.png'
+g 2076  46.5 s beauty  55.3 s total
+26:49.627  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2077.png'
+27:00.935  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2077.png'
+g 2077  41.5 s beauty  52.8 s total
+27:41.648  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2078.png'
+27:52.276  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2078.png'
+g 2078  40.8 s beauty  51.3 s total
+28:36.063  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2079.png'
+28:44.757  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2079.png'
+g 2079  43.8 s beauty  52.5 s total
+29:28.930  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2080.png'
+29:38.177  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2080.png'
+g 2080  44.2 s beauty  53.4 s total
+30:23.015  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2081.png'
+30:31.920  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2081.png'
+g 2081  44.9 s beauty  53.7 s total
+31:13.244  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2082.png'
+31:23.290  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2082.png'
+g 2082  41.4 s beauty  51.4 s total
+32:02.344  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2083.png'
+32:11.154  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2083.png'
+g 2083  39.1 s beauty  47.9 s total
+32:53.932  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2084.png'
+33:02.880  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2084.png'
+g 2084  42.8 s beauty  51.7 s total
+33:46.383  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2085.png'
+33:56.467  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2085.png'
+g 2085  43.6 s beauty  53.6 s total
+34:36.689  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2086.png'
+34:46.398  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2086.png'
+g 2086  40.3 s beauty  49.9 s total
+35:29.211  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2087.png'
+35:38.253  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2087.png'
+g 2087  42.9 s beauty  51.9 s total
+36:21.907  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2088.png'
+36:31.031  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2088.png'
+g 2088  43.7 s beauty  52.8 s total
+37:09.668  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2089.png'
+37:21.448  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2089.png'
+g 2089  38.7 s beauty  50.4 s total
+37:59.491  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2090.png'
+38:08.295  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2090.png'
+g 2090  38.1 s beauty  46.8 s total
+38:49.508  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2091.png'
+38:58.003  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2091.png'
+g 2091  41.3 s beauty  49.7 s total
+39:37.181  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/beauty/f_2092.png'
+39:47.192  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s68/work/shade/f_2092.png'
+g 2092  39.2 s beauty  49.2 s total

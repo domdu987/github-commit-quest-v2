@@ -55,3 +55,6 @@ g 710  54.0 s beauty  64.9 s total
 22:02.856  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s23/work/beauty/f_0711.png'
 22:12.884  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s23/work/shade/f_0711.png'
 g 711  54.4 s beauty  64.3 s total
+00:04.383  cycles           | WARNING CUEW initialization failed: Error opening the library
+take: hid set cards ['general25_point_stick', 'general25_point_stick_decal']
+take: built trial_close_general in 4.1 s
