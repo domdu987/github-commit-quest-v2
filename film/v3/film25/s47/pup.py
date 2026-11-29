@@ -178,4 +178,17 @@ def post_frame(g, out, rep, sprite_dirs, names):
     hx, hy = rep["corners"][n0]["head"][:2]; hr = rep["heads"][n0]["w"] / 2.0
     fn = lambda sc, al: luminance_shading(SH, sc, al, hx, hy, hr)
     st = P.frame(g, os.path.join(out, "raw"), os.path.join(out, "post"), {str(g): dict(quad=rep["corners"][n0]["quad"])}, sprite_dirs[0], shade_fn=fn)
+    if len(names) > 1:                                  # further actors: sprite warped onto its card quad, luminance-only shading, laid over the graded frame
+        dst = os.path.join(out, "post", "g_%04d.png" % g)
+        base = np.asarray(Image.open(dst).convert("RGB")).astype(np.float32) / 255
+        for n, sd in zip(names[1:], sprite_dirs[1:]):
+            spr = Image.open(os.path.join(sd, "%s_%04d.png" % (n, g))).convert("RGBA"); sw, sh_ = spr.size
+            co = P.persp_coeffs([q[:2] for q in rep["corners"][n]["quad"]], [(0, 0), (sw, 0), (sw, sh_), (0, sh_)])
+            w = np.asarray(spr.transform((720, 1280), Image.PERSPECTIVE, co, Image.BICUBIC)).astype(np.float32) / 255
+            al = np.clip(w[..., 3], 0, 1); sc = np.clip(w[..., :3], 0, 1)
+            hx2, hy2 = rep["corners"][n]["head"][:2]; hr2 = rep["heads"][n]["w"] / 2.0
+            shf = luminance_shading(SH, sc, al, hx2, hy2, hr2)
+            col = np.clip(P.to_srgb(P.to_lin(sc) * shf), 0, 1)
+            base = base * (1 - al[..., None]) + col * al[..., None]
+        Image.fromarray((np.clip(base, 0, 1) * 255 + 0.5).astype(np.uint8)).save(dst)
     return st
