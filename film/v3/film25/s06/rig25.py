@@ -364,7 +364,7 @@ def run(shot, cmd, gs, out_root=None, scale=None, samples=None, sh_samples=None)
         spec = importlib.util.spec_from_file_location("lm", os.path.join(C.PROJ, "film25", "tools", "light_metrics.py"))
         src = open(spec.origin).read().split("for p in sys.argv[1:]:")[0]
         ns = {}; exec(compile(src, "lm", "exec"), ns)
-        samp = [gs[i] for i in range(0, len(gs), 30)]   # light_metrics samples the take at 1 fps: frame 0, 30, 60 ...
+        samp = [gs[min(len(gs) - 1, 14 + 30 * j)] for j in range(max(1, len(gs) // 30))]   # ffmpeg fps=1 samples the middle of each second: frame idx 14, 44, ... (a 28-frame take = one frame)
         geos = {g: rig.card_geo(g) for g in set(samp)}
         best = None; P.ITERS_ = 7
         tmp = os.path.join(TAKE, "work", "ag"); os.makedirs(tmp, exist_ok=True)
