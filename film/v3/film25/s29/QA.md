@@ -6,3 +6,4 @@
 - **qa_auto:** see QA_AUTO.md (exit 0)
 - **qa_jitter:** overall median jitter px 0.53
 - 
+- **faces:** g_0900.png: 13472 pixels exactly #fef7f6 (face centres are capped to shading 1.0 in the composite; rim at most 15 % darker)

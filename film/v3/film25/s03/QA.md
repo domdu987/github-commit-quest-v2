@@ -7,3 +7,4 @@
 - **qa_jitter:** 0s shake   7.3px
 overall median jitter px 4.32
 - 
+- **faces:** g_0064.png: 11466 pixels exactly #fef7f6 (face centres are capped to shading 1.0 in the composite; rim at most 15 % darker)

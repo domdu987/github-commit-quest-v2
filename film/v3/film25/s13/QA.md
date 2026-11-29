@@ -14,3 +14,4 @@ Phone sheet: phone_sheet.jpg (cyan line = caption band y 880). Judge legibility 
 )
 - **qa_jitter:** overall median jitter px 0.72
 - 
+- **faces:** g_0334.png: 11303 pixels exactly #fef7f6 (face centres are capped to shading 1.0 in the composite; rim at most 15 % darker)
