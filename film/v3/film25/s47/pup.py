@@ -17,6 +17,7 @@ from mathutils import Vector
 C, F = T.C, T.F
 bpy = C.bpy
 PPD = 384
+P.VIB = float(os.environ.get('PUP_VIB', 1.7))                       # background vibrance (post25 default 1.25 leaves puppet takes under the sat gate)
 NM_CACHE = {}
 
 

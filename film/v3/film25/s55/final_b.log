@@ -1,76 +1,28 @@
-00:08.226  cycles           | WARNING CUEW initialization failed: Error opening the library
-take: built t2_german in 8.0 s
-01:20.687  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1647.png'
-01:21.666  cycles           | WARNING Image file /home/user/github-commit-quest-v2/film/v3/film25/s55/work/sprites/gen_0100.png does not exist.
-01:22.008  cycles           | ERROR Failed to load 1 image files
-02:18.982  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1647.png'
-g 1647 70.5 s
+00:08.780  cycles           | WARNING CUEW initialization failed: Error opening the library
+take: built t2_german in 8.5 s
+01:59.661  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1647.png'
+02:00.676  cycles           | WARNING Image file /home/user/github-commit-quest-v2/film/v3/film25/s55/work/sprites_1647/gen_0100.png does not exist.
+02:01.096  cycles           | ERROR Failed to load 1 image files
+02:52.616  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1647.png'
+g 1647 108.5 s
    face px #fef7f6: 14524
-04:24.690  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1648.png'
-05:29.567  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1648.png'
-g 1648 109.2 s
-   face px #fef7f6: 15014
-06:56.411  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1649.png'
-07:37.018  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1649.png'
-g 1649 68.7 s
-   face px #fef7f6: 15120
-08:59.097  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1650.png'
-09:38.625  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1650.png'
-g 1650 68.5 s
-   face px #fef7f6: 15217
-10:57.804  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1651.png'
-11:26.682  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1651.png'
-g 1651 65.4 s
-   face px #fef7f6: 15270
-12:32.239  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1652.png'
-13:01.943  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1652.png'
-g 1652 52.6 s
+04:19.600  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1648.png'
+05:04.763  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1648.png'
+g 1648 72.7 s
+   face px #fef7f6: 15018
+06:29.065  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1649.png'
+07:09.630  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1649.png'
+g 1649 70.8 s
+   face px #fef7f6: 15124
+08:32.115  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1650.png'
+09:12.916  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1650.png'
+g 1650 68.4 s
+   face px #fef7f6: 15219
+10:32.020  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1651.png'
+11:11.800  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1651.png'
+g 1651 66.0 s
+   face px #fef7f6: 15269
+12:30.657  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1652.png'
+13:08.845  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1652.png'
+g 1652 65.8 s
    face px #fef7f6: 15320
-14:09.245  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1653.png'
-14:39.309  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1653.png'
-g 1653 54.1 s
-   face px #fef7f6: 15333
-15:46.317  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1654.png'
-16:17.775  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1654.png'
-g 1654 53.7 s
-   face px #fef7f6: 15333
-17:26.101  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1655.png'
-17:56.326  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1655.png'
-g 1655 54.8 s
-   face px #fef7f6: 16380
-19:03.811  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1656.png'
-19:33.290  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1656.png'
-g 1656 54.2 s
-   face px #fef7f6: 15331
-20:40.259  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1657.png'
-21:09.879  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1657.png'
-g 1657 53.9 s
-   face px #fef7f6: 16315
-22:14.751  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1658.png'
-22:44.473  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1658.png'
-g 1658 52.5 s
-   face px #fef7f6: 15187
-23:51.090  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1659.png'
-24:21.424  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1659.png'
-g 1659 53.9 s
-   face px #fef7f6: 15208
-25:25.480  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1660.png'
-25:54.915  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1660.png'
-g 1660 51.4 s
-   face px #fef7f6: 15112
-26:59.196  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1661.png'
-27:28.512  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1661.png'
-g 1661 51.2 s
-   face px #fef7f6: 15044
-28:32.668  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1662.png'
-29:01.992  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1662.png'
-g 1662 51.4 s
-   face px #fef7f6: 14996
-30:06.935  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1663.png'
-30:37.154  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1663.png'
-g 1663 52.1 s
-   face px #fef7f6: 15067
-31:41.468  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/raw/f_1664.png'
-32:10.604  render           | Saved: '/home/user/github-commit-quest-v2/film/v3/film25/s55/frames/shade/f_1664.png'
-g 1664 51.5 s
-   face px #fef7f6: 15000
