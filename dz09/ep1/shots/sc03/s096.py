@@ -30,9 +30,11 @@ def frame(F, g, t, u):
     hd = L.head_at("pas")
     F.camera(L.cw((0.30, 1.92, G.FL + 2.55)), hd + Z(-0.20), F.pick(28, 24), focus=hd, k=6.0, kmax=18, clip=0.02, shake=hand_cam(t, 0.06, 1.0))
     m = talk("james", g)
-    pt = smooth(ramp(tau, 0.25, 0.6))
+    pt = smooth(ramp(tau, 0.22, 0.62))
+    pa = dict(hand=(0.30 + 0.55 * pt, 0.75 - 0.80 * pt), elbow=None)          # v3: lap -> point eased over 10 frames, the finger
+    if pt > 0.35: pa["hand_shape"] = "point"                                  # kept a little short of the right edge
     L.seat(F, F.d_james, "pas", expr="terrified" if m else "alarmed", visor="up", blink=C.blink("d_james", t), lean=4.0,
-           arm_n="point" if pt > 0.5 else "lap", arm_f="lap", arm_r="lap", arm_l="point" if pt > 0.5 else "lap")
+           arm_n=dict(pa), arm_f="lap", arm_r="lap", arm_l=dict(pa))
     L.seat(F, F.d_praew, "rl", expr="alarmed")
     return L.post_cab(1.8)
 

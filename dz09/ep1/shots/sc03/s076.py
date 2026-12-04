@@ -32,8 +32,16 @@ def frame(F, g, t, u):
     tau = max(tau, 0.0)
     F.camera(Vector((-12.5, 0.5, 1.4)), Vector((-19.4, 0.6 + 1.9 * smooth(u), 1.55)), F.pick(24, 22), focus=Vector((-19.3, 1.5, 1.4)), k=3.0, kmax=12,
              shake=hand_cam(t, 0.05, 0.8))
+    # v3: Praew's run clock scaled to Tos's ground speed (she gained 0.56 m/s and ran through him), and she starts 1.0 m
+    # behind him (was 0.5) so the two heads stay a head-width apart
+    rate = B.take_cached(F, "rate", lambda: (L.gait9.Run(F.d_tos.a.spec, "tos", phase=0.5).v * F.d_tos.a.sc) /
+                         (L.gait9.Run(F.d_praew.a.spec, "praew", phase=0.8).v * F.d_praew.a.sc))
     for key, who, x, y0, ph in WHO:
         a = getattr(F, key)
+        if key == "d_praew":
+            L.run(F, a, who, tau * rate, (x, y0 - 0.5, 0.0), L.NORTH, phase=ph, upd=dict(blink=0, expr="focused",
+                  arm_n=dict(hand=(0.62, 0.30), elbow=None, hand_shape="grip")))
+            continue
         upd = dict(blink=0)
         if key == "d_james": upd.update(expr="terrified", visor="up")
         elif key == "d_tos": upd.update(expr="panicked")

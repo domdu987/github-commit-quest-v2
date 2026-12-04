@@ -17,8 +17,8 @@ L = _lib(); B = L.B
 DEPS = L.DEPS
 
 LOC = "CAB"; CLASS = "B"; CAST = ["d_inf5", "d_inf11"]
-HITS = [("d_inf5", 192.9, 0.70, 0.2), ("d_inf11", 191.7, 1.02, 0.7)]
-JX, Y_FREE = -14.62, 187.3                                  # the lane-3 car behind the truck ends at 186.5
+HITS = [("d_inf5", 193.2, 0.70, 0.2), ("d_inf11", 191.45, 1.02, 0.7)]      # v3: 1.75 m apart (his reach landed on her back)
+JX, Y_FREE = -15.3, 187.3                                   # v3: 0.5 m off the flank (was about 1.2 m)                                  # the lane-3 car behind the truck ends at 186.5
 
 
 def setup(F):
@@ -38,7 +38,7 @@ def frame(F, g, t, u):
     for key, yh, th, ph in HITS:
         a = getattr(F, key)
         if tau < th:
-            cyc = B.take_cached(F, key, lambda a=a, ph=ph: L.gait9.Sprint(a.a.spec, phase=ph, style="reach", seed=3))
+            cyc = B.take_cached(F, key, lambda a=a, ph=ph, key=key: L.gait9.Sprint(a.a.spec, phase=ph, style="reach" if key == "d_inf5" else None, seed=3))   # v3: no reach for the man
             v = cyc.v * a.a.sc
             if yh - v * (th - tau) < Y_FREE:
                 a.hide(); continue
@@ -46,8 +46,8 @@ def frame(F, g, t, u):
         else:
             k = int((tau - th) * 12) % 4
             L.stand(a, (JX, yh, 0.0), face=270.0, expr="lunging", blink=0, legs="wide", lean=10.0 + (3.0 if k % 2 == 0 else 0.0),
-                    arm_r=dict(hand=(0.40, -0.50 if k < 2 else -0.20), elbow=None, hand_shape="claw"),    # 12-04: x outward
-                    arm_l=dict(hand=(0.40, -0.20 if k < 2 else -0.50), elbow=None, hand_shape="claw"),
+                    arm_r=dict(hand=(0.40 if key == "d_inf5" else 0.08, -0.50 if k < 2 else -0.20), elbow=None, hand_shape="claw"),
+                    arm_l=dict(hand=(0.08 if key == "d_inf5" else 0.40, -0.20 if k < 2 else -0.50), elbow=None, hand_shape="claw"),   # v3: inner arms straight up
                     arm_n=dict(hand=(0.62, -0.4), elbow=None, hand_shape="claw"), arm_f=dict(hand=(0.55, -0.1), elbow=None, hand_shape="claw"))
     return L.post_cab(1.6, lift_kind="x", flat=dict(AMB=0.80, GLOW=0.40))       # 12-04: the two infected lit
 

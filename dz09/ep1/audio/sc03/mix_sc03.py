@@ -17,6 +17,12 @@ Effects scene 02's synthesiser + the hook's recordings hydraulic_cutter, car_doo
         replaces the far-city stand-in), the door slam (S077), starter + diesel + wet tyres (S079 on; the diesel idles to the end),
         the brakes (S082), the wipers (S081 / S090 / S095 / S097, locked to the shots' cab.wipers offsets), the rocker switch
         clicks (S084 / S089 / S092, replace the watch-tick stand-in).
+        12-04 (v3, review of v2): the duck follows the voice with a 30 ms attack and a 0.5 s release (it pumped 7-14 dB in every
+        pause between words) and is 1 dB shallower; the short hits and clicks are on their own bus (HITS) that skips the duck
+        and the guarantee: their lows pass, their 0.3-8 kHz part is carved 15 dB only while a word is sounding; slams and
+        thuds get a low body; S070 clanks on the flash frames, S074 push-off / landing on the jump take, footsteps at the
+        gait9 cadence (2 / T), one continuous wiper track from S081 on the cab.wipers clock S081 + 0.2 s (the re-rendered cab
+        shots use the same clock), the siren's 0.5-4 kHz carved 12 dB under the voice.
 """
 import os, sys, json, subprocess
 import numpy as np
@@ -116,6 +122,35 @@ def mask(sids, ramp=0.08):
     return np.convolve(np.pad(m, (k, k), mode="edge"), np.ones(k) / k, "same")[k:-k]
 
 
+def follower(x, att, rel, rate=1000):
+    """v3: mean |x| per 1 ms block through a one-pole attack / release follower, back at the sample rate."""
+    hop = SR // rate; n = len(x) // hop
+    e = np.abs(np.asarray(x[:n * hop])).reshape(n, hop).mean(1)
+    a, r = np.exp(-1.0 / (att * rate)), np.exp(-1.0 / (rel * rate))
+    y = np.zeros(n); c = 0.0
+    for i in range(n):
+        xi = e[i]; k = a if xi > c else r; c = k * c + (1 - k) * xi; y[i] = c
+    return np.interp(np.arange(N), np.arange(n) * hop + hop / 2, y)
+
+
+def fband(x, lo, hi):
+    """v3: the lo..hi Hz part of x (n, 2) by an FFT mask with soft skirts (lo = 0: a low-pass)."""
+    Xf = np.fft.rfft(x, axis=0); f = np.fft.rfftfreq(len(x), 1.0 / SR)
+    up = np.ones_like(f) if lo <= 0 else np.clip((f - 0.75 * lo) / (0.5 * lo), 0, 1)
+    m = np.minimum(up, np.clip((1.25 * hi - f) / (0.5 * hi), 0, 1))
+    return np.fft.irfft(Xf * m[:, None], n=len(x), axis=0)
+
+
+def thump(x, f=62.0, dur=0.22, g=0.9):
+    """v3: a hit with a low body: a decaying sine (f falling 25 %) at g x the hit's peak, under it."""
+    x = np.asarray(x, np.float64)
+    if x.ndim == 1: x = X.st(x, 0.0)
+    n = int(dur * SR); t = np.arange(n) / SR
+    th = np.sin(2 * np.pi * f * t * (1 - 0.125 * t / dur)) * np.exp(-t / (dur / 4)) * (1 - np.exp(-t / 0.002))
+    y = np.zeros((max(len(x), n), 2)); y[:len(x)] += x; y[:n] += (g * np.abs(x).max() * th)[:, None]
+    return y
+
+
 def main():
     T = {}
     rnd = np.random.RandomState(303)
@@ -125,6 +160,8 @@ def main():
     voice = X.st(v) * db(4.0)
     # ================================================================== beds
     amb = np.zeros((N, 2)); fx = np.zeros((N, 2)); mus = np.zeros((N, 2))
+    hits = np.zeros((N, 2))                                       # v3: short hits and clicks, no duck, no guarantee (see HITS below)
+    envs = follower(v, 0.03, 0.5); envf = follower(v, 0.005, 0.12)    # v3: slow (duck, siren carve) / fast (hits carve) voice envelopes
     INSIDE = ["S078", "S081", "S083", "S084", "S088", "S089", "S090", "S092", "S094", "S095", "S096", "S097"]
     rain = loop_bed(os.path.join(HOOK_SFX, "rain_heavy_road.wav"), F0, F0 + DUR)
     sir = loop_bed(os.path.join(HOOK_SFX, "sirens_city_far.wav"), F0, F0 + DUR, 1.0)
@@ -187,32 +224,39 @@ def main():
     a_, b_ = shot("S068"); horde(a_, b_, -12.0, -10.0, 240, rate=6.0)
     for k, dt in enumerate((0.2, 0.9, 1.7, 2.5)): put(fx, X.breath(0.45, "in" if k % 2 == 0 else "out", 241 + k, f=950), a_ + dt, -12.0)
     # S069: he runs back
-    a_, b_ = shot("S069"); steps_run(a_ + 0.08, b_, 4.4, -6.0, seed=250, heavy=1.1)
+    CAD = dict(kong=2 / 0.62, james=2 / 0.56, praew=2 / 0.54, tos=2 / 0.60, sprint=2 / 0.50)    # v3: footfalls / s of gait9's cycles
+    a_, b_ = shot("S069"); steps_run(a_ + 0.08, b_, CAD["kong"], -6.0, seed=250, heavy=1.1)
     # S070: the cutter in the door gap (the hook's recordings), three pushes
     a_, b_ = shot("S070"); T["cutter"] = a_
     put(fx, cutter[: int((b_ - a_ + 0.5) * SR)], a_ + 0.02, -6.0, pan=0.1, fout=0.3)
-    for k in range(3): put(fx, X.clank(260 + k), a_ + 0.25 + 0.52 * k, -8.0, pan=0.15)
+    for k in range(3): put(hits, X.clank(260 + k), a_ + (8, 21, 34)[k] / 24.0, -8.0, pan=0.15)     # v3: on the first flash frames
+    T["S070_clanks"] = [a_ + (8, 21, 34)[k] / 24.0 for k in range(3)]
     # S071: the door gives, Tos comes out
     a_, b_ = shot("S071"); put(fx, pry, a_ - 0.12, -5.0, pan=0.1, fout=0.3); put(fx, X.cloth_press(0.8, 263), a_ + 0.5, -12.0)
     put(fx, X.breath(0.6, "in", 264, f=800), a_ + 0.9, -11.0)
     # S072-S074: James on the car roofs
-    a_, b_ = shot("S072"); put(fx, X.roof_bang(270), a_ + 0.3, -12.0, pan=0.4); put(fx, X.roof_bang(271), a_ + 1.2, -13.0, pan=0.4)
+    a_, b_ = shot("S072"); put(hits, X.roof_bang(270), a_ + 0.3, -12.0, pan=0.4); put(hits, X.roof_bang(271), a_ + 1.2, -13.0, pan=0.4)
     a_, b_ = shot("S073")
-    for k in range(4): put(fx, X.roof_bang(272 + k), a_ + 0.06 + 0.25 * k, -7.0, pan=0.5 - 0.25 * k)
-    a_, b_ = shot("S074"); put(fx, X.roof_bang(277), a_ + 0.12, -5.0, pan=0.2)
-    put(fx, X.footstep(seed=278, heavy=1.4), a_ + 1.05, -4.0, pan=-0.1); put(fx, X.footstep(seed=279, heavy=1.0), a_ + 1.25, -8.0, pan=-0.2)
+    for k in range(4): put(hits, X.roof_bang(272 + k), a_ + 0.06 + 0.25 * k, -7.0, pan=0.5 - 0.25 * k)
+    # v3: on the jump take (jump_take): push-off sc656 (a_+0.417), landing sc662 (a_+0.667), steps sc674 / sc680
+    a_, b_ = shot("S074"); put(hits, thump(X.roof_bang(277), 70.0, 0.18, 0.7), a_ + 0.417, -5.0, pan=0.2)
+    put(hits, thump(X.footstep(seed=278, heavy=1.4), 58.0, 0.24, 1.0), a_ + 0.667, -4.0, pan=-0.1)
+    put(fx, X.footstep(seed=279, heavy=1.0), a_ + 1.167, -8.0, pan=-0.2); put(fx, X.footstep(seed=276, heavy=1.0), a_ + 1.417, -9.0, pan=-0.25)
+    T["S074_pushoff_landing"] = [a_ + 0.417, a_ + 0.667]
     # S075: the junior on the roof behind him
-    a_, b_ = shot("S075"); put(fx, X.roof_bang(280), a_ + 0.15, -6.0, pan=0.3)
+    a_, b_ = shot("S075"); put(hits, X.roof_bang(280), a_ + 0.15, -6.0, pan=0.3)
     put(fx, X.growl(1.5, 92, seed=281, hard=1.1, rise=0.2), a_ + 0.9, -6.0, pan=0.25, fout=0.3); put(fx, lunge, a_ + 1.7, -8.0, pan=0.25)
     # S076: four run for the truck, the pack behind
     a_, b_ = shot("S076")
-    for k in range(4): steps_run(a_ + 0.05 * k, b_, 4.2 + 0.2 * k, -9.0, pan=-0.3 + 0.2 * k, seed=290 + 20 * k)
+    for k, who in enumerate(("james", "tos", "praew", "kong")):     # v3: gait9 cadence (Praew's clock runs at Tos's speed: x0.86)
+        steps_run(a_ + 0.05 * k, b_, CAD[who] * (0.86 if who == "praew" else 1.0), -9.0, pan=-0.3 + 0.2 * k, seed=290 + 20 * k)
     horde(a_ + 0.6, b_ + 0.3, -8.0, -4.0, 300, rate=7.0)
     # S077: the junior sprints in, the door shuts (no door sound on disk), his body on the panel, then his hands
     a_, b_ = shot("S077"); t_arr = a_ + 0.46; T["junior_at_door"] = t_arr
-    steps_run(a_ + 0.02, t_arr, 6.0, -7.0, pan=0.2, seed=310, heavy=1.1)
-    put(fx, Y.door_slam(seed=40), t_slam - 0.01, -3.0, pan=0.05)                  # v2: the door itself
-    put(fx, X.body_panel(seed=311, big=1.0), t_arr, -2.0, pan=0.1); put(fx, X.car_rock(), t_arr + 0.05, -12.0)
+    steps_run(a_ + 0.02, t_arr, CAD["sprint"], -7.0, pan=0.2, seed=310, heavy=1.1)
+    put(hits, thump(Y.door_slam(seed=40), 55.0, 0.26, 1.0), t_slam - 0.01, -3.0, pan=0.05)   # v2: the door itself; v3: hits bus,
+                                                                                  # its body passes, its mids are carved under the word
+    put(hits, thump(X.body_panel(seed=311, big=1.0), 60.0, 0.2, 0.8), t_arr, -2.0, pan=0.1); put(fx, X.car_rock(), t_arr + 0.05, -12.0)
     put(fx, X.growl(b_ - t_arr, 96, seed=312, hard=1.1), t_arr + 0.1, -9.0, pan=0.15, fout=0.2)
     t = t_arr + 0.42; k = 0
     while t < b_: put(fx, X.hand_slap(313 + k), t, -7.0, pan=0.2 if k % 2 else -0.05); t += 0.31; k += 1
@@ -227,7 +271,7 @@ def main():
     t79, t81, t82 = shot("S079")[0], shot("S081")[0], shot("S082")[0]
     t_crank = t79 + 3.25; t_catch = t_crank + 0.62; T["engine_start"] = t_crank; T["engine_catch"] = t_catch
     put(fx, Y.starter(0.70, seed=51), t_crank, -9.0, pan=0.1)
-    put(fx, Y.switch_click(seed=52, hard=0.6), t_crank - 0.05, -10.0, pan=0.1)
+    put(hits, Y.switch_click(seed=52, hard=0.6), t_crank - 0.05, -10.0, pan=0.1)
     tt_ = F0 + np.arange(N) / SR
     rpm = np.interp(tt_, [t_catch, t_catch + 0.18, t_catch + 0.6, t80 + 0.1, t80 + 1.3, t81, t81 + 1.6, t82 - 0.2, t82 + 0.55, t82 + 1.2, F0 + DUR],
                     [0, 1150, 800, 820, 1750, 1650, 1600, 1150, 760, 740, 740])
@@ -247,41 +291,47 @@ def main():
     if ty.ndim == 1: ty = X.st(ty, 0.0)
     fx += ty * (1 - 0.6 * m_in)[:, None] * db(-22.0) / max(rms(ty[I(t81):I(t81 + 1.5)]), 1e-9)
     put(fx, Y.brake_stop(1.0, seed=91), t82 - 0.35, -10.0, pan=0.0)
-    for sid, off in (("S081", 0.2), ("S090", 0.15), ("S095", 0.5), ("S097", 0.3)):     # the shots' cab.wipers(tc + off)
-        a_, b_ = shot(sid)
-        put(fx, Y.wipers(b_ - a_ + 0.06, off, inside=1.0, seed=80 + int(off * 100)), a_, -13.0, fin=0.04, fout=0.05)
+    # v3: one wiper track from S081 to the end on the clock cab.wipers(scene time - S081 + 0.2); the re-rendered cab shots
+    # (S084 S088 S090 S094 S095 S096 S097) are driven by the same clock; quieter on the outside shots
+    wp = Y.wipers(F0 + DUR - t81 + 0.06, 0.2, inside=1.0, seed=80)
+    if wp.ndim == 1: wp = X.st(wp, 0.0)
+    wbuf = np.zeros((N, 2)); put(wbuf, wp, t81, -13.0, fin=0.04)
+    fx += wbuf * (db(-10.0) + (1 - db(-10.0)) * m_in)[:, None]
     # S080: the truck pulls out; the junior runs with it and falls
-    a_, b_ = shot("S080"); steps_run(a_ + 0.05, a_ + 1.4, 5.5, -7.0, pan=-0.1, seed=360)
-    put(fx, X.body_panel(seed=361, big=0.6), a_ + 1.62, -6.0, pan=-0.1); put(fx, X.footstep(seed=362, heavy=1.5), a_ + 1.66, -6.0, pan=-0.1)
+    a_, b_ = shot("S080"); steps_run(a_ + 0.05, a_ + 1.4, CAD["sprint"], -7.0, pan=-0.1, seed=360)
+    put(hits, thump(X.body_panel(seed=361, big=0.6), 60.0, 0.2, 0.8), a_ + 1.62, -6.0, pan=-0.1)
+    put(hits, thump(X.footstep(seed=362, heavy=1.5), 55.0, 0.22, 0.9), a_ + 1.66, -6.0, pan=-0.1)
     put(fx, X.far(X.growl(1.0, 88, seed=363, hard=1.0), 0.4), a_ + 1.7, -10.0, pan=-0.2, fout=0.4)
     # S082: the stop behind the lorry (brakes above)
     a_, b_ = shot("S082"); put(fx, X.car_rock(), a_ + 0.55, -8.0)
     # S083-S084: the hand goes by itself; the switch; the siren
     a_, b_ = shot("S083"); put(fx, X.cloth_press(0.6, 370), a_ + 1.2, -15.0)
-    put(fx, Y.switch_click(seed=101, hard=1.0), t_sw - 0.02, 0.0, pan=-0.1)       # v2: the rocker (was the watch tick)
+    put(hits, Y.switch_click(seed=101, hard=1.0), t_sw - 0.02, 0.0, pan=-0.1)     # v2: the rocker (was the watch tick)
     s_o = Y.siren(t_off - t_sw, inside=0.0, seed=7); s_i = Y.siren(t_off - t_sw, inside=1.0, seed=7)   # v2: the truck's own siren
     mi = m_in[I(t_sw):I(t_sw) + len(s_o)][:, None]
     s = s_o * (1 - mi) + s_i * mi * db(-4.0)
     s *= db(-19.0) / rms(s)                                                      # the scene's loudest sustained sound (before ducking)
+    sb = fband(s, 500.0, 4000.0); ev = envs[I(t_sw):I(t_sw) + len(s)]           # v3: its 0.5-4 kHz carved 12 dB under the voice
+    s = (s - sb) + sb * db(-12.0 * np.clip(ev / 0.02, 0, 1))[:, None]            # ('หยุดวิ่ง' had 6.9 dB in that band)
     sirbuf = np.zeros((N, 2)); put(sirbuf, s, t_sw, 0.0, fin=0.02, fout=0.03)
     fx += sirbuf / db(-7.0)                                                      # not trimmed with the small effects
     # S085-S087: the horde on the lanes runs, stops (S086, 1.2 s in), turns
     a_, b_ = shot("S086"); t_stop = a_ + 1.20; T["horde_stops"] = t_stop
     horde(shot("S085")[0], t_stop, -8.0, -6.0, 380, rate=9.0)
-    steps_run(t_stop, b_, 4.5, -11.0, pan=0.5, seed=390); steps_run(t_stop + 0.1, b_, 4.1, -12.0, pan=-0.4, seed=400)
+    steps_run(t_stop, b_, CAD["praew"], -11.0, pan=0.5, seed=390); steps_run(t_stop + 0.1, b_, CAD["tos"], -12.0, pan=-0.4, seed=400)
     a_, b_ = shot("S087")
     for k in range(3): put(fx, X.growl(0.7, 70 + 6 * k, seed=410 + k, hard=0.6, rise=0.3), a_ + 0.30 + 0.48 * k, -8.0, pan=-0.3 + 0.3 * k, fout=0.2)
     # S089: the flat of his hand on the switch: the siren is gone
-    put(fx, X.cloth_press(0.3, 420), t_off - 0.08, -9.0, pan=-0.1); put(fx, Y.switch_click(seed=102, hard=1.0), t_off - 0.02, 0.0, pan=-0.1)
+    put(fx, X.cloth_press(0.3, 420), t_off - 0.08, -9.0, pan=-0.1); put(hits, Y.switch_click(seed=102, hard=1.0), t_off - 0.02, 0.0, pan=-0.1)
     # S090-S092: too late: they come. Far, then close; the beacons off
     a_ = shot("S090")[0]; put(fx, X.breath(0.5, "in", 430, f=900), a_ + 0.3, -11.0)
     horde(a_ + 0.4, shot("S091")[0], -16.0, -9.0, 440, rate=6.0)
     horde(shot("S091")[0], shot("S092")[0], -6.0, -1.0, 450, rate=13.0)
     horde(shot("S092")[0], t_hit1, -7.0, -3.0, 460, rate=11.0)
-    put(fx, Y.switch_click(seed=103, hard=0.8), t_boff - 0.02, -1.0, pan=-0.1)
+    put(hits, Y.switch_click(seed=103, hard=0.8), t_boff - 0.02, -1.0, pan=-0.1)
     # S093: two bodies on the truck's side, then hands
     for k, th in enumerate((t_hit1, t_hit2)):
-        put(fx, X.body_panel(seed=470 + k, big=1.0), th, 0.0, pan=0.3 - 0.2 * k); put(fx, X.car_rock(seed=472 + k), th + 0.04, -9.0)
+        put(hits, thump(X.body_panel(seed=470 + k, big=1.0), 58.0 - 4 * k, 0.24, 1.0), th, 0.0, pan=0.3 - 0.2 * k); put(fx, X.car_rock(seed=472 + k), th + 0.04, -9.0)
     put(fx, trailer, t_hit1 - 0.02, -9.0, fout=0.6); put(fx, lunge, t_hit1 + 0.1, -8.0, pan=0.3)
     put(fx, X.growl(1.2, 98, seed=474, hard=1.2), t_hit2 + 0.05, -6.0, pan=0.1, fout=0.2)
     # S094-S097: the truck surrounded: hands and bodies on the panels, the pack around it
@@ -294,9 +344,13 @@ def main():
         put(fx, X.far(X.growl(1.3, f0, seed=530 + k, hard=1.0, rise=0.15), 0.35), a_ + dt, -9.0, pan=(-0.5, 0.5, -0.2, 0.4)[k], fout=0.3)
     fx *= db(-7.0)
     # ================================================================== ducking + the guarantee (as scene 02)
-    env = np.convolve(np.abs(v), np.ones(int(0.12 * SR)) / int(0.12 * SR), "same")
-    duck = db(-9.0 * np.clip(env / 0.02, 0, 1)); fxduck = db(-10.0 * np.clip(env / 0.02, 0, 1))
+    env = np.convolve(np.abs(v), np.ones(int(0.12 * SR)) / int(0.12 * SR), "same")      # (measurement: which samples are voiced)
+    duck = db(-8.0 * np.clip(envs / 0.02, 0, 1)); fxduck = db(-9.0 * np.clip(envs / 0.02, 0, 1))   # v3: slow release, 1 dB shallower
     bed = amb * duck[:, None] + mus * duck[:, None] + fx * fxduck[:, None]
+    # v3: HITS: no duck, no guarantee; the lows (< 300 Hz) always pass, the 0.3-8 kHz part dips 15 dB only while a word sounds
+    hits *= db(-13.0)                                             # (first try -7 dB: the S093 hits masked a word, limiter -6 dB)
+    hb = fband(hits, 300.0, 8000.0)
+    hits = (hits - hb) + hb * db(-15.0 * np.clip(envf / 0.015, 0, 1))[:, None]
     speak = env > 0.012
     win = int(0.4 * SR); hop = int(0.1 * SR)
     gfix = np.ones(N); vv = voice.mean(1)
@@ -317,16 +371,24 @@ def main():
     # ================================================================== measure, limit, write
     rep = measure(voice, bed, speak)
     rep["cues"] = {k_: (round(v_ - F0, 3) if isinstance(v_, float) and not k_.startswith("guarantee") else
-                        [round(x_ - F0, 3) for x_ in v_] if k_ == "S093_hits" else v_) for k_, v_ in T.items()}
+                        [round(x_ - F0, 3) for x_ in v_] if k_ in ("S093_hits", "S070_clanks", "S074_pushoff_landing") else v_) for k_, v_ in T.items()}
     rep["cue_clock"] = "scene seconds"
     rep["missing_sounds"] = MISSING
-    mix = voice + bed
+    rep["with_hits"] = {k_: v_ for k_, v_ in measure(voice, bed + hits, speak).items() if k_ in ("overall_db", "window_min_db", "window_p5_db", "sentence_min")}
+    pump = []                                                     # v3: how far the bed rises in the pauses inside a sentence
+    bl = 20 * np.log10(np.convolve(np.abs(bed.mean(1)), np.ones(4800) / 4800, "same")[::480] + 1e-9)
+    sp = speak[::480]
+    for i in range(10, len(sp) - 10):
+        if not sp[i] and sp[i - 10:i].any() and sp[i + 1:i + 11].any(): pump.append(bl[i] - np.median(bl[max(0, i - 10):i][sp[max(0, i - 10):i]]))
+    rep["bed_rise_in_word_gaps_db"] = dict(median=round(float(np.median(pump)), 1), p95=round(float(np.percentile(pump, 95)), 1)) if pump else None
+    mix = voice + bed + hits
     k = int(0.004 * SR)
     g = np.minimum(1, db(-1.5) / np.maximum(np.abs(mix).max(1), 1e-9)); g = swv(np.pad(g, (k, k), mode="edge"), 2 * k + 1).min(1)
     mix *= g[:, None]
     rep["limiter_max_db"] = round(float(20 * np.log10(g.min())), 2)
     write(os.path.join(HERE, "mix_sc03.wav"), mix)
-    for nm, x in (("voice", voice), ("bed", bed), ("music", mus * duck[:, None] * gs[:, None]), ("amb", amb * duck[:, None] * gs[:, None]), ("fx", fx * fxduck[:, None] * gs[:, None])):
+    for nm, x in (("voice", voice), ("bed", bed), ("music", mus * duck[:, None] * gs[:, None]), ("amb", amb * duck[:, None] * gs[:, None]), ("fx", fx * fxduck[:, None] * gs[:, None]),
+                  ("hits", hits)):
         write(os.path.join(HERE, "stems", nm + ".wav"), x)
     I_, tp = loud(os.path.join(HERE, "mix_sc03.wav"))
     if tp > -1.0:                                                # inter-sample peaks over the ceiling: one plain trim of the whole mix

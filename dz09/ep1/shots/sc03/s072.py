@@ -34,8 +34,9 @@ def frame(F, g, t, u):
                                                             # meet cards left by the shot before when both run in one process
     jl = Vector((JX, JY, z))
     F.camera(Vector(CAM), jl + Z(1.50), F.pick(LENS, LENS - 7), focus=jl + Z(2.2), k=4.0, kmax=14, shake=hand_cam(t, 0.06, 0.9))
-    m = talk("james", g)
-    w = "wave" if int(tau * 6) % 2 == 0 else "raise"
+    m = talk("james", g, "o")                               # v3: round mouth (dismay); the D mouth read as a grin
+    w = dict(hand=(0.85 + 0.20 * math.sin(2 * math.pi * 2.0 * tau), -0.95), elbow=None, hand_shape="open")   # v3: a 2 Hz wave clear of
+                                                                                                           # the helmet (no 6 Hz toggle)
     L.stand(F.d_james, jl, to=(-20.6, -2.5, 0.0), expr="terrified", blink=C.blink("d_james", t), legs="wide", lean=6.0,
             visor="up", arm_n=w, arm_f="down", arm_r=w, arm_l="down", **m)
     return L.post_x(flat=dict(AMB=0.78, GLOW=0.38))

@@ -30,8 +30,10 @@ def frame(F, g, t, u):
     F.camera(L.cw((-0.30, 1.45 - 0.1 * u, G.FL + 2.45)), L.cw((0.05, -0.8, G.FL + 2.10)), F.pick(35, 30), focus=L.cw((-0.05, -0.8, G.FL + 2.4)), k=6.0, kmax=18,
              clip=0.02, shake=hand_cam(t, 0.06, 1.0))
     m = talk("praew", g)
-    L.lean_in(F, F.d_praew, (-0.05, -0.80), expr="shouting" if m else "alarmed", blink=C.blink("d_praew", t), arm_r="shout", arm_l="lap",
-              arm_n="shout", arm_f="lap", lean=10.0 + (3.0 if m else 0.0), **m)
+    # v3: S094's pointing arms (the 'shout' hand covered her mouth for the whole line); expression and lean held
+    L.lean_in(F, F.d_praew, (-0.05, -0.80), expr="shouting", blink=C.blink("d_praew", t), lean=13.0,
+              arm_r=dict(hand=(-0.20, -0.02), elbow=None, hand_shape="point"), arm_l="lap",
+              arm_n=dict(hand=(0.70, 0.05), elbow=None, hand_shape="point"), arm_f="lap", **m)
     L.seat(F, F.d_kong, "drv", expr="alarmed", **L.WHEEL)
     L.seat(F, F.d_james, "pas", expr="terrified", visor="up")
     L.seat(F, F.d_tos, "rr", expr="panicked")

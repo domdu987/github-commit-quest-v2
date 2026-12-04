@@ -1,0 +1,8 @@
+{
+ "note": "scene 06 conform cfg (cut_timed.py / finish_ep.py). No picture fx (S153's flash and S160-S161 are drawn C1 shots). The scene mix is built by ep1/audio/sc06/mix_sc06.py.",
+ "hard_cuts": [],
+ "fx": [],
+ "cues": {},
+ "mix": "ep1/audio/sc06/mix_sc06.wav",
+ "narration_wav": "ep1/audio/narr_ep1.wav"
+}

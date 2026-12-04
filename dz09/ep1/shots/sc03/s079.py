@@ -37,7 +37,8 @@ def frame(F, g, t, u):
     if tau < 1.55: v, ex, gz, hdp = "q", "guilty", (0.4, 0.0), (0, 0, 0, 0)
     elif tau < 2.45: v, ex, gz, hdp = "side", "guilty", (0.0, 0.6), (0, 8, 0, 0)
     else: v, ex, gz, hdp = "side", "serious", (0.0, 0.4), (0, 6, 0, 0)
-    L.seat(F, F.d_kong, "drv", view=v, s=1, expr=ex, gaze=gz, head=hdp, blink=C.blink("d_kong", t),
+    bl = 2 if 1.47 <= tau < 1.64 else C.blink("d_kong", t)     # v3: the q -> side swap under a blink
+    L.seat(F, F.d_kong, "drv", view=v, s=1, expr=ex, gaze=gz, head=hdp, blink=bl,
            arm_n=dict(hand=(0.45 + 0.20 * reach, 0.40 + 0.22 * reach), elbow=None, hand_shape="grip"), arm_f="wheel")
     L.seat(F, F.d_james, "pas", expr="terrified", visor="up")
     od = wd + right * 0.95 - fwd * 0.50; od.z = 0.0

@@ -1,38 +1,39 @@
 {
  "scene": "sc05",
- "source": "plan",
- "timing_file": "(plan estimate: plan)",
- "narr0": 0.5,
+ "source": "shots_ep1_timed.json + narr_ep1_timing.json (cut_timed.py)",
+ "timing_file": "ep1/audio/narr_ep1_timing.json",
+ "narr0": -256.208333,
+ "film_f0": 6149,
  "fps": 24,
  "g_base": 50000,
- "frames": 608,
- "seconds": 25.333,
+ "frames": 629,
+ "seconds": 26.208,
  "plan_frames": 608,
  "frames_by_class": {
-  "A": 363,
-  "B": 127,
-  "C1": 118
+  "A": 371,
+  "B": 137,
+  "C1": 121
  },
- "final_cpu_h_estimate": 8.23,
+ "final_cpu_h_estimate": 8.49,
  "hard_cuts": [],
  "fx": [],
  "cues": {},
- "mix": "",
- "narration_wav": "",
+ "mix": "ep1/audio/sc05/mix_sc05.wav",
+ "narration_wav": "ep1/audio/narr_ep1.wav",
  "warnings": [],
  "shots": [
   {
    "id": "S121",
    "plan_id": "S121",
    "f0": 0,
-   "f1": 47,
-   "frames": 47,
+   "f1": 41,
+   "frames": 41,
    "plan_frames": 47,
    "cls": "A",
    "set": "UND",
    "size": "CU",
    "cut_on": "(picture beat, no word)",
-   "how": "scene start",
+   "how": "lead: 0.50 s before 'แล้วโทรศัพท์ก็สั่น'",
    "narration": [
     {
      "id": "s77",
@@ -46,9 +47,9 @@
   {
    "id": "S122",
    "plan_id": "S122",
-   "f0": 47,
-   "f1": 96,
-   "frames": 49,
+   "f0": 41,
+   "f1": 102,
+   "frames": 61,
    "plan_frames": 49,
    "cls": "B",
    "set": "UND",
@@ -69,15 +70,15 @@
   {
    "id": "S123",
    "plan_id": "S123",
-   "f0": 96,
-   "f1": 113,
-   "frames": 17,
+   "f0": 102,
+   "f1": 121,
+   "frames": 19,
    "plan_frames": 17,
    "cls": "C1",
    "set": "2D",
    "size": "INSERT",
    "cut_on": "(picture beat, no word)",
-   "how": "beat (74 % between S122 and S124)",
+   "how": "lead: 0.30 s before 'พ่อ!'",
    "narration": [
     {
      "id": "s78",
@@ -91,9 +92,9 @@
   {
    "id": "S124",
    "plan_id": "S124",
-   "f0": 113,
-   "f1": 146,
-   "frames": 33,
+   "f0": 121,
+   "f1": 156,
+   "frames": 35,
    "plan_frames": 33,
    "cls": "A",
    "set": "UND",
@@ -113,9 +114,9 @@
   {
    "id": "S125",
    "plan_id": "S125",
-   "f0": 146,
-   "f1": 230,
-   "frames": 84,
+   "f0": 156,
+   "f1": 250,
+   "frames": 94,
    "plan_frames": 84,
    "cls": "A",
    "set": "UND",
@@ -137,9 +138,9 @@
   {
    "id": "S126",
    "plan_id": "S126",
-   "f0": 230,
-   "f1": 294,
-   "frames": 64,
+   "f0": 250,
+   "f1": 315,
+   "frames": 65,
    "plan_frames": 64,
    "cls": "C1",
    "set": "2D",
@@ -160,9 +161,9 @@
   {
    "id": "S127",
    "plan_id": "S127",
-   "f0": 294,
-   "f1": 331,
-   "frames": 37,
+   "f0": 315,
+   "f1": 350,
+   "frames": 35,
    "plan_frames": 37,
    "cls": "A",
    "set": "UND",
@@ -182,8 +183,8 @@
   {
    "id": "S128",
    "plan_id": "S128",
-   "f0": 331,
-   "f1": 368,
+   "f0": 350,
+   "f1": 387,
    "frames": 37,
    "plan_frames": 37,
    "cls": "C1",
@@ -204,9 +205,9 @@
   {
    "id": "S129",
    "plan_id": "S129",
-   "f0": 368,
-   "f1": 439,
-   "frames": 71,
+   "f0": 387,
+   "f1": 451,
+   "frames": 64,
    "plan_frames": 71,
    "cls": "A",
    "set": "UND",
@@ -227,9 +228,9 @@
   {
    "id": "S130",
    "plan_id": "S130",
-   "f0": 439,
-   "f1": 479,
-   "frames": 40,
+   "f0": 451,
+   "f1": 499,
+   "frames": 48,
    "plan_frames": 40,
    "cls": "A",
    "set": "UND",
@@ -250,9 +251,9 @@
   {
    "id": "S131",
    "plan_id": "S131",
-   "f0": 479,
-   "f1": 530,
-   "frames": 51,
+   "f0": 499,
+   "f1": 553,
+   "frames": 54,
    "plan_frames": 51,
    "cls": "A",
    "set": "UND",
@@ -272,9 +273,9 @@
   {
    "id": "S132",
    "plan_id": "S132",
-   "f0": 530,
-   "f1": 565,
-   "frames": 35,
+   "f0": 553,
+   "f1": 584,
+   "frames": 31,
    "plan_frames": 35,
    "cls": "B",
    "set": "UND",
@@ -294,9 +295,9 @@
   {
    "id": "S133",
    "plan_id": "S133",
-   "f0": 565,
-   "f1": 608,
-   "frames": 43,
+   "f0": 584,
+   "f1": 629,
+   "frames": 45,
    "plan_frames": 43,
    "cls": "B",
    "set": "UND",
@@ -318,15 +319,15 @@
   {
    "id": "s77",
    "text": "แล้วโทรศัพท์ก็สั่น",
-   "t0": 0.5,
-   "t1": 1.93,
+   "t0": 0.4997,
+   "t1": 1.6887,
    "speaker": "narr"
   },
   {
    "id": "s77",
    "text": "จอสว่างวาบ",
-   "t0": 1.93,
-   "t1": 2.725,
+   "t0": 1.6887,
+   "t1": 2.7867,
    "speaker": "narr",
    "emph": "สว่างวาบ",
    "colour": "red"
@@ -334,43 +335,43 @@
   {
    "id": "s77",
    "text": "กลางความมืด",
-   "t0": 2.725,
-   "t1": 3.98,
+   "t0": 2.7867,
+   "t1": 4.2477,
    "speaker": "narr"
   },
   {
    "id": "s78",
    "text": "พ่อ!",
-   "t0": 4.28,
-   "t1": 4.7,
+   "t0": 4.5417,
+   "t1": 5.0297,
    "speaker": "namnuea"
   },
   {
    "id": "s78",
    "text": "พ่ออยู่ไหน!",
-   "t0": 4.7,
-   "t1": 5.875,
+   "t0": 5.0297,
+   "t1": 6.2987,
    "speaker": "namnuea"
   },
   {
    "id": "s79",
    "text": "เขาพาหนู",
-   "t0": 6.075,
-   "t1": 6.711,
+   "t0": 6.4997,
+   "t1": 7.3877,
    "speaker": "namnuea"
   },
   {
    "id": "s79",
    "text": "ขึ้นรถอพยพ",
-   "t0": 6.711,
-   "t1": 7.505,
+   "t0": 7.3877,
+   "t1": 8.5207,
    "speaker": "namnuea"
   },
   {
    "id": "s79",
    "text": "บอกว่าจะไปท่าเรือ",
-   "t0": 7.505,
-   "t1": 9.237,
+   "t0": 8.5207,
+   "t1": 10.0847,
    "speaker": "namnuea",
    "emph": "ท่าเรือ",
    "colour": "amber"
@@ -378,15 +379,15 @@
   {
    "id": "s80",
    "text": "ครั้งนี้",
-   "t0": 9.587,
-   "t1": 10.223,
+   "t0": 10.4167,
+   "t1": 11.4217,
    "speaker": "namnuea"
   },
   {
    "id": "s80",
    "text": "พ่ออย่าผิดสัญญานะ",
-   "t0": 10.223,
-   "t1": 11.954,
+   "t0": 11.4217,
+   "t1": 12.8157,
    "speaker": "namnuea",
    "emph": "อย่าผิดสัญญา",
    "colour": "red"
@@ -394,15 +395,15 @@
   {
    "id": "s81",
    "text": "ก้องยังไม่ทันรับปาก",
-   "t0": 12.254,
-   "t1": 13.764,
+   "t0": 13.1247,
+   "t1": 14.6017,
    "speaker": "narr"
   },
   {
    "id": "s81",
    "text": "สัญญาณก็ขาด",
-   "t0": 13.764,
-   "t1": 15.019,
+   "t0": 14.6017,
+   "t1": 15.8187,
    "speaker": "narr",
    "emph": "สัญญาณก็ขาด",
    "colour": "red"
@@ -410,36 +411,36 @@
   {
    "id": "s82",
    "text": "ก้องหันหลัง",
-   "t0": 15.319,
-   "t1": 16.193,
+   "t0": 16.1247,
+   "t1": 16.9037,
    "speaker": "narr"
   },
   {
    "id": "s82",
    "text": "จะไปหาลูกเดี๋ยวนั้น",
-   "t0": 16.193,
-   "t1": 18.084,
+   "t0": 16.9037,
+   "t1": 18.5977,
    "speaker": "narr"
   },
   {
    "id": "s83",
    "text": "ถ้าคุณไปคนเดียว",
-   "t0": 18.284,
-   "t1": 19.476,
+   "t0": 18.7917,
+   "t1": 20.1617,
    "speaker": "praew"
   },
   {
    "id": "s83",
    "text": "ตอนนี้",
-   "t0": 19.476,
-   "t1": 19.953,
+   "t0": 20.1617,
+   "t1": 20.7837,
    "speaker": "praew"
   },
   {
    "id": "s83",
    "text": "คุณอาจไปไม่ถึงลูก",
-   "t0": 19.953,
-   "t1": 21.684,
+   "t0": 20.7837,
+   "t1": 22.6367,
    "speaker": "praew",
    "emph": "ไปไม่ถึงลูก",
    "colour": "red"
@@ -447,15 +448,15 @@
   {
    "id": "s84",
    "text": "ก้องกำโทรศัพท์แน่น",
-   "t0": 22.084,
-   "t1": 23.515,
+   "t0": 23.0417,
+   "t1": 24.3367,
    "speaker": "narr"
   },
   {
    "id": "s84",
    "text": "แล้วเดินตามเจมส์ไป",
-   "t0": 23.515,
-   "t1": 25.326,
+   "t0": 24.3367,
+   "t1": 26.2137,
    "speaker": "narr"
   }
  ]

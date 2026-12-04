@@ -23,7 +23,7 @@ DEPS = L.DEPS
 LOC = "X1s"; CLASS = "A"; CAST = ["d_praew", "d_tos"]
 PPD = {"d_tos": 360}
 ROLL = 68.0
-CAM, LOOK, LENS = (-1.15, 5.2, 0.95), (-0.75, 0.0, 0.30), 30
+CAM, LOOK, LENS = (-1.15, 5.2, 0.95), (-0.30, 0.0, 0.30), 39     # v3: 1.3x tighter (heads were below the 12 % gate), re-centred
 TOS_F = (-0.12, 0.86)                                       # his hauled (far) arm, figure frame before the roll
 PR_R, PR_N = 0.40, 0.35                                     # Praew: this far screen-left of his wrist and nearer the lens
 

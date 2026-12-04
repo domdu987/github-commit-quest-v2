@@ -25,6 +25,10 @@ def setup(F):
     L.prep_cab(F, truck=L.HOME, ext=True, head=True)
     L.hide_car(F, "l3_a")                         # the hatchback beside the truck stands between this camera and the junior
     F._d_home = L.home_pose(F)
+    F.hide_roots(["unipole_panel_0"])             # v3: the amber disc and the magenta band on the road behind him were the wet
+                                                  # road's mirror image of this billboard (magenta face, amber sun), which the
+                                                  # hatchback hid in v1/v2 only where it stood (ray traced at f1041); the panel
+                                                  # itself is above the top of this frame
 
 
 def _d(t):

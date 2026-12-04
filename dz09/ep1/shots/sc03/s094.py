@@ -28,10 +28,11 @@ def setup(F):
 def frame(F, g, t, u):
     G = F.d_geo; L.always(F)
     tau, tc, tt = L.clock(F, t)
-    F.camera(L.cw((-0.22, 1.45, G.FL + 2.48)), L.cw((0.12, -0.80, G.FL + 2.42)), F.pick(35, 30), focus=L.cw((0.16, -0.80, G.FL + 2.4)), k=6.0, kmax=18,
+    F.camera(L.cw((-0.22, 1.45, G.FL + 2.48)), L.cw((0.12, -0.80, G.FL + 2.23)), F.pick(35, 30), focus=L.cw((0.16, -0.80, G.FL + 2.4)), k=6.0, kmax=18,
              clip=0.02, shake=hand_cam(t, 0.08, 1.1))
     m = talk("tos", g)
-    jab = 1.0 if (m and int(tau * 6) % 2 == 0) else 0.0
+    sp = smooth(sum(1.0 for dg in range(-4, 5) if speaker(g + dg) == "tos") / 9.0)
+    jab = sp * (0.5 - 0.5 * math.cos(2 * math.pi * 3.0 * tau))     # v3: an eased 3 Hz jab over the line (was a 6 Hz toggle on the mouth)
     L.lean_in(F, F.d_tos, (0.16, -0.80), expr="angry", blink=C.blink("d_tos", t), lean=12.0 + 3.0 * jab,
               arm_r=dict(hand=(-0.20, -0.02 - 0.08 * jab), elbow=None, hand_shape="point"), arm_l="lap",
               arm_n=dict(hand=(0.70, 0.05 - 0.08 * jab), elbow=None, hand_shape="point"), arm_f="lap", **m)

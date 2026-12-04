@@ -33,7 +33,7 @@ def frame(F, g, t, u):
     z = Z_ROOF                                              # 12-04: measured once (top() on the static set at JX, 7.6)
     cyc = B.take_cached(F, "j", lambda: L.gait9.Run(a.a.spec, "james", phase=0.3))
     y = Y0 - cyc.v * a.a.sc * max(tc, 0.0)
-    F.camera(Vector((-18.6, y - 0.10, z + 2.22)), Vector((JX, y - 0.30, z + 2.18)), F.pick(55, 45), focus=Vector((JX, y, z + 2.2)), k=8.0, kmax=22,
+    F.camera(Vector((-18.6, y - 0.10, z + 2.22)), Vector((JX, y - 0.30, z + 1.98)), F.pick(55, 45), focus=Vector((JX, y, z + 2.2)), k=8.0, kmax=22,
              shake=hand_cam(t, 0.15, 1.6))
     B.seq_put(F, a, cyc, max(tau, 0.0), Vector((JX, Y0, z)), L.SOUTH, view="side", upd=dict(expr="terrified", blink=0, visor="up", gaze=(-0.8, 0.0)))
     return L.post_x(flat=dict(AMB=0.72, GLOW=0.36))

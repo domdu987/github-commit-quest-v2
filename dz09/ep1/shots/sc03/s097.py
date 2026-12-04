@@ -21,8 +21,8 @@ LOC = "CAB"; CLASS = "B"; CAST = ["d_inf7"]
 # 12-04 fix pass: the infected crossed 5.6 D ahead, where the bonnet hides everything below the head, and mostly outside
 # the frame.  Now the lens rises and turns a little right of the gate (the gate at the left edge), and he crosses 11 D
 # ahead, right to left through the middle of the frame (centre at T_C), with the ground under him above the bonnet line.
-CAM_DZ, AIM = 2.0, (-19.5, 208.0, 2.6)
-Y_X, X_C, T_C = 207.0, -19.3, 1.40
+CAM_DZ, AIM = 2.0, (-21.4, 208.0, 1.5)                     # v3: back toward the gate (the way out and its sign in frame), aim lower
+Y_X, X_C, T_C = 207.0, -20.0, 1.40
 
 
 def setup(F):
@@ -36,7 +36,7 @@ def frame(F, g, t, u):
     G = F.d_geo; L.always(F)
     tau, tc, tt = L.clock(F, t)
     A = G.x2
-    cab.wipers(max(tc, 0.0) + 0.3)
+    cab.wipers(max(tc, 0.0) + (1753 - 1047) / 24.0 + 0.2)     # v3: one wiper clock from S081 (+0.2 s) to the end
     f = Vector(A["truck_fwd"]); gt = Vector(A["gate"]); n = Vector(A["truck_nose"])
     loc = n - f * (2.3 - 0.18 * smooth(u)) + Vector((-0.6, 0, CAM_DZ))
     F.camera(loc, Vector(AIM), F.pick(50, 40), focus=Vector(AIM), k=3.0, kmax=12, clip=0.02, shake=hand_cam(t, 0.04, 0.8))

@@ -39,7 +39,7 @@ def frame(F, g, t, u):
     dip = 0.014 * max(0.0, 1.0 - abs(tc - T_ON - 0.04) / 0.10)
     back = smooth(ramp(tc, 1.05, 1.45))
     tip = sw - v_ * (0.035 - dip) - d * (0.30 * (1 - k) + 0.08 * back)
-    L.finger(F, tip, d)
+    L.glove_card(F, tip + d * 0.015, d, lamp=0.15 if tc < T_ON else 0.8, k=1.7, exposure=1.9 * L.LIFT["c"]["expo"])   # v3: S089's drawn glove
     return L.post_cab(1.9, rain=False)
 
 

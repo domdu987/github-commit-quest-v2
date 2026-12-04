@@ -203,8 +203,8 @@ def ext_lines(S, offset=0.0):
         if not l.startswith("Dialogue:"): continue
         f = l.rstrip("\n").split(",", 9)
         t0, t1 = parse_ts(f[1]), parse_ts(f[2])
-        if not (a - 1e-3 <= t0 < b - 0.5 / FPS): continue     # (centisecond times: a caption of the next scene can read as starting a hair before b)
-        f[1] = ts(t0 - a + offset); f[2] = ts(min(t1, b) - a + offset)
+        if not (a - 0.5 / FPS <= t0 < b - 0.5 / FPS): continue     # (centisecond times: a caption can read as starting a hair before a or b;
+        f[1] = ts(max(t0, a) - a + offset); f[2] = ts(min(t1, b) - a + offset)   # 12-04: half a frame both ends, so sc03's first line stays)
         out.append(",".join(f))
     return out
 

@@ -28,9 +28,9 @@ def frame(F, g, t, u):
     import cab
     G = F.d_geo; L.always(F)
     tau, tc, tt = L.clock(F, t)
-    cab.wipers(max(tc, 0.0) + 0.15)
+    cab.wipers(max(tc, 0.0) + (1411 - 1047) / 24.0 + 0.2)     # v3: one wiper clock from S081 (+0.2 s) to the end
     hd = L.ca("head_drv")
-    F.camera(L.cw((0.62, 3.25, G.FL + 2.62)), hd + Z(-0.05), F.pick(50, 40), focus=hd, k=6.0, kmax=18, clip=0.03, shake=hand_cam(t, 0.03, 0.8))
+    F.camera(L.cw((0.62, 3.25, G.FL + 2.62)), hd + Z(-0.22), F.pick(50, 40), focus=hd, k=6.0, kmax=18, clip=0.03, shake=hand_cam(t, 0.03, 0.8))
     gz = (0.0, 0.0) if tau < 0.5 else (-0.9, -0.1)
     L.seat(F, F.d_kong, "drv", expr="alarmed", gaze=gz, blink=C.blink("d_kong", t), **L.WHEEL)
     L.seat(F, F.d_james, "pas", expr="terrified", visor="up")

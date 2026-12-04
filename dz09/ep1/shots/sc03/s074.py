@@ -19,7 +19,7 @@ DEPS = L.DEPS
 LOC = "X1s"; CLASS = "A"; CAST = ["d_james"]
 A0 = Vector((-15.4, 4.55, 0.0))
 DIR = Vector((-0.35, -0.94, 0.0)).normalized()
-DIST, LENS = 4.0, 28                                        # 12-04: was 5.3 m / 24 mm (James small and dark)
+DIST, LENS = 4.5, 28                                        # 12-04: was 5.3 m / 24 mm (James small and dark)
 
 
 def setup(F):
@@ -33,7 +33,7 @@ def frame(F, g, t, u):
     h = B.take_cached(F, "top", lambda: L.top(F, A0.x, A0.y))
     tk = B.take_cached(F, "jump", lambda: L.jump_take(a.a.spec, h / a.a.sc))
     n = Vector((DIR.y, -DIR.x, 0.0))
-    mid = A0 + DIR * 1.7
+    mid = A0 + DIR * 1.3                                    # v3: the locked frame slid back toward the take-off (head whole at k0)
     F.camera(mid + n * DIST + Z(0.75), mid + Z(1.45), F.pick(LENS, LENS - 3), focus=mid + Z(1.5), k=4.0, kmax=14, shake=hand_cam(t, 0.05, 0.9))
     B.seq_put(F, a, tk, min(max(tau, 0.0), tk.dur), A0, DIR, view="side", upd=dict(blink=0, visor="up"))
     return L.post_x(flat=dict(AMB=0.78, GLOW=0.38))
