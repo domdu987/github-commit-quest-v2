@@ -13,7 +13,9 @@
 
 Captions: Kanit Black 88 at (360, 900) of 720x1280, white with a 5 px black outline (the hook's Cap style); a caption
 with an `emph` word (narration_ep1.json, carried into the cut table) colours that word amber (fact) or red (threat)
-and pops 12 % for 3 frames, exactly as the hook's finish.emph().
+and pops 12 % for 3 frames, exactly as the hook's finish.emph().  A caption start or end that libass would show 1-3
+frames off a cut (shot f0, the scene's first frame or its end) is moved onto the cut (CAP_SNAP, `--cap-snap 0` = off);
+every other caption line is written exactly as before.
 Audio: the scene mix named in the cut cfg ("mix"), else the narration wav alone placed at narr0, else silence; one
 static gain to -14 LUFS with true peak <= -1 dBTP of the encoded track.  The master joins the hook's audio and the
 scene mixes (each at its scene gain) and applies ONE more static gain to the whole.
@@ -209,10 +211,68 @@ def ext_lines(S, offset=0.0):
     return out
 
 
+CAP_SNAP = 3                                               # frames: a caption start / end this close to a cut (either side) goes onto the cut; 0 = off
+
+
+def ass_ms(x):
+    """an ASS time as libass reads it: whole centiseconds, in ms."""
+    h, m, s = x.split(":"); sec, cs = s.split(".")
+    return ((int(h) * 60 + int(m)) * 60 + int(sec)) * 1000 + int(cs) * 10
+
+
+def ms_frame(ms):
+    """the first frame an event time reaches.  libass shows an event on frame g iff Start <= now(g) < End, with now(g)
+    = g * 1000 / FPS cut to whole ms (the ffmpeg `ass` filter), so a Start shows from, and an End hides from, frame
+    ceil(ms * FPS / 1000)."""
+    return -(-ms * FPS // 1000)
+
+
+def frame_ts(g):
+    """the ASS time that lands exactly on frame g (shows from / hides from g, not g - 1): the last whole centisecond at
+    least 1 ms under g's now()."""
+    cs = max(0, (g * 1000 // FPS - 1) // 10) if g > 0 else 0
+    return "%d:%02d:%02d.%02d" % (cs // 360000, (cs // 6000) % 60, (cs // 100) % 60, cs % 100)
+
+
+def snap_cuts(S, lines, offset=0.0):
+    """caption starts and ends that libass would show 1..CAP_SNAP frames before or after a cut are moved onto the cut
+    (a shot's f0, the scene's first frame, the scene's end).  Centisecond caption times against 24 fps frames put about
+    half the word-cut captions one frame late (the old line stays on the cut frame), and a line that leaves 1-3 frames
+    before a cut leaves bare frames of the outgoing shot (review 12-04, all five scene drafts).  Each boundary frame is
+    mapped once, so a hard swap stays a hard swap; a boundary whose move would make a caption shorter than 6 frames (or
+    than it was) or run it into the next line stays where it was; every other line is returned unchanged."""
+    if not CAP_SNAP or not lines:
+        return lines
+    off = int(round(offset * FPS))                          # the scene's first frame on the clock of these lines
+    cuts = sorted(set([r["f0"] for r in S.shots] + [0, S.frames]))
+    rows = [l.split(",", 9) for l in lines]
+    fr = [(ms_frame(ass_ms(f[1])) - off, ms_frame(ass_ms(f[2])) - off) for f in rows]
+
+    def near(k):
+        c = min(cuts, key=lambda c: (abs(c - k), c))
+        return c if 0 < abs(c - k) <= CAP_SNAP else k
+    move = {k: near(k) for k0, k1 in fr for k in (k0, k1)}
+    while True:                                             # undo moves until no caption is too short or overlaps the next
+        bad = [k for k0, k1 in fr if move[k1] - move[k0] < min(6, k1 - k0) for k in (k0, k1)]
+        bad += [k for (a0, a1), (b0, b1) in zip(fr, fr[1:]) if a1 <= b0 and move[a1] > move[b0] for k in (a1, b0)]
+        bad = [k for k in bad if move[k] != k]
+        if not bad:
+            break
+        for k in bad:
+            move[k] = k
+    out = []
+    for f, (k0, k1) in zip(rows, fr):
+        if move[k0] != k0: f[1] = frame_ts(move[k0] + off)
+        if move[k1] != k1: f[2] = frame_ts(move[k1] + off)
+        out.append(",".join(f))
+    return out
+
+
 def ass_lines(S, offset=0.0):
     if EXT_ASS:
-        return ext_lines(S, offset)
-    return ["Dialogue: 0,%s,%s,Cap,,0,0,0,,{\\pos(360,900)}%s" % (ts(c["t0"] + offset), ts(min(c["t1"], S.frames / float(FPS)) + offset), emph(c)) for c in S.caps]
+        return snap_cuts(S, ext_lines(S, offset), offset)
+    return snap_cuts(S, ["Dialogue: 0,%s,%s,Cap,,0,0,0,,{\\pos(360,900)}%s" % (ts(c["t0"] + offset), ts(min(c["t1"], S.frames / float(FPS)) + offset), emph(c))
+                         for c in S.caps], offset)
 
 
 def ass_path(S, out_dir_):
@@ -387,6 +447,7 @@ def sheet(S, video_path, out, th=320, t_off=0.0, us=(0.1, 0.5, 0.9)):
 
 
 def main():
+    global EXT_ASS, CAP_SNAP
     ap = argparse.ArgumentParser()
     ap.add_argument("mode"); ap.add_argument("--scene", default=""); ap.add_argument("--scenes", default="")
     ap.add_argument("--tier", default="draft"); ap.add_argument("--size", default="720x1280"); ap.add_argument("--base-size", default="")
@@ -394,11 +455,12 @@ def main():
     ap.add_argument("--out", default=""); ap.add_argument("--video", default=""); ap.add_argument("--sheet", default="")
     ap.add_argument("--hook", default=""); ap.add_argument("--hook-tail", type=float, default=0.0); ap.add_argument("--scene-mp4", action="append", default=[])
     ap.add_argument("--ass", default="", help="episode caption file (film clock): the scene's captions are taken from it")
+    ap.add_argument("--cap-snap", type=int, default=CAP_SNAP, help="caption starts / ends this many frames or fewer off a cut go onto the cut (0 = off)")
     ap.add_argument("--sheet-u", default="0.1,0.5,0.9", help="where in each shot the sheet takes its frames")
     ap.add_argument("--sheet-t-off", type=float, default=0.0, help="seconds of other material before the scene in --video (a hook tail)")
     a = ap.parse_args()
-    global EXT_ASS
     EXT_ASS = os.path.abspath(a.ass) if a.ass else None
+    CAP_SNAP = max(0, a.cap_snap)
     W, H = [int(x) for x in a.size.lower().split("x")]
     bs = tuple(int(x) for x in a.base_size.lower().split("x")) if a.base_size else None
     if a.mode == "master":
