@@ -30,15 +30,15 @@ def frame(F, g, t, u):
     L.always6(F, g)
     tau, tc, tt = L.clock(F, t)
     tw = W("เปิดไม่ได้!") - T0(F)                           # the line's start in shot time (the cut is on it)
-    cam = L.gp(GM[0], -1.0, 1.95)
-    F.camera(cam + Vector((0.0, 0.03 * smooth(u), 0.0)), L.gp(GM[0], GM[1], 2.15), F.pick(42, 34),
+    cam = L.gp(GM[0] + 0.08, -1.0, 1.95)
+    F.camera(cam + Vector((0.0, 0.03 * smooth(u), 0.0)), L.gp(GM[0] + 0.08, GM[1], 2.15), F.pick(42, 34),
              focus=L.gp(GM[0], GM[1] - 0.2, 2.5), k=3.0, kmax=10)
     a = F.d_guard
     loc = L.gp(*GM)
     up = L.ease(tau, tw - 0.12, tw + 0.30)                  # the palm comes up from the line's start
     push = L.ease(tau, tw + 0.42, tw + 0.56) * (1.0 - L.ease(tau, tw + 0.62, tw + 0.86))
     palm = L.mix_hand(dict(hand=(0.20, 0.62), elbow=None, hand_shape="open"),
-                      dict(hand=(0.40, -0.26), elbow=None, hand_shape="open"), up)
+                      dict(hand=(0.30, -0.34), elbow=None, hand_shape="open"), up)
     palm["hand"] = (palm["hand"][0] + 0.05 * push, palm["hand"][1] - 0.03 * push)
     torch = dict(hand=(-0.05, 0.90), elbow=None, hand_shape="grip")
     pose = dict(expr="sc06_shout", blink=C.blink("d_guard", t), lean=2.0 + 3.0 * up + 1.5 * push,

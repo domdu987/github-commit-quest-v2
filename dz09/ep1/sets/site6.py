@@ -265,5 +265,5 @@ def frame(g):
 def lights(river=1.0, gap=1.0, lane=1.0):
     for nm, w0, gn in (("site_river", RIVER_W, river), ("site_gap", GAP_W, gap), ("site_lane", LANE_SPILL_W, lane)):
         ob = bpy.data.objects.get(nm)
-        if ob is None: continue
+        if ob is None or ob.type != "LIGHT": continue
         ob.data.energy = w0 * max(gn, 0.0); ob.hide_render = gn <= 0

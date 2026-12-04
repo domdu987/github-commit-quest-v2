@@ -1,0 +1,54 @@
+"""S144 (B)  'ข้างๆ กัน / มีตึกสร้างไม่เสร็จ'  -- W, 28 mm from the far side of the street (low, south-east of the gate): it
+opens on the four small at the chained gate, turned east, and pans right (eased, k 8-66) past the pier lane to the next
+lot along the river: the bare concrete frame of the unfinished building against the night sky, scaffold tubes in
+silhouette, no light in it, and in front of it the corrugated hoarding with one panel bent open.  It holds there."""
+import os, sys, math, importlib.util
+from epbase import *
+
+
+def _lib():
+    m = sys.modules.get("sc06_lib")
+    if m is None:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sc06_lib.py")
+        sp = importlib.util.spec_from_file_location("sc06_lib", p); m = importlib.util.module_from_spec(sp)
+        sys.modules["sc06_lib"] = m; sp.loader.exec_module(m)
+    return m
+
+
+L = _lib(); B = L.B
+DEPS = L.DEPS
+LOC = "RIV"; CLASS = "B"; CAST = ["d_kong6", "d_praew", "d_james", "d_tost"]
+K_PAN = (8, 66)
+LOOK0, LOOK1 = (3.5, -0.8, 1.6), (33.0, 6.0, 5.0)
+# the four at the gate, turned toward the site (local x, y, facing degrees)
+GROUP = dict(d_kong6=(3.6, -0.6, 100.0), d_praew=(2.6, -1.1, 96.0), d_james=(1.7, -0.8, 92.0), d_tost=(2.2, -2.1, 104.0))
+
+
+def setup(F):
+    L.prep6(F)
+
+
+def frame(F, g, t, u):
+    L.always6(F, g)
+    tau, tc, tt = L.clock(F, t)
+    w = L.ease(tc * 24.0, *K_PAN)                           # the lens moves on ones
+    cam = L.stp(12.0, -15.2, 1.6)
+    a0, a1 = L.gp(*LOOK0), L.gp(*LOOK1)
+    d0 = (a0 - cam).normalized(); d1 = (a1 - cam).normalized()
+    look = cam + d0.slerp(d1, w) * 12.0
+    F.camera(cam, look, F.pick(28, 22), focus=cam + d0.slerp(d1, w) * (17.0 + 14.0 * w), k=3.0, kmax=10)
+    for key, (x, y, fd) in GROUP.items():
+        a = getattr(F, key)
+        loc = L.gp(x, y)
+        v, s = L.vs(F, loc, fd)
+        pose = dict(expr="serious", blink=C.blink(key, t), arm_r="down", arm_l="down", arm_n="down", arm_f="down")
+        if key == "d_kong6": pose.update(L.cutter_hang(v, s))
+        elif key == "d_tost": pose.update(L.tos_pose(v, s, "evasive"))
+        elif key == "d_james": pose["visor"] = "up"
+        L.stand(a, loc, face=fd, view=v, s=s, **pose)
+    L.crowd_put(F, lift=0.0)
+    return L.post6("RIV")
+
+
+def late(F, g, t, u):
+    L.fin6(F, "riv_lamp_0", (F.d_kong6, F.d_praew, F.d_james, F.d_tost), glow=0.18, col=L.WARM)

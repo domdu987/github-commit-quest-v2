@@ -38,8 +38,11 @@ def frame(F, g, t, u):
     a = F.d_kong5
     fdv = L.NORTH_V.copy()
     v, s = "front", 1
-    pose = dict(expr="sc05_hold", blink=C.blink("d_kong5", t), head=(0.0, 1.0 + 5.0 * land, 0.0, 0.0),
-                gaze=(0.45 * (1.0 - land), 1.3 * land), lean=6.0 * (1.0 - land), legs="stand")
+    # v2 (review): lean 0 throughout (in the front drawing lean swings the upper body about the hip in the picture
+    # plane: the face slid 0.33 of the frame sideways on the line); the words land as a small chin drop (head dy, no
+    # roll ramp) and the eyes going down.  At lean 0 this lens holds both eyes (x ~0.25 / 0.82).
+    pose = dict(expr="sc05_hold", blink=C.blink("d_kong5", t), head=(0.0, 2.0, 0.0, 0.03 * land),
+                gaze=(0.45 * (1.0 - land), 2.0 * land), lean=0.0, legs="stand")
     pose.update(L.kong_hands(v, s, "fist", glow=0.0))
     L.stand(a, k_stop, face=facing(fdv), view=v, s=s, **pose)
     return L.post(2.05, flat=dict(AMB=0.55, GLOW=0.24))

@@ -47,13 +47,16 @@ import site6 as site                                       # (not 'site': that n
 MOUTH5 = os.path.abspath(os.path.join(HERE, "..", "sc05", "mouth5.py"))
 M5 = _load("sc05_mouth5", MOUTH5)
 M5.install(L4.D9)                                          # talk(actor, g, "firm"): a stern / shouting mouth
-DEPS = [LIBF] + list(L4.DEPS) + [MOUTH5] + [os.path.join(SETS, f) for f in ("sets6.py", "riv.py", "site6.py")]
+BAR6 = os.path.join(HERE, "bar6.py")
+BAR = _load("sc06_bar6", BAR6)                             # Kong's crowbar poses (S154 on): pure pose dicts
+shoulder_bar, raise_bar = BAR.shoulder_bar, BAR.raise_bar
+DEPS = [LIBF, BAR6] + list(L4.DEPS) + [MOUTH5] + [os.path.join(SETS, f) for f in ("sets6.py", "riv.py", "site6.py")]
 for _n in ("clock", "stand", "vs", "face_to", "both", "RIM", "walk_cyc", "key_light", "orbit", "Geo"):
     globals()[_n] = getattr(L4, _n)
 
 # ================================================================================================ cast
 B._adder("d_kong6", "kong_ep1_06", ST.KONG_H, 300)          # crowbar through the pack's loops, hook over the left shoulder
-B._adder("d_kong6b", "kong_ep1_06b", ST.KONG_H, 300)        # the crowbar in his hands (S154 on)
+B._adder("d_kong6b", "kong_ep1_06b", ST.KONG_H, 300)        # the crowbar in his hands (S154 on: bar6.py's poses)
 B._adder("d_tosb", "tos_bleed", D9.HEIGHTS["tos"], 300)     # the torn sleeve, blood running off the arm (the site)
 B._adder("d_guard", "guard", D9.HEIGHTS["guard"], 300)      # the hospital guard (behind the bars only)
 PRINC6 = tuple(L4.PRINC4) + ("d_kong6", "d_kong6b", "d_tosb", "d_guard")
@@ -100,6 +103,9 @@ CUT_REST = (3.95, -0.55)                                     # the 3D cutter sta
 COL_A = (31.0, 6.0)
 SITE = dict(kong=(28.8, 7.4), kong_col=(29.85, 6.45), tos0=(30.5, 7.7), tos=(31.0, 6.68), praew0=(30.75, 10.1),
             praew=(30.95, 8.3), james=(32.2, 9.2), james_back=(32.9, 9.8), cutter=(30.42, 6.02), drops=(30.32, 7.32))
+TOS_COL = (30.55, 6.62)                                      # S150 on: Tos's back against column A's north-west corner
+PRAEW_REACH = ((30.85, 7.95), (30.72, 7.42))                 # S151: Praew steps in reaching for the arm
+JAMES_OFF = ((32.3, 7.9), (32.9, 7.6))                       # S151: James backs off a step, east of them (S157 there)
 GAP_IN = (27.6, 2.4)
 GAP_MOUTH = (27.3, -0.6)
 
@@ -185,6 +191,15 @@ def post6(key="RIV", exposure=2.05, expo=1.15, flat=None, **kw):
     return L3.lift(d, "x", expo, None, **dict(fl, **(flat or {})))
 
 
+MACRO_EXPO = 1.25                                           # the hook's S08 / S070 macro exposure (S139, S143)
+
+
+def post_macro(exposure=None):
+    """the jaw macro's post (S070's): its own exposure, the cutter (index 2) kept sharp, no post sparkle."""
+    return L3.lift({"exposure": MACRO_EXPO if exposure is None else exposure, "tilt": 0.0, "sharp_idx": [2], "sparkle": 0.0},
+                   "x", expo=1.2)
+
+
 def fin6(F, key, acts=(), glow=0.22, col=None):
     """late(): every posed actor casts its one shadow from the light `key` (an object or its name); a thin rim on acts."""
     if once(F):
@@ -197,6 +212,26 @@ def fin6(F, key, acts=(), glow=0.22, col=None):
             ob.light_linking.blocker_collection = None
     for a in acts:
         if a.visible: a.a.set_glow(col or COOL, glow)
+
+
+def bdir(b):
+    """facing-convention degrees -> horizontal unit vector (0 = south / -y, 90 = east, 180 = north)."""
+    return Vector((math.sin(math.radians(b)), -math.cos(math.radians(b)), 0.0))
+
+
+def cu_place(F, a, loc, face, bearing, dist, lens, est=2.55, dz=0.0, look_dz=0.0, view=None, s=None, **pose):
+    """a close shot without order dependence: a provisional camera from an estimated head height (est above loc), the
+    actor posed in the drawing that camera gets (or view / s), then his real head point.  The shot then sets its camera
+    from the returned head: F.camera(h + d * dist + Z(dz), h + Z(look_dz), lens, ...).  Returns (head, d, view, s)."""
+    d = bdir(bearing)
+    h0 = Vector(loc) + Vector((0.0, 0.0, est))
+    F.camera(h0 + d * dist + Vector((0.0, 0.0, dz)), h0 + Vector((0.0, 0.0, look_dz)), lens)
+    v0, s0 = vs(F, loc, face)
+    v = view or v0; s_ = s if s is not None else s0
+    stand(a, loc, face=face, view=v, s=s_, **pose)
+    # the head from the drawing's anchors (a.head() needs the card posed, which only happens at render time)
+    an = B.anchors(a.a.spec, {k: val for k, val in a.pose_d.items() if k not in ("view", "s")}, v, s_)
+    return Vector(fig_world6(F, a, Vector(loc), an["head"])), d, v, s_
 
 
 def spot6(name, src, aim, watts, colour=(1.0, 0.84, 0.66), cone=60.0, blend=0.5, radius=0.2):
@@ -239,6 +274,18 @@ def mix_hand(a, b, w):
 
 def ease(x, a, b):
     return smooth(ramp(x, a, b))
+
+
+def jabber(tau, seed, rate=5.5, shape="firm"):
+    """a silent argument's mouth (no line in the narration): syllables of varying loudness, on the twos clock tau.
+    Returns {"mouth": (shape, level)} or {} between syllables (the face's own shut mouth)."""
+    x = tau * rate + 0.37 * seed
+    i = int(math.floor(x)); f = x - i
+    if (i * 7 + seed * 3) % 5 == 0:                         # a breath between phrases
+        return {}
+    amp = 0.38 + 0.50 * (((i * 7919 + seed * 31) % 13) / 12.0)
+    lvl = amp * math.sin(math.pi * f) ** 0.7
+    return {"mouth": (shape, lvl)} if lvl > 0.08 else {}
 
 
 # ================================================================================================ walking
@@ -447,12 +494,25 @@ def runners6(F, n=6):
 
 
 # ================================================================================================ the cutter on the chain
+def world_fig6(F, act, loc, T):
+    """B.world_fig measured from the actor's own feet: the hook's figure y is -z / sc with the deck at z 0; this ground
+    is at riv.O.z + ZF (z -28), so the feet's z is taken off."""
+    x, y = B.world_fig(F, act, loc, T)
+    return x, y + Vector(loc).z / act.a.sc
+
+
+def fig_world6(F, act, loc, xy):
+    """figure point (x right, y down from the feet) -> world, for an actor standing at loc (B.fig_world is relative
+    to loc already)."""
+    return B.fig_world(F, act, loc, xy)
+
+
 def chain_grip(F, act, loc0, face, tilt0=112.0, along=1.06, iters=4, target=None):
     """the near-hand grip (figure units) that puts the drawn jaws of a two-handed hold (tilt0) on `target` (default the
     chain's front link) as the lens sees it (camera set first).  Returns (grip, tilt, view, s)."""
     v, s = vs(F, loc0, face)
     if v not in ("q", "side"): v = "q"
-    tgt = B.world_fig(F, act, loc0, CHAIN if target is None else target)   # the figure point that covers it on screen
+    tgt = world_fig6(F, act, loc0, CHAIN if target is None else target)    # the figure point that covers it on screen
     grip = [0.44, 0.40]; tilt = tilt0
     for _ in range(iters):
         h = B.hold(act, v, s, grip=tuple(grip), tilt=tilt, jaw=0.55)
@@ -474,7 +534,7 @@ def cutter_on_chain(F, act, loc0, face, cam_side=None, tilt0=112.0, along=1.06, 
 def _drop_objs(i):
     nm = "sc06_drop_%d" % i
     ob = bpy.data.objects.get(nm)
-    red = bpy.data.materials.get("sc06_blood") or K.simple("sc06_blood", "#7a0e12", 0.18, 0.0, 0.0)
+    red = bpy.data.materials.get("sc06_blood") or K.simple("sc06_blood", "#9e1319", 0.18, 0.0, 0.0)   # read as red in the night grade (#7a0e12 went black)
     if ob is None:
         ob = L3._mesh(nm, "ball", (0.035, 0.035, 0.07), red)
         ob.visible_shadow = False
@@ -498,6 +558,16 @@ def _drop_objs(i):
             fl = L3._mesh("sc06_fleck_%d_%d" % (i, j), "ball", (0.012, 0.012, 0.004), red)
             fl.parent = st; fl.location = (r * math.cos(a), r * math.sin(a), 0.0); fl.visible_shadow = False
     return ob, st
+
+
+DROP_XY = ((0.0, 0.0), (0.075, -0.05), (-0.06, 0.055), (0.03, 0.07))     # local offsets from SITE["drops"]
+
+
+def drop_hits(ks):
+    """the drops' (landing time in shot seconds, world point) for landing frames ks of this shot (negative = they
+    landed in an earlier shot: S147 lands three, S148 sees them and a fourth)."""
+    dx, dy = SITE["drops"]
+    return [(k / 24.0, sp(dx + ox, dy + oy, 0.0)) for k, (ox, oy) in zip(ks, DROP_XY)]
 
 
 def drops(F, tc, hits, fall_h=1.3, dur=0.16):

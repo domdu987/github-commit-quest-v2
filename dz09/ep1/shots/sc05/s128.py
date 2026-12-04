@@ -16,7 +16,7 @@ def _cl():
 
 
 CL = _cl(); PH = CL.PH
-DEPS = list(CL.DEPS)
+DEPS = list(CL.DEPS) + [os.path.join(os.path.dirname(os.path.abspath(__file__)), "s121.py")]   # its reflection is S121's frame
 CLASS = "C1"
 CALL_T0 = (102 + 7) / 24.0
 K_LOST = (3, 7); K_DIM = (17, 29); REFL_K = 30          # the S121 frame used for the reflection
@@ -25,7 +25,8 @@ K_LOST = (3, 7); K_DIM = (17, 29); REFL_K = 30          # the S121 frame used fo
 def draw(ctx):
     k = ctx.k
     sec = (ctx.shot["f0"] + min(k, K_LOST[0])) / 24.0 - CALL_T0
-    lost = smooth(ramp(k, *K_LOST)); dim = smooth(ramp(k, *K_DIM))
+    # v2 (review): a hard switch on the beat (any cross-fade overlaps two text states at phone size)
+    lost = 0.0 if k < 5 else 1.0; dim = smooth(ramp(k, *K_DIM))
     refl = None
     if dim > 0:
         p = ctx.frame_path("S121", REFL_K)

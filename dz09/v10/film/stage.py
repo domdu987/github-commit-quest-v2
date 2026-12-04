@@ -992,3 +992,10 @@ if os.environ.get("DZ09_LOOK2") == "1":
     sys.path.append(os.path.join(PROJ, "ep1", "cast"))
     import shade9
     shade9.install()
+
+
+# opt-in (DZ09_STATE_RESET=1, or "dry" = only report): every begin() first restores the scene state of the process's first
+# begin() -- work lamp, light linking, objects, lights, materials, actors, module globals (state_reset.py).  Unset = nothing.
+if os.environ.get("DZ09_STATE_RESET") in ("1", "dry"):
+    import state_reset
+    state_reset.install(sys.modules[__name__])

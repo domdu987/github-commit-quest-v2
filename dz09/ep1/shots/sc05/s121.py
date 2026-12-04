@@ -40,8 +40,12 @@ def frame(F, g, t, u):
     a = F.d_kong5
     v, s = "front", 1                    # S119's way: the phone hand is the anatomical left in the front drawing
     look = smooth(ramp(kp, *K_EYES))
-    pose = dict(expr="serious", blink=C.blink("d_kong5", t), head=(0.0, 3.0 + 13.0 * look, 0.0, 0.0), gaze=(0.0, 1.3 * look), legs="stand")
-    pose.update(L.kong_hands(v, s, "chest", glow=glow, buzz=L.buzz(k, BUZZ)))
+    # v2 (review): S119's grief until the first buzz, then the listening face (ring eyes) -- no scowl; the look down is a
+    # small chin drop (head dy) plus the pupils travelling down inside the rings -- no 13-16 deg head roll (it read as a
+    # quizzical head cock); the phone hand lifts a little off the chest to be read (eased with the eyes)
+    pose = dict(expr="grief" if kp < K_LIT else "sc05_listen", blink=C.blink("d_kong5", t), head=(0.0, 2.0, 0.0, 0.03 * look),
+                gaze=(0.0, 2.2 * look), legs="stand")
+    pose.update(L.kong_hands(v, s, "chest", to="look", w=look, glow=glow, buzz=L.buzz(k, BUZZ)))
     L.stand(a, K_, face=facing(fd), view=v, s=s, **pose)
     return L.post(2.05, flat=dict(AMB=0.55, GLOW=0.24))
 

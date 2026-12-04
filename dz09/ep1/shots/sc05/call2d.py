@@ -29,6 +29,23 @@ NAME = "น้ำเหนือ"; REL = "ลูกสาว"
 _AV = {}
 
 
+class BlendDraw:
+    """ImageDraw for an RGBA canvas that BLENDS partial alpha.  PIL's ImageDraw writes an RGBA fill straight into an RGBA
+    image (alpha into the alpha channel, no blend), so after convert('RGB') a 46-alpha slider came out solid and fading
+    texts printed at full strength (S123's slider, S126's amber pop, S128's overprint: the v2 review).  Each primitive
+    is drawn on its own transparent layer and alpha-composited; the canvas is converted to RGB once, at the end."""
+    def __init__(self, im):
+        self.im = im
+
+    def __getattr__(self, name):
+        def call(*a, **kw):
+            lay = Image.new("RGBA", self.im.size, (0, 0, 0, 0))
+            r = getattr(ImageDraw.Draw(lay, "RGBA"), name)(*a, **kw)
+            self.im.alpha_composite(lay)
+            return r
+        return call
+
+
 def avatar():
     if "im" not in _AV: _AV["im"] = Image.open(AVATAR).convert("RGB")
     return _AV["im"]
@@ -54,7 +71,7 @@ def round_avatar(im, cx, cy, r, ring=0.0, ring_col=WHITE):
     a2 = av.crop((x0, y0, x0 + side, y0 + side)).resize((s, s), Image.LANCZOS).convert("RGBA")
     m = Image.new("L", (s, s), 0); ImageDraw.Draw(m).ellipse((0, 0, s - 1, s - 1), fill=255)
     im.paste(a2, (int(cx - r), int(cy - r)), m)
-    d = ImageDraw.Draw(im, "RGBA")
+    d = BlendDraw(im)
     w = max(2, int(r * 0.06))
     d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=ring_col + (230,), width=w)
     if ring > 0:
@@ -103,7 +120,7 @@ def incoming(k, k_swipe=(2, 7), call_t0=None):
     in-call screen with the timer from 00:00."""
     sw0, sw1 = k_swipe
     def fn(sw, sh):
-        im = wallpaper(sw, sh); d = ImageDraw.Draw(im, "RGBA")
+        im = wallpaper(sw, sh); d = BlendDraw(im)
         ans = k >= sw1
         if not ans:
             text(d, (sw * 0.5, sh * 0.10), "สายเรียกเข้า", sw * 0.055, GREY)
@@ -140,7 +157,7 @@ def in_call(sec, n_bars, weak=0.0, lost=0.0, dim=0.0, refl=None, refl_a=0.0):
     lost 0..1 turns it into 'สายหลุด / ไม่มีสัญญาณ'; dim 0..1 takes the screen to black; refl (RGB image) is the face
     reflected in the black glass at refl_a."""
     def fn(sw, sh):
-        im = wallpaper(sw, sh); d = ImageDraw.Draw(im, "RGBA")
+        im = wallpaper(sw, sh); d = BlendDraw(im)
         round_avatar(im, sw * 0.5, sh * 0.22, sw * 0.15, ring_col=(WHITE if lost < 0.5 else (150, 150, 158)))
         text(d, (sw * 0.5, sh * 0.36), NAME, sw * 0.10, WHITE)
         if lost < 1.0:

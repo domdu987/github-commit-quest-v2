@@ -23,6 +23,8 @@ import os, sys, json, time, argparse, resource, glob, fcntl, subprocess, signal
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import epcommon as E
+if os.environ.get("DZ09_LOOK3") == "1":                     # LOOK 3 (ep1/cast/look3.py): nothing runs unless set
+    sys.path.append(os.path.join(HERE, "..", "cast")); import look3; look3.install()
 
 FPS = E.FPS
 

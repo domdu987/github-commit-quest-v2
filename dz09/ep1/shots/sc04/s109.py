@@ -42,7 +42,8 @@ def frame(F, g, t, u):
     F.camera(cd + f * (3.75 - 0.15 * smooth(u)) + Vector((-0.15, 0, 2.45)), p + Z(2.25), F.pick(50, 42), focus=p + Z(2.3), k=6.0, kmax=18,
              shake=hand_cam(t, 0.05, 0.9))
     bl = C.blink("d_tos", t)
-    shut = T_EXPR - 0.0834 <= tau < T_EXPR + 0.0834          # v2: the expression changes behind a blink (two pose steps)
+    dt = tau - T_EXPR                                         # v2: the expression changes behind a blink (C.blink: 1 half, 2 shut;
+    shut = 2 if -0.01 < dt < 0.10 else (1 if -0.10 < dt < 0.18 else 0)   # 1 alone left the eyes open): half k22, shut k24-27, half k28
     if tau < T_PULL:
         lk = smooth(ramp(tau, T_LOOK, T_LOOK + 0.25)); pre = smooth(ramp(tau, T_PULL - 0.25, T_PULL))
         hl0 = (0.30, 0.18 + 0.12 * lk)
@@ -58,7 +59,7 @@ def frame(F, g, t, u):
         ps.pop("view", None); ps.pop("s", None)
         k = smooth(ramp(tau, T_PULL, T_HOLD))
         if tau < T_EXPR: ps["expr"] = "alarmed"
-        ps.update(blink=1 if shut else (0 if tau < T_EXPR + 0.3 else bl), legs="stand", lean=3.0, head=(12 * k, 6, 0, 0))
+        ps.update(blink=shut if shut else (0 if tau < T_EXPR + 0.3 else bl), legs="stand", lean=3.0, head=(12 * k, 6, 0, 0))
         if k < 1.0:
             ps["arm_r"] = dict(grab=dict(arm="L", t=0.40 + 0.46 * k), hand_shape="grip")
         L.stand(a, p, face=facing(f), view="front", s=1, **ps)

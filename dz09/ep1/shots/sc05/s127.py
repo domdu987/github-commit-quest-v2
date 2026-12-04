@@ -29,14 +29,17 @@ def frame(F, g, t, u):
     kp = int(round(tau * 24))
     K_ = L.KM; fd = L.kfd(); left = Vector((-fd.y, fd.x, 0.0))
     mouth_z = 2.255                       # measured on the first still (eyes 2.44)
-    cam = L.orbit(K_, fd, 16.0, 0.78 - 0.02 * u, mouth_z + 0.02)
-    F.camera(cam, K_ + fd * 0.10 + Z(mouth_z - 0.035), F.pick(50, 38), focus=K_ + fd * 0.12 + Z(mouth_z), k=3.0, kmax=10)
+    # v2 (review): nearly square on (4 deg, not 16: the orbit slid the face card off the body-axis aim) at 1.0 D, aimed
+    # at z 2.33: both eyes at y ~0.33, the mouth at ~0.60 (above the caption band); the phone may stay out of frame
+    cam = L.orbit(K_, fd, 4.0, 1.0 - 0.02 * u, 2.35)
+    F.camera(cam, K_ + fd * 0.10 + Z(2.33), F.pick(50, 38), focus=K_ + fd * 0.12 + Z(mouth_z), k=3.0, kmax=10)
     L.phone_light(K_ + left * 0.28 + fd * 0.10 + Z(2.36), 6.0)
     L.soft_key(L.orbit(K_, fd, -38.0, 2.0, 3.0), 40.0)
     lvl = 0.55 * smooth(ramp(kp, *K_OPEN)) * (1.0 - smooth(ramp(kp, *K_SHUT)))
     a = F.d_kong5
     v, s = "front", 1
-    pose = dict(expr="grief", blink=C.blink("d_kong5", t), head=(0.0, 2.0, 0.0, 0.0), legs="stand")
+    # v2: 'sc05_hold' (oval eyes; grief's 'down' eye drew a T at this scale), and no blink (it landed on the open 'o')
+    pose = dict(expr="sc05_hold", blink=0, head=(0.0, 2.0, 0.0, 0.0), legs="stand")
     if lvl > 0.0: pose["mouth"] = ("o", lvl)
     pose.update(L.kong_hands(v, s, "ear", glow=1.0))
     L.stand(a, K_, face=facing(fd), view=v, s=s, **pose)
