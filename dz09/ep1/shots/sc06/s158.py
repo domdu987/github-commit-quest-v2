@@ -3,7 +3,11 @@ square to the lens (the 3/4 drawing) brings the crowbar off his shoulder and rai
 (k 6-30, eased: bar6.raise_bar, the far glove joining on the way up) to cocked up behind his head (the gloves
 behind it: the face stays clear), then holds it there, trembling.  Tos against
 column A on his right (screen left), frozen, eyes on the bar; the gap on his left (screen right, far), the street's
-sodium light in it: the way out.  The cutter still stands against the column.  The bare slab overhead."""
+sodium light in it: the way out.  The cutter still stands against the column.  The bare slab overhead.
+v2 (review): at the top the climax did not read as a raised crowbar (both arms layered behind the head: no gloves, a
+hook of steel above the hair).  Now the raise is bar6b.raise_bar (this shot's and S159's copy: the bar less far back,
+the gloves above and just behind the head and layered in FRONT of it past the middle of the raise); the lens a little
+closer (CAM_D) with its look point LOOK_TOS toward Tos, so the bar and the gloves are bigger."""
 import os, sys, math, importlib.util
 from epbase import *
 
@@ -17,19 +21,33 @@ def _lib():
     return m
 
 
+def _bar6b():
+    m = sys.modules.get("sc06_bar6b")
+    if m is None:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bar6b.py")
+        sp = importlib.util.spec_from_file_location("sc06_bar6b", p); m = importlib.util.module_from_spec(sp)
+        sys.modules["sc06_bar6b"] = m; sp.loader.exec_module(m)
+    return m
+
+
 L = _lib(); B = L.B
-DEPS = L.DEPS
+BB = _bar6b()
+DEPS = L.DEPS + [os.path.join(os.path.dirname(os.path.abspath(__file__)), "bar6b.py")]
 LOC = "SITE"; CLASS = "A"; CAST = ["d_kong6b", "d_tosb"]
 KM = L.SITE["kong"]
 KFACE = 225.0                                               # 3/4 to the lens, turned a little toward the gap
-CAM_B, CAM_D, CAM_H, LENS = 195.0, 2.9, 0.95, 22
+CAM_B, CAM_D, CAM_H, LENS = 195.0, 2.65, 0.95, 22           # v2: CAM_D was 2.9
+LOOK_TOS = 0.10                                             # v2: the look point this far toward Tos (m)
 K_RAISE = (6, 30)
+UP_N, UP_ANG, FRONT_W = BB.UP_N, BB.UP_ANG, BB.FRONT_W     # v2: bar6b's raise end (here so a still test can vary it)
 
 
 def cam158(F):
-    """(camera point, look point) of S158; S159 cuts in on the same axis."""
+    """(camera point, look point) of S158; S159 cuts in on the same axis (its CAM_B; its own distance)."""
     km = L.sp(*KM)
-    return km + L.bdir(CAM_B) * CAM_D + Z(CAM_H), km + Z(2.3)
+    tos = L.sp(*L.TOS_COL)
+    lk = km + Z(2.3) + (tos - km).normalized() * LOOK_TOS
+    return km + L.bdir(CAM_B) * CAM_D + Z(CAM_H), lk
 
 
 def setup(F):
@@ -58,7 +76,7 @@ def frame(F, g, t, u):
     v, s = L.vs(F, kl, KFACE)
     w = L.ease(kp, *K_RAISE)
     tr = 0.010 * math.sin(tc * 31.0) * L.ease(kp, 28, 34)
-    pose = L.raise_bar(s, w, tremble=tr)
+    pose = BB.raise_bar(s, w, tremble=tr, up_n=UP_N, up_ang=UP_ANG, front_w=FRONT_W)
     pose.update(expr="resolve", blink=C.blink("d_kong6b", t) if kp < 4 else 0, legs="wide",
                 head=(0.0, 2.0 - 6.0 * w, 0.0, 0.0), gaze=(0.0, 0.0))
     L.stand(k, kl, face=KFACE, view=v, s=s, **pose)

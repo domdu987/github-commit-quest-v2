@@ -176,9 +176,14 @@ def prep(F):
     return G
 
 
-def phone_light(loc, watts, name="sc05_phone"):
-    """the phone screen's own light (a small cool point at the screen)."""
-    return key_light(loc, max(watts, 0.0), colour=PHONE_COL, radius=0.05, name=name)
+def phone_light(loc, watts, name="sc05_phone", glossy=True):
+    """the phone screen's own light (a small cool point at the screen).  glossy=False: no highlight of it in the wet
+    ground (v2: in S122's wide it was the brightest thing in frame).  The flag is set on every call, so a shot that
+    leaves it on gets it back on whatever the worker rendered before."""
+    ob = key_light(loc, max(watts, 0.0), colour=PHONE_COL, radius=0.05, name=name)
+    try: ob.visible_glossy = bool(glossy)
+    except Exception: pass
+    return ob
 
 
 def soft_key(loc, watts, name="sc05_key", colour=(1.0, 0.84, 0.66), radius=0.25):
@@ -239,11 +244,54 @@ def fin(F, at, acts=(), glow=0.24, aim=None, key=None):
 
 
 # ================================================================================================ Kong's hands
+def hand_keys(v, s, anat):
+    """(arm key, prop key) of Kong's anatomical `anat` hand ("L": the phone, "R": the cutter) in drawing v, s, by
+    draw9's own rule (label_of): the front drawing's limb labels are anatomical; the back, q, side and qb drawings
+    swap them, and the near limb is labelled "L" when s > 0 -- a figure facing screen-right shows its RIGHT side.
+    v2 (review): v1 used scene 02's convention (hang_cutter: the cutter on the far arm facing right), so in every
+    q / side / qb / back drawing the phone and the cutter swapped hands against the front drawings (S129, S133)."""
+    lab = D9.label_of(anat, v, s, back=(v == "back"))
+    if v in ("front", "back"):
+        return "arm_" + lab.lower(), "prop_" + lab.lower()
+    near = "L" if s > 0 else "R"
+    return ("arm_n", "prop_n") if lab == near else ("arm_f", "prop_f")
+
+
 def _lkeys(v, s):
-    """(arm key, prop key) of Kong's anatomical LEFT hand (the phone) in drawing v, s (scene 02's convention: the
-    right hand, the cutter, is the far arm in a q / side drawing facing right)."""
-    if v in ("front", "back"): return "arm_l", "prop_l"
-    return ("arm_n", "prop_n") if s > 0 else ("arm_f", "prop_f")
+    """(arm key, prop key) of Kong's anatomical LEFT hand (the phone) in drawing v, s."""
+    return hand_keys(v, s, "L")
+
+
+def cutter_hand(v, s):
+    """the cutter hanging from Kong's anatomical RIGHT hand: scene 02's hang_cutter pose and prop, on the keys of
+    hand_keys (hang_cutter's own keys swap the hands in the non-front drawings; scene 02 is not edited)."""
+    hc = B.hang_cutter("front", 1)                         # {arm_r: the hanging-cutter arm, prop_r: the cutter}
+    ak, pk = hand_keys(v, s, "R")
+    return {ak: hc["arm_r"], pk: hc["prop_r"]}
+
+
+_DARK = []
+
+
+def dark_screen():
+    """the switched-off screen: black glass with a faint cool sheen in the top corner (a data-URI PNG for draw8's
+    phone `screen`; with none given draw8 paints the screen mid-blue, which read as lit after S128 showed it dead)."""
+    if not _DARK:
+        import zlib, struct, base64
+        w, h = 8, 16
+        rows = b""
+        for y in range(h):
+            row = b"\x00"
+            for x in range(w):
+                row += bytes((30, 36, 48) if x + y < 4 else (11, 13, 18))
+            rows += row
+        def chunk(t, data):
+            c = t + data
+            return struct.pack(">I", len(data)) + c + struct.pack(">I", zlib.crc32(c) & 0xffffffff)
+        png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+               + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
+        _DARK.append("data:image/png;base64," + base64.b64encode(png).decode())
+    return _DARK[0]
 
 
 PHONE_ARMS = {
@@ -251,6 +299,9 @@ PHONE_ARMS = {
     "chest": (dict(hand=(-0.42, 0.40), elbow=None, hand_shape="press"), dict(hand=(0.18, 0.42), elbow=None, hand_shape="press")),
     "look": (dict(hand=(-0.20, 0.36), elbow=None, hand_shape="grip"), dict(hand=(0.42, 0.34), elbow=None, hand_shape="grip")),
     "ear": (dict(hand=(0.22, -0.50), elbow=1, hand_shape="grip"), dict(hand=(-0.30, -0.55), elbow=None, hand_shape="grip")),
+    # S125's OTS (qb, the phone arm near): the elbow out at shoulder height on the camera side, the phone's lit edge at
+    # the rim of the head (with 'ear' the hand and phone hid inside the head silhouette)
+    "ear_out": (dict(hand=(0.22, -0.50), elbow=1, hand_shape="grip"), dict(hand=(0.15, -0.55), elbow=None, hand_shape="grip")),
     "fist": (dict(hand=(0.07, 0.96), elbow=None, hand_shape="grip"), dict(hand=(0.10, 0.94), elbow=None, hand_shape="grip")),
 }
 
@@ -268,7 +319,7 @@ def _mix(a, b, w):
 def kong_hands(v, s, phone="chest", to=None, w=0.0, glow=1.0, buzz=(0.0, 0.0), cutter=True):
     """Kong's arms: the cutter hanging from the right hand, the phone in the left in `phone` state (blending to `to`
     by w, eased by the caller), screen glow 0..1, buzz = (dx, dy) jitter in figure D.  phone=None: the phone is put away."""
-    d = dict(B.hang_cutter(v, s)) if cutter else {}
+    d = cutter_hand(v, s) if cutter else {}
     ak, pk = _lkeys(v, s)
     i = 0 if v in ("front", "back") else 1
     if phone is None:
@@ -277,7 +328,8 @@ def kong_hands(v, s, phone="chest", to=None, w=0.0, glow=1.0, buzz=(0.0, 0.0), c
     arm = PHONE_ARMS[phone][i]
     if to is not None: arm = _mix(arm, PHONE_ARMS[to][i], w)
     arm = dict(arm); h = arm["hand"]; arm["hand"] = (h[0] + buzz[0], h[1] + buzz[1])
-    d[ak] = arm; d[pk] = dict(type="phone", glow=glow)
+    d[ak] = arm
+    d[pk] = dict(type="phone", glow=glow) if glow > 0.0 else dict(type="phone", screen=dark_screen())   # off: black glass
     return d
 
 

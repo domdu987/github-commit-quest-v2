@@ -16,7 +16,7 @@ def _cl():
 CL = _cl(); PH = CL.PH
 DEPS = list(CL.DEPS)
 CLASS = "C1"
-CALL_T0 = (102 + 7) / 24.0        # scene seconds of the answer (S123 f0 + K_SW[1])
+CALL_T0 = (92 + 17) / 24.0        # scene seconds of the answer (S123 f0 + K_SW[1]; v2 cut: still scene f109)
 BAR_1, BAR_0 = (16, 22), (40, 46) # the meter loses its 2nd bar, then its last
 K_WEAK = (20, 28)
 

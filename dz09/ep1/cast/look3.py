@@ -11,9 +11,12 @@ this process only:
   1 no card glow    every actor's glow quad (stage8 Actor8.glow, the soft halo behind the figure) is hidden after the
                     shot's late(); bloom and halo in post get no source from the cast: a clean coverage matte of the
                     cast cards (a Cycles AOV "l3_cov" written by every card material = the card texture's alpha, summed
-                    along the camera path until the first opaque surface; not the sample-0 object index) is taken out of
-                    their source, except emitters: pixels whose linear HDR value is far above any card (CFG emit_t) and
-                    object index 4 (phones, radios) keep blooming even where a card is behind them.
+                    along the camera path until the first opaque surface, so a 3D object in front of a card is never in
+                    it; not the sample-0 object index) is taken out of their source.  Kept blooming: held props (card
+                    layer kind "prop": the lit phone, the flare; CFG cov_skip, they write 0), 3D emitters (radio, lamps,
+                    signs, beacons: not cards) and any pixel whose linear HDR value is far above a card (CFG emit_t).
+                    Object index 4 is NOT a protection (it is every near prop and the cab glass, and its sample-0 pass
+                    speckles the matte).
   2 crescent        look2's key-following head shade (LOOK SH_HEAD_COL / GRAD_HEAD) is replaced by a FIXED band on the
                     lower right of every head disc: head layer RGB x (1 - k t (1 - ratio)), t = 1 inside the band (width
                     by screen angle, CFG cresc_band, measured from the skin's own edge so it follows the drawn ellipse and
@@ -21,12 +24,15 @@ this process only:
                     head's size on screen (CFG cresc_px / cresc_small: a 35 px head at 360 wide gets a lighter band, so
                     it never reads as a smudge) and the size is frozen per shot and actor at the shot's middle frame (the
                     frame every worker stages first), so the band does not step while a figure moves.
-  3 authored glow   Actor8.set_glow(colour, strength) calls of the shots are recorded, never drawn.  Cool colours (blue
-                    >= red) duplicate look2's own cool night rim: removed.  Warm / red / amber colours become look2 rim
-                    light (rim colour, amount, a little wrap: light INSIDE the outline, never a halo) when they are
-                    motivated: a saturated or flashing colour (alarm amber, beacon red, tail-light red), or a lamp of
-                    that colour behind the card (light_for's back-light test).  A warm lamp tone whose lamp is in front
-                    (the key, already painted by the real light) is removed.  Decision per actor and frame: `glow_eval`.
+  3 authored glow   Actor8.set_glow(colour, strength) calls of the shots are recorded, never drawn.  A colour close to
+                    one of the generic tones (GEN_COOL: the night rim / default glow; GEN_WARM: the warm lamp tones) is
+                    the generic halo: removed.  look2's own rim already takes the colour of the real lamps behind a
+                    card (shade9.light_for), so a warm lamp behind someone still rims them warm where it is strong
+                    enough; the lamp-behind share is logged, and CFG glow_lamp > 0 would add it on top (off: in the
+                    hook it turned Kong's black hair brown).  A colour away from those tones (alarm amber, beacon red /
+                    blue, tail-light red, the beacon's red-to-blue blend) is motivated: it becomes look2 rim light (rim
+                    colour, amount, a little wrap: light INSIDE the outline, never a halo).  Decision per actor and
+                    frame: `glow_eval`; a shot's explicit shade9.set_light(rim_col=...) always wins.
   4 face floor      the skin cards' (head, face) ambient floor x CFG skin_k: keeps the faces where look2 had them
                     without the glow.
 
@@ -35,7 +41,7 @@ Tests only: DZ09_LOOK3_CFG='{"cresc_k": 1.3}' overrides CFG; DZ09_LOOK3_LOG=<fil
 """
 import os, sys, math, json, hashlib
 
-VERSION = 1
+VERSION = 2
 ON = False
 CFG = dict(
     cresc_k=1.4,                                  # crescent strength on a head >= cresc_px[1] px (at 360 px wide)
@@ -47,15 +53,21 @@ CFG = dict(
     skin_k=1.0,                                   # skin (head / face) ambient floor factor
     emit_t=(2.0, 3.0),                            # linear HDR max channel: a card never gets there, a lamp / screen core does
     emit_dil=2.0,                                 # px at 1280 round an emitter core that keep blooming
-    emit_idx=(4,),                                # object indices that always keep their bloom (phones, radios)
-    glow_map=True,                                # authored warm / red glows -> look2 rim (motivated); False = all removed
+    emit_idx=(),                                  # object indices that always keep their bloom (none: index 4 is every near prop)
+    cov_skip=("prop",),                           # card layer kinds left out of the matte (held phone / flare keep blooming)
+    glow_map=True,                                # motivated authored glows -> look2 rim; False = all removed
+    glow_off=(0.03, 0.08),                        # chromaticity distance from the generic tones: generic .. motivated
     glow_wrap=0.20, glow_col=0.9,                 # rim wrap and colour share at full weight
+    glow_lamp=0.0,                                # weight of "a lamp of the glow's warm colour stands behind" (0: look2's rim decides)
 )
+GEN_COOL = ((0.70, 0.82, 1.0), (0.55, 0.62, 1.0), (0.50, 0.68, 1.0))   # stage.COOL = FLAT GLOW_COL, sc03 RIM, shade9 COOL_RIM
+GEN_WARM = ((1.0, 0.72, 0.45), (1.0, 0.70, 0.42), (1.0, 0.64, 0.34))   # stage.WARM, sc06 WARM (sodium), beauty WORK_LAMP
 AOV = "l3_cov"
 _S = {}                                           # originals
 CTX = {}                                          # the post of the frame being processed
 SHOT = dict(n=0, mid=False)
 AUDIT = []                                        # (shot, actor, colour, strength, decision) seen in this process
+KIND = {}                                         # card material name -> its layer kind (the coverage matte)
 
 
 def _ss(a, b, x):
@@ -197,26 +209,45 @@ def back_share(A8, cn):
     return (back / tot) if tot > 0 else 0.0, tot
 
 
+def _chroma(c):
+    t = max(sum(c), 1e-6)
+    return tuple(float(x) / t for x in c)
+
+
+def _cdist(a, b):
+    ca, cb = _chroma(a), _chroma(b)
+    return math.sqrt(sum((x - y) ** 2 for x, y in zip(ca, cb)))
+
+
 def glow_eval(A8, col, strength):
     """-> dict(kind, w, why): what an authored glow becomes in look3 (w = weight of the rim mapping, 0 = removed)."""
     if strength is None:
         return dict(kind="default", w=0.0, why="the default halo")
     if strength <= 0:
         return dict(kind="off", w=0.0, why="switched off")
-    import stage8 as S8
-    c = tuple(col) if col is not None else tuple(S8.FLAT["GLOW_COL"])
-    cn = _norm(c)
+    if col is None:
+        import stage8 as S8
+        col = S8.FLAT["GLOW_COL"]
+    c = tuple(float(x) for x in col)
     sat = 1.0 - min(c) / max(max(c), 1e-6)
-    warm = cn[0] - cn[2]
-    w_col = _ss(0.05, 0.25, warm)
-    if w_col <= 0 or not CFG["glow_map"]:
-        return dict(kind="generic", w=0.0, why="cool: look2's own night rim" if w_col <= 0 else "glow_map off")
-    w_sat = _ss(0.62, 0.72, sat)
-    wb, tot = back_share(A8, cn) if w_sat < 1.0 else (0.0, 0.0)
-    w = w_col * max(w_sat, wb)
-    why = ("saturated / flashing colour" if w_sat >= wb else "lamp of this colour behind the card (%.2f)" % wb) if w > 0.05 else \
-          ("warm lamp tone, its lamp in front (key, painted by the real light)" if tot > 0 else "warm tone, no lamp of that colour")
-    return dict(kind="motivated" if w > 0.05 else "generic", w=round(w, 3), why=why, sat=round(sat, 3), back=round(wb, 3))
+    d_w = min(_cdist(c, g) for g in GEN_WARM); d_c = min(_cdist(c, g) for g in GEN_COOL)
+    g0, g1 = CFG["glow_off"]
+    w_off = _ss(g0, g1, min(d_w, d_c)) * _ss(0.25, 0.40, sat)          # away from every generic tone (and not grey)
+    g_warm = 1.0 - _ss(g0, g1, d_w)                                    # a warm lamp tone
+    if not CFG["glow_map"]:
+        return dict(kind="generic", w=0.0, why="glow_map off")
+    wb, tot = back_share(A8, _norm(c)) if (g_warm > 0.0 and w_off < 1.0) else (0.0, 0.0)
+    gl = float(CFG["glow_lamp"])
+    w = 1.0 - (1.0 - w_off) * (1.0 - gl * g_warm * wb)
+    if w > 0.05:
+        why = "off the generic tones (beacon / alarm / tail light)" if w_off >= gl * g_warm * wb else "lamp of this colour behind the card (%.2f)" % wb
+    elif g_warm > 0.5:
+        why = ("warm lamp tone, its lamp behind the card (%.2f): look2's rim paints the real lamp" % wb if wb > 0.5 else
+               "warm lamp tone, its lamp in front (key, painted by the real light)") if tot > 0 else "warm tone, no lamp of that colour"
+    else:
+        why = "cool: look2's own night rim"
+    return dict(kind="motivated" if w > 0.05 else "generic", w=round(w if w > 0.05 else 0.0, 3), why=why,
+                sat=round(sat, 3), d=round(min(d_w, d_c), 3), back=round(wb, 3))
 
 
 def _map_rim(Lt, col, strength, w):
@@ -247,6 +278,8 @@ def _light_for(a):
             _map_rim(Lt, col if col is not None else (0.7, 0.82, 1.0), strength, dec["w"])
     a._l3_dec = dec
     a._l3_gv_used = getattr(a, "_l3_gv", 0)
+    for nm, Ly in (getattr(a, "layers", None) or {}).items():
+        KIND["%s_%s_m" % (a.name, nm)] = Ly.get("kind") if isinstance(Ly, dict) else None
     Lt["l3"] = (cresc_k_for(a), _sig())
     return Lt
 
@@ -273,11 +306,21 @@ def _shade_layers(fig, canvas, ppd, layers, light=None, look=None):
 
 
 def _aov_node(m):
+    """the card's coverage output: its texture alpha, or 0 for a layer kind in CFG cov_skip (a held phone keeps its bloom)."""
     nt = m.node_tree
-    if nt is None or "l3_aov" in nt.nodes or "col" not in nt.nodes:
+    if nt is None or "col" not in nt.nodes:
         return
-    o = nt.nodes.new("ShaderNodeOutputAOV"); o.name = "l3_aov"; o.aov_name = AOV
-    nt.links.new(nt.nodes["col"].outputs["Alpha"], o.inputs["Value"])
+    N = nt.nodes
+    o = N.get("l3_aov")
+    if o is None:
+        o = N.new("ShaderNodeOutputAOV"); o.name = "l3_aov"; o.aov_name = AOV
+    skip = KIND.get(m.name) in CFG["cov_skip"]
+    if skip:
+        for l_ in list(o.inputs["Value"].links):
+            nt.links.remove(l_)
+        o.inputs["Value"].default_value = 0.0
+    elif not o.inputs["Value"].links:
+        nt.links.new(N["col"].outputs["Alpha"], o.inputs["Value"])
 
 
 def _apply(m, cpath, rpath, S8):
@@ -313,6 +356,10 @@ def glow_off():
 
 def _begin(self, shot):
     SHOT["n"] += 1
+    for a_ in list(getattr(self, "cast", [])) + list(getattr(self, "extras", [])):   # an authored glow never outlives its shot
+        A8 = getattr(a_, "a", None)                                                    # (begin() resets only the cast's quads)
+        if A8 is not None and getattr(A8, "_l3_glow", None) is not None:
+            A8._l3_glow = None; A8._l3_gv = getattr(A8, "_l3_gv", 0) + 1
     return _S["begin"](self, shot)
 
 
@@ -339,16 +386,20 @@ def _stage(self, shot, g, log=True):
             D = A8.sc * self.cam.data.lens / 36.0 / hz if hz > 0.05 else None
         except Exception:
             hx = hy = hz = D = None
-        rows.append(dict(name=a_.name, px360=getattr(A8, "_l3_px", None), k=(Lt.get("l3") or [None])[0],
-                         glow=[list(g_[0]) if g_ and g_[0] is not None else None, g_[1] if g_ else None], kind=d.get("kind"), w=d.get("w"),
-                         rim=[list(Lt.get("rim_col", ())), Lt.get("rim_amt"), Lt.get("rim_wrap")], key_az=Lt.get("key_az"),
-                         head=[round(hx, 4), round(hy, 4), round(hz, 3)] if hx is not None else None, D=round(D, 5) if D else None,
-                         view=(getattr(A8, "fig", None) or {}).get("view"), pidx=getattr(a_, "pidx", None)))
+        try:
+            rows.append(dict(name=a_.name, px360=getattr(A8, "_l3_px", None), k=(Lt.get("l3") or [None])[0],
+                             glow=[[float(x) for x in g_[0]] if g_ and g_[0] is not None else None, float(g_[1]) if g_ and g_[1] is not None else None],
+                             kind=d.get("kind"), w=d.get("w"), why=d.get("why"), back=d.get("back"),
+                             rim=[[float(x) for x in Lt.get("rim_col", ())], Lt.get("rim_amt"), Lt.get("rim_wrap")], key_az=Lt.get("key_az"),
+                             head=[round(hx, 4), round(hy, 4), round(hz, 3)] if hx is not None else None, D=round(D, 5) if D else None,
+                             view=(getattr(A8, "last_pose", None) or {}).get("view"), pidx=getattr(a_, "pidx", None)))
+        except Exception as e:                               # the log never stops a frame
+            rows.append(dict(name=getattr(a_, "name", "?"), err=repr(e)[:120]))
         if g_ is not None and g_[1] is not None:
             key = (getattr(shot, "ID", "?"), a_.name, d.get("kind"))
             if key not in {tuple(x[:3]) for x in AUDIT}:
                 AUDIT.append([key[0], key[1], key[2], list(g_[0]) if g_[0] is not None else None, g_[1], d.get("w"), d.get("why")])
-    post["l3"] = dict(v=VERSION, sig=_sig(), glow_hidden=hidden, skin_k=CFG["skin_k"], actors=rows)
+    post["l3"] = dict(v=VERSION, sig=_sig(), glow_hidden=hidden, skin_k=CFG["skin_k"], glow_lamp=CFG["glow_lamp"], actors=rows)
     lp = os.environ.get("DZ09_LOOK3_LOG")
     if lp and log:
         with open(lp, "a") as f:
@@ -369,6 +420,10 @@ def _ensure_cov(sc):
         fo.file_output_items.new("FLOAT", "cov")
     if not fo.inputs["cov"].links and AOV in rl.outputs:
         ng.links.new(rl.outputs[AOV], fo.inputs["cov"])
+    if not SHOT.get("cov_said"):
+        SHOT["cov_said"] = True
+        print("look3: coverage pass %s" % ("wired (AOV %s -> XW_file cov)" % AOV if fo.inputs["cov"].links else
+                                           "NOT wired: bloom mask falls back to the object index"), flush=True)
 
 
 def _render_still(out_noext, frame=7, post=True, scene=None, post_opts=None):
@@ -483,4 +538,5 @@ def install():
     post11.bloom = _bloom
     post11.halo = _halo
     ON = True
-    print("look3: LOOK 3 is ON (DZ09_LOOK3; look2 + no card glow + crescent) sig %s k %.2f skin_k %.3f" % (_sig(), CFG["cresc_k"], CFG["skin_k"]), flush=True)
+    print("look3: LOOK 3 is ON (DZ09_LOOK3; look2 + no card glow + crescent) v%d sig %s k %.2f skin_k %.3f cov_skip %s emit_idx %s" % (
+        VERSION, _sig(), CFG["cresc_k"], CFG["skin_k"], list(CFG["cov_skip"]), list(CFG["emit_idx"])), flush=True)

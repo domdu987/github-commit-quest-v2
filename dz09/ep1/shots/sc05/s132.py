@@ -1,7 +1,9 @@
 """S132 (C1)  'ก้องกำโทรศัพท์แน่น'  -- INSERT, drawn (the plan's B insert, drawn like S120 / S123 so the glove matches):
-the dark phone in Kong's black glove; the four fingers close over the glass from the right edge (k 2-13, eased), the
-thumb presses in from the left, then the grip tightens: knuckles whiten a little and the hand shakes (slow sines, no
-frame jitter).  The screen is dead black with the street's reflection."""
+the dark phone in Kong's black glove; the four fingers close over the glass from the left edge (k 2-13, eased), the
+thumb presses in from the right, then the grip tightens: knuckles whiten a little and the hand shakes (slow sines, no
+frame jitter).  The screen is dead black with the street's reflection.
+v2 (review): the hand mirrored -- the cuff low LEFT as in S120 / S123 / S126 / S128 (his left hand; v1 had it low right);
+the four fingers differ a little in length and close one after another from slightly curled."""
 from ep2d import *
 import os, sys, math, importlib.util
 import numpy as np
@@ -37,6 +39,9 @@ def dead_screen(sw, sh):
     return im
 
 
+FING_L = (0.96, 1.08, 1.0, 0.88)          # finger lengths (v2: not four identical capsules)
+
+
 def _hand(k):
     c = smooth(ramp(k, *K_CLOSE)); q = smooth(ramp(k, *K_SQZ))
     sh_x = (0.006 * math.sin(k * 1.9) + 0.003 * math.sin(k * 3.1 + 0.5)) * q
@@ -44,29 +49,32 @@ def _hand(k):
 
     def fn(d, pad, pw, ph, img):
         ox, oy = sh_x * pw, sh_y * pw
-        # the palm behind the phone shows at the right edge; the wrist and cuff low right
-        d.rounded_rectangle((pad + pw * 0.80 + ox, pad + ph * 0.22 + oy, pad + pw * 1.18 + ox, pad + ph * 0.86 + oy), int(pw * 0.14),
-                            fill=PH_GLOVE + (255,), outline=CL.INK_ + (255,), width=3)
-        d.rounded_rectangle((pad + pw * 0.70 + ox, pad + ph * 0.82 + oy, pad + pw * 1.30 + ox, pad + ph * 1.10 + oy), int(pw * 0.06),
-                            fill=CL.CUFF + (255,), outline=CL.INK_ + (255,), width=3)
-        d.rectangle((pad + pw * 0.70 + ox, pad + ph * 0.88 + oy, pad + pw * 1.30 + ox, pad + ph * 0.915 + oy), fill=CL.BAND + (255,))
-        # the thumb on the left edge, pressing in
+        M = lambda x: 2 * pad + pw - x                     # v2: mirrored about the phone's centre line (the cuff low left)
+        def rr(x0, y0, x1, y1, *a, **kw):
+            d.rounded_rectangle((min(M(x0), M(x1)), y0, max(M(x0), M(x1)), y1), *a, **kw)
+        # the palm behind the phone shows at the left edge; the wrist and cuff low left
+        rr(pad + pw * 0.80 + ox, pad + ph * 0.22 + oy, pad + pw * 1.18 + ox, pad + ph * 0.86 + oy, int(pw * 0.14),
+           fill=PH_GLOVE + (255,), outline=CL.INK_ + (255,), width=3)
+        rr(pad + pw * 0.70 + ox, pad + ph * 0.82 + oy, pad + pw * 1.30 + ox, pad + ph * 1.10 + oy, int(pw * 0.06),
+           fill=CL.CUFF + (255,), outline=CL.INK_ + (255,), width=3)
+        d.rectangle((M(pad + pw * 1.30 + ox), pad + ph * 0.88 + oy, M(pad + pw * 0.70 + ox), pad + ph * 0.915 + oy), fill=CL.BAND + (255,))
+        # the thumb on the right edge, pressing in
         ty = pad + ph * 0.50 + oy; tx = pad - pw * 0.10 + ox + pw * 0.10 * c
-        d.rounded_rectangle((tx - pw * 0.10, ty - ph * 0.045, tx + pw * (0.10 + 0.10 * c), ty + ph * 0.045), int(pw * 0.06),
-                            fill=PH_GLOVE + (255,), outline=CL.INK_ + (255,), width=3)
-        # four fingers over the glass from the right edge; each closes a little after the one above
+        rr(tx - pw * 0.10, ty - ph * 0.045, tx + pw * (0.10 + 0.10 * c), ty + ph * 0.045, int(pw * 0.06),
+           fill=PH_GLOVE + (255,), outline=CL.INK_ + (255,), width=3)
+        # four fingers over the glass from the left edge; each closes a little after the one above, from slightly curled
         fh = ph * 0.105
         for i, (fy, reach) in enumerate(FING):
-            ci = smooth(ramp(k, K_CLOSE[0] + i, K_CLOSE[1] + i))
+            ci = 0.15 + 0.85 * smooth(ramp(k, K_CLOSE[0] + i, K_CLOSE[1] + i))
             y = pad + ph * fy + oy + (i - 1.5) * ph * 0.004 * q
             x1 = pad + pw * 1.02 + ox
-            x0 = x1 - pw * (0.16 + reach * ci)
+            x0 = x1 - pw * (0.16 + reach * ci) * FING_L[i]
             col = tuple(int(v + 14 * q) for v in PH_GLOVE)
-            d.rounded_rectangle((x0, y - fh * 0.5, x1, y + fh * 0.5), int(fh * 0.48), fill=col + (255,), outline=CL.INK_ + (255,), width=3)
+            rr(x0, y - fh * 0.5, x1, y + fh * 0.5, int(fh * 0.48), fill=col + (255,), outline=CL.INK_ + (255,), width=3)
             # knuckle crease and the fingertip seam
-            kx = x0 + (x1 - x0) * 0.45
+            kx = M(x0 + (x1 - x0) * 0.45)
             d.line([(kx, y - fh * 0.30), (kx, y + fh * 0.30)], fill=CL.SEAM + (255,), width=2)
-            d.arc((x0 + fh * 0.10, y - fh * 0.32, x0 + fh * 0.70, y + fh * 0.32), 100, 260, fill=(120, 124, 134, 255), width=2)
+            d.arc((M(x0 + fh * 0.70), y - fh * 0.32, M(x0 + fh * 0.10), y + fh * 0.32), 280, 80, fill=(120, 124, 134, 255), width=2)
     return fn
 
 
@@ -76,5 +84,5 @@ PH_GLOVE = CL.GLOVE
 def draw(ctx):
     k = ctx.k
     q = smooth(ramp(k, *K_SQZ))
-    return PH.phone(ctx, dead_screen, tilt=-7.0 + 1.5 * ctx.u + 0.4 * math.sin(k * 1.7) * q, cx=0.46, cy=0.45, pw=0.56,
+    return PH.phone(ctx, dead_screen, tilt=7.0 - 1.5 * ctx.u - 0.4 * math.sin(k * 1.7) * q, cx=0.54, cy=0.45, pw=0.56,
                     hand=_hand(k))

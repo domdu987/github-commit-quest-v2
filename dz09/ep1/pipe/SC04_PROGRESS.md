@@ -84,3 +84,70 @@ windows: the hits' lows); bed rise in word gaps median -0.2 dB, p95 4.3 (a music
 limiter max -5.6 dB (voice peaks, as v1 -5.2); mix -12.9 LUFS, TP -1.4.
 Re-render: wk5/slot_run.sh waits for a free slot (machine total 4); CAB shots S103-S110 + S120 first (log wk5/r04v2_a.log),
 then S100, S102, S111, S114, S116, S117, S119 after their stills.  run_ep purges a shot when its code hash changes.
+
+### v2 delivered (12-04 15:41)
+Rendered into out_sc04 (draft 360x640, look2): S100, S102-S111, S114, S116, S117, S119, S120.  S098, S099, S101, S112,
+S113, S115, S118 keep their v1 frames (code unchanged).  wk5/sigcheck04.py (read-only) confirms that every shot's
+sig.json code hash equals its current code.  Logs: wk5/r04v2_{a,u,b,c,s109a,s109b}.log.
+Found on the rendered frames and the first v2 conform, fixed and re-rendered:
+- S109: blink=1 is HALF (common.blink: 0 open, 1 half, 2 shut), so the face swap showed no blink.  Now half at k22, shut
+  at k24-27, half at k28; the arms go at k22 and the face at k24, behind the shut eyes.
+- S100: with LOOK0 z 2.95 the caption ran across Kong's mouth at k0-10.  LOOK0 z 2.65 puts the mouth at ~0.58.
+- S102 (b): at 35 mm the crowbar's hook sat on the extinguisher's top and read as its hose, and the 'ถังดับเพลิง' label
+  sat under the caption 'ชะแลง'.  Now 50 mm from (0.95,-1.05,3.30) on (0.92,-2.60,3.42).  The bar slides out along itself
+  and toward the lens (PULL_V (-0.25,0.30,0.04)), so its hook comes in clear of the extinguisher and no label is in frame.
+Mix: coordinator's join change applied (music_seg zero-fade guard + round(n); Unsent_Letter fout 0.0).  The letter
+holds -21.8 dB to the last sample (join_probe).  The mix differs only in its last 0.30 s.  Mix -12.9 LUFS, TP -1.4.
+No click.  The previous mix is in wk5/v2src/.
+Deliverables:
+- out/sc04_draft_v2.mp4: 720x1280, 1284 frames, 53.5 s; -14.0 LUFS, LRA 3.5, TP -2.3 dBFS (v1 -14.0 / 3.4 / -2.2).
+- out/sc04_draft_v2_sheet.png
+- out/sc04_v1v2_1.png and _2.png: 21 pairs of the same film frame, v1|v2.
+- out/sc04_v1v2_S109_strip.png: v1 and v2 pose steps, k16-k32.
+Open:
+- S111 has treads, the deck edge and the way down, but no gate or exit sign (the sign in frame is a shop sign).
+- S113: the pouch opening and the green-cross sign are not touched.
+- Minor items S099, S101, S112, S115 and S118 are not touched.
+- Nothing was listened to; the mix figures are measurements.
+- No final-tier (look3) frames have been made.
+
+## v3 (12-04, coordinator round: S111 way down, S113 pouch; hand audit of sc02-sc04 read-only)
+Shot-local only; sc04_lib.py and the mix are untouched.  The v2 shot files are in wk5/v3src/.
+- S111: a lit way-down sign over flight 0.  It is a green lightbox with a white border, a white 'ทางลง' and an arrow
+  pointing down the flight (31 deg).  The texture is code-drawn and has no logo.  Two dark posts hold it on the ledge
+  between the slab edge and the barrier foot: centre (-23.33, 203.85, 1.72), 1.5 x 0.6 D, emission 1.5.  On screen it
+  sits at y 0.08-0.30 for the whole shot, clear of the caption band, and the heads on flight 0 pass under it.
+- S113: the pouch now opens on screen.
+  - Prop: a new kind 'medbag_open', put in front of draw8.prop_svg by a shot-local wrapper; every other kind passes
+    through unchanged.  Inside: the flap's pale lining, the dark inside, one gauze roll and two plasters.
+  - Timing: the flap comes up at k2-k12 (T_OPEN 0.08-0.50 s).  The v2 mix's soft rustle at +0.15 s falls inside it.
+  - Gloves: they hold the pouch's two top corners.  HANDS (0.02, 0.44): hand x is measured OUT from each shoulder.
+    v2's (-0.10, ...) put both gloves over the opening.
+  - Look: head pitch goes 13 -> 21 and gaze (0, 1.8) by k14, so she looks down into the pouch and stays there.
+  - Framing: LOOK_Z 2.00 (v2 2.05) brings the frame down 3 %.  The whole pouch shows (y ~0.78-0.95), the gloves stay
+    under the band and her mouth (~0.50) is clear.
+- S113 and S115: the green-cross lightbox over Praew is dressed as a motorbike-repair shop ('ซ่อม' / 'มอเตอร์ไซค์',
+  white on green, emission 1.6).  This is done with sc04_ quads just in front of its two faces; props_off hides them in
+  every other shot.
+- Re-rendered S111, S113 and S115: 182 frames in 2047 s, one process (log wk5/r04v3.log).  wk5/sigcheck04.py: all
+  shots match their code.
+- Mix not changed: the audio of v3 decodes identical to v2.  mix_sc04's comment "(the pouch is never opened on
+  screen)" is now stale.  An optional velcro tick at S113 +0.08 s would match the opening.
+Deliverables:
+- out/sc04_draft_v3.mp4: 720x1280, 1284 frames, 53.5 s; -14.0 LUFS, LRA 3.5, TP -2.3 dBFS (as v2).  Frames outside
+  S111/S113/S115 are unchanged (encoder noise only next to them).
+- out/sc04_draft_v3_sheet.png
+- out/sc04_v2v3_1.png: 8 pairs v2|v3.
+- out/sc04_v2v3_S113_strip.png: the opening k0-18.
+Hand audit (sc02-sc04, read-only):
+- Tools and results: wk5/hands/handaudit.py and summ.py; results in JSON and logs; the evidence sheet is
+  wk5/hands/sheet/hands_sc02_04.png.
+- The fix waits for the coordinator's "go":
+  - wk5/hands/patch/ holds the patch: sc03_lib hand_keys + cutter_hand + kong_cut, the S111/S112 one-liners and S054
+    near/far arms.  It includes hands.diff, apply.sh (refuses if a target changed since) and revert.sh.
+  - wk5/hands/stills/run_stills.sh renders 15 stills, one vtest at a time, each start gated at machine total <= 4.
+Open:
+- The hand fix is not applied.
+- Minor items S099, S101, S112, S115 and S118 are not touched.
+- Nothing was listened to.
+- No final-tier frames have been made.

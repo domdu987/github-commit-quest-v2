@@ -2,7 +2,11 @@
 stars on the floor up to Tos's arm: the torn navy sleeve folded across his belly, his right hand clamped over the
 forearm, blood running from under the fingers off the elbow; a fourth drop falls from it to the floor (k 22-26).  Tos is
 placed so the drawn drip point is right above the drops (his card faces the lens: one correction of his place).  His
-face stays above the frame."""
+face stays above the frame.
+v2 (review): the tilt ran on the twos pose clock (the whole frame jumped up to 115 px every second frame, then froze
+k 31-45).  Now it runs on ones (K_TILT on tc), landing on the words' end (k 30); a slow rise on ones (DRIFT) keeps the
+hold alive; the end look point is pulled END_TO_FIST of the way toward his clamping fist and END_DZ lower, and the lens
+PULL further back, so the fist sits inside the frame above the caption band."""
 import os, sys, math, importlib.util
 from epbase import *
 
@@ -20,12 +24,21 @@ L = _lib(); B = L.B
 DEPS = L.DEPS
 LOC = "SITE"; CLASS = "A"; CAST = ["d_tosb"]
 K_HITS = (6 - 39, 17 - 39, 29 - 39, 26)                     # S147's three (landed before this shot) and one more
-K_TILT = (4, 30)
+K_TILT = (2, 32)                                            # v2: on ones (was (4, 30) on the twos clock)
 CAM = (29.98, 6.62, 1.25)
+END_TO_FIST, END_DZ = 0.38, -0.12                           # v2: the end look point, from the drip toward the fist
+PULL = 0.15                                                 # v2: the lens this much further back along the view line
+DRIFT = (0.03, 0.02)                                        # v2: camera / look rise per second (on ones)
 
 
 def setup(F):
     L.prep6(F)
+
+
+def _fist_fig(a, pose, v, s):
+    """v2: figure point of his clamping (right) fist in this pose."""
+    an = B.anchors(a.a.spec, pose, v, s)
+    return an.get("hand_R") or an.get("wrist_R")
 
 
 def _drip_fig(a, pose, v, s):
@@ -64,12 +77,17 @@ def frame(F, g, t, u):
                 tgt = hits[3][1]
                 c["loc"] = c["loc"] + Vector((tgt.x - p.x, tgt.y - p.y, 0.0))
             c["drip_h"] = L.fig_world6(F, a, c["loc"], dfig).z - L.FL_W
+        ffig = _fist_fig(a, dict(pose), v, s)
+        if ffig is not None: c["fist"] = L.fig_world6(F, a, c["loc"], ffig)
     loc = c["loc"]
     L.stand(a, loc, face=fd, view=v, s=s, **pose)
-    w = L.ease(kp, *K_TILT)
+    w = L.ease(tc * 24.0, *K_TILT)                          # v2: the lens on ones
     arm = Vector(hits[3][1]) + Z(c.get("drip_h", 1.35) + 0.12)
-    look = Vector(hits[0][1]).lerp(arm, w)
-    F.camera(cam + Z(0.10 * w), look, F.pick(35, 28), focus=look, k=3.0, kmax=10)
+    if "fist" in c: arm = arm.lerp(Vector(c["fist"]), END_TO_FIST) + Z(END_DZ)
+    look = Vector(hits[0][1]).lerp(arm, w) + Z(DRIFT[1] * tc)
+    cp = cam + Z(0.10 * w + DRIFT[0] * tc)
+    cp = cp - (look - cp).normalized() * PULL
+    F.camera(cp, look, F.pick(35, 28), focus=look, k=3.0, kmax=10)
     L.drops(F, tc, hits, fall_h=c.get("drip_h", 1.3))
     L.point6("sc06_key", L.sp(28.4, 5.2, 2.6), 55.0, colour=(1.0, 0.66, 0.36), radius=0.7)
     return L.post6("SITE")

@@ -193,9 +193,30 @@ def silhouette(sw, sh):
 
 
 # ------------------------------------------------------------------------------------------------ hands
+TH_ANG = 50.0       # the thumb's axis, degrees below horizontal, its base toward the lower right (S120's thumb)
+
+
+def thumb_lr(d, tip, pw):
+    """S120's tapered gloved thumb (scene 04, copied, not imported): rounded tip at `tip`, its base off toward the lower
+    right at TH_ANG, inked like the fingers."""
+    a = math.radians(TH_ANG); ux, uy = math.cos(a), math.sin(a); nx, ny = -uy, ux
+    L_, rt, rb = 0.62 * pw, 0.070 * pw, 0.098 * pw
+    cx, cy = tip[0] + ux * rt, tip[1] + uy * rt
+    pts = [(cx + rt * math.cos(a + math.pi / 2 + math.pi * i / 10), cy + rt * math.sin(a + math.pi / 2 + math.pi * i / 10)) for i in range(11)]
+    bx, by = tip[0] + ux * L_, tip[1] + uy * L_
+    pts += [(bx - nx * rb, by - ny * rb), (bx + nx * rb, by + ny * rb)]
+    d.polygon(pts, fill=GLOVE + (255,), outline=INK_ + (255,))
+    d.line(pts + [pts[0]], fill=INK_ + (255,), width=2)
+    kx, ky = tip[0] + ux * 0.30 * pw, tip[1] + uy * 0.30 * pw                     # the knuckle crease and a seam highlight
+    d.line([(kx - nx * rt * 0.8, ky - ny * rt * 0.8), (kx + nx * rt * 0.5, ky + ny * rt * 0.5)], fill=(30, 32, 38, 255), width=2)
+    d.line([(cx + ux * rt * 0.4 - nx * rt * 0.45, cy + uy * rt * 0.4 - ny * rt * 0.45), (cx + ux * rt * 2.4 - nx * rt * 0.55, cy + uy * rt * 2.4 - ny * rt * 0.55)],
+           fill=(110, 114, 124, 255), width=2)
+
+
 def hand_hold(k=0, thumb=None, tremor=(0.0, 0.0)):
     """the black glove holding the phone from the left (as S120): three fingers round the left edge, the orange cuff low
-    left; thumb = (fx, fy) screen fractions for the thumb tip, or None (the thumb rests off the screen)."""
+    left; thumb = (fx, fy) screen fractions for the thumb TIP, or None (the thumb rests off the screen).  v2 (review):
+    the thumb is S120's, entering from the lower right (v1 drew a pill from the lower left)."""
     def fn(d, pad, pw, ph, img):
         ox, oy = tremor[0] * pw, tremor[1] * pw
         for i in range(3):
@@ -206,13 +227,5 @@ def hand_hold(k=0, thumb=None, tremor=(0.0, 0.0)):
         d.rectangle((pad - pw * 0.30 + ox, pad + ph * 0.86 + oy, pad + pw * 0.10 + ox, pad + ph * 0.89 + oy), fill=BAND + (255,))
         if thumb is not None:
             m = 0.035 * pw; sw, sh = pw - 2 * m, ph - 2 * m
-            x = pad + m + thumb[0] * sw + ox; y = pad + m + thumb[1] * sh + oy
-            s = pw * 0.24
-            # the thumb comes in from the lower left: tip at (x, y), the root toward the cuff
-            ang = math.radians(28.0)
-            ex, ey = x - math.cos(ang) * s * 1.7, y + math.sin(ang) * s * 1.7
-            d.line([(ex, ey), (x, y)], fill=INK_ + (255,), width=int(s * 0.62) + 4)
-            d.line([(ex, ey), (x, y)], fill=GLOVE + (255,), width=int(s * 0.62))
-            d.ellipse((x - s * 0.31, y - s * 0.31, x + s * 0.31, y + s * 0.31), fill=GLOVE + (255,), outline=INK_ + (255,), width=2)
-            d.line([(x - s * 0.55, y + s * 0.10), (x - s * 0.15, y - s * 0.05)], fill=(110, 114, 124, 255), width=2)
+            thumb_lr(d, (pad + m + thumb[0] * sw + ox, pad + m + thumb[1] * sh + oy), pw)
     return fn

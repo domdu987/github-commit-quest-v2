@@ -13,7 +13,7 @@ CLASS = "C1"
 DEPS = []
 N_RED = 7
 S048_K0 = 27                                                # f_0028: the lids still shut, f_0031 on: open, red veins
-EYE = (0.47, 0.40)                                          # S152's near eye (frame fractions), as s152.EYE
+EYE = (0.374, 0.38)                                         # the zoom centre (frame fractions): S152's near eye is at x 0.374 (y 0.437, measured on its last draft frame); y 0.38 keeps his mouth below the caption band
 ZOOM0, ZOOM1 = 1.55, 1.80
 A0, A1 = 0.30, 0.14                                         # the memory over his eye: 30 %, fading
 

@@ -9,11 +9,15 @@ the first shot of its process or follows any other shot.  Default (variable unse
 Snapshot (taken once, at the first begin(), before the shot's setup) and restore (only what differs):
   work lamp     the beauty._WL objects; a moved / rebuilt / hidden lamp is rebuilt with the arguments of the last
                 place_work_lamp() call before the snapshot (none: the build's default lamp), then its values set back
-  objects       every non-cast object that existed: matrix_basis, hide_render / hide_viewport, ray visibility,
+  objects       every non-cast object that existed: its exact local transform (rotation mode, location, every rotation
+                form, scale, deltas -- written back as numbers, not as a matrix: see _xf), hide_render / hide_viewport, ray visibility,
                 pass_index, its mesh datablock and object-level material slots; Stage._hid / _moved entries of those
-                objects are dropped (begin() would otherwise move them back to a matrix taken after the snapshot);
-                the order of the objects in every collection (not the light-linking ones): a rebuilt lamp goes back
-                to its place, since Cycles builds its light tree in that order (else: same picture, other noise)
+                objects are dropped (begin() would otherwise move them back to a matrix taken after the snapshot)
+  order         the object order of every collection of the scene (CAST8 included, the light-linking ones are not in
+                the scene): first the objects of the snapshot in their snapshot order, then every object made since, by
+                NAME -- at begin() and again before every render(), because pose() makes cards during frame().  Cycles
+                takes the objects in this order (light distribution, BVH): another order = the same picture with
+                another noise.  So a card made by an earlier shot and one made by this shot sit in the same place.
   meshes        material slot lists (x1.alarm, x2.beacons, door glass swaps)
   lights        energy, colour, size, spot size/blend, angle, shadow; light-linking BLOCKER collection (a light not in
                 the snapshot gets none); CAST8_proxies membership.  receiver_collection is NOT touched (FILM_skin is
@@ -29,8 +33,15 @@ Snapshot (taken once, at the first begin(), before the shot's setup) and restore
                 finish11.P, render state scalars, sc03_lib._SKIN, the scalar / matrix entries of the set modules' _S
                 (cab lift, x2 truck home ...); keys a shot added are removed
   stage         lamp_info None
-Not restored (reported in the log where seen): objects / materials / lights created after the snapshot, mesh geometry,
-modifiers, constraints, drivers, parenting, node groups, attributes shots add to the Stage object, nested set state.
+Also, with DZ09_STATE_RESET=1 only:
+  unposed actors   an actor no shot of the process has posed yet keeps its proxy (shadow caster) and contact plane
+                render-visible at the world origin (Act.apply() hides only posed actors): a fresh process renders them,
+                a process that posed the actor before does not.  With the reset an invisible actor is hidden posed or not.
+  lazy dressing    sets.dress() of a set first dressed inside a shot's setup() (X1 in sc02): what that call changes and
+                makes is folded into the snapshot, so later begin() calls keep it (the cached dress is not called again).
+Not restored (reported in the log where seen): objects / materials / lights created after the snapshot (render-visible
+ones listed as new_visible), mesh geometry, modifiers, constraints, drivers, parenting, node groups, attributes shots
+add to the Stage object, nested set state.
 """
 import os, sys, json, time, copy
 import bpy
@@ -42,7 +53,8 @@ EPS = 1e-6
 ST = None                                                # the stage module
 SNAP = None
 _LAMP = {"last": None}                                   # the last place_work_lamp() call: (args, kwargs)
-_N = {"begin": 0}
+_N = {"begin": 0, "shot": None}
+_F = {}                                                  # the Stage of the process (for the lazy-dress fold)
 
 OBJ_FLAGS = ("hide_render", "hide_viewport", "visible_camera", "visible_diffuse", "visible_glossy", "visible_transmission",
              "visible_volume_scatter", "visible_shadow", "pass_index")
@@ -74,6 +86,23 @@ def _val(v):
     if isinstance(v, bpy.types.ID): return ("ID", v.name)
     try: return tuple(v)
     except TypeError: return v
+
+
+XF = ("location", "rotation_euler", "rotation_quaternion", "rotation_axis_angle", "scale",
+      "delta_location", "delta_rotation_euler", "delta_rotation_quaternion", "delta_scale")
+
+
+def _xf(o):
+    """the exact local transform: rotation mode + every rotation form + scale + deltas.  It is restored as these numbers
+    and not through matrix_basis: a matrix write is decomposed again and leaves last-bit errors (the camera's scale
+    becomes 0.99999994) that the shot code never overwrites, and a last-bit camera change alone re-rolls the 2-spp grain."""
+    return (o.rotation_mode,) + tuple(tuple(getattr(o, k)) for k in XF)
+
+
+def _set_xf(o, x):
+    if o.rotation_mode != x[0]: o.rotation_mode = x[0]       # converts the rotation values: all forms are written below
+    for k, v in zip(XF, x[1:]):
+        if tuple(getattr(o, k)) != v: setattr(o, k, v)
 
 
 def _same(a, b):
@@ -145,10 +174,17 @@ def _lcs(view_layer):
     return out
 
 
-def _all_colls():
-    """(key, collection): the scene's master collection (key None) and every collection."""
-    yield None, bpy.context.scene.collection
-    for c in bpy.data.collections: yield c.name, c
+def _scene_colls():
+    """(key, collection) of the scene's collection tree, depth first: the master collection (key None) and every
+    collection linked under it (the ones Cycles gets objects from, in this order)."""
+    out, seen = [], set()
+
+    def walk(c, key):
+        if key in seen: return
+        seen.add(key); out.append((key, c))
+        for ch in c.children: walk(ch, ch.name)
+    walk(bpy.context.scene.collection, None)
+    return out
 
 
 def _ll_colls():
@@ -176,7 +212,7 @@ def _lamp_state(B):
     for nm in list(B._WL):
         o = bpy.data.objects.get(nm)
         if o is None: continue
-        out[nm] = dict(m=o.matrix_basis.copy(), hide=(o.hide_render, o.hide_viewport),
+        out[nm] = dict(m=o.matrix_basis.copy(), x=_xf(o), hide=(o.hide_render, o.hide_viewport),
                        light={k: _val(getattr(o.data, k)) for k in LIGHT_VALS if hasattr(o.data, k)} if o.type == "LIGHT" else None)
     return out
 
@@ -196,7 +232,7 @@ def snapshot(F):
             for sl in ob.material_slots:
                 if sl.material: cast_mats.add(sl.material.name)
             continue
-        S["objects"][ob.name] = dict(m=ob.matrix_basis.copy(), f=tuple(getattr(ob, k) for k in OBJ_FLAGS),
+        S["objects"][ob.name] = dict(m=ob.matrix_basis.copy(), x=_xf(ob), f=tuple(getattr(ob, k) for k in OBJ_FLAGS),
                                      data=ob.data.name if ob.type == "MESH" and ob.data else None,
                                      oslots={i: (sl.material.name if sl.material else None) for i, sl in enumerate(ob.material_slots) if sl.link == "OBJECT"})
         a = _anim(ob)
@@ -216,8 +252,8 @@ def snapshot(F):
     for c in bpy.data.collections: S["colls"][c.name] = (c.hide_render, c.hide_viewport)
     S["lcs"] = _lcs(bpy.context.view_layer)
     S["ll_colls"] = _ll_colls(); S["corder"] = {}
-    for key, c in _all_colls():
-        if key is not None and (key.startswith(("CAST8", "FILM")) or key in S["ll_colls"]): continue
+    for key, c in _scene_colls():
+        if key in S["ll_colls"]: continue
         S["corder"][key] = [o.name for o in c.objects]
     for m in bpy.data.materials:
         if m.name in cast_mats or not m.use_nodes or m.node_tree is None: continue
@@ -322,18 +358,19 @@ def _restore(F, shot):
                 for nm, d in S["lamp"].items():
                     o = bpy.data.objects.get(nm)
                     if o is None: continue
-                    o.matrix_basis = d["m"]; o.hide_render, o.hide_viewport = d["hide"]
+                    _set_xf(o, d["x"]); o.hide_render, o.hide_viewport = d["hide"]
                     if d["light"]:
                         for k, v in d["light"].items(): setattr(o.data, k, v)
                 if S.get("lamp_head"): F.A["work_lamp"] = S["lamp_head"]
     # ---- objects
-    om, of, od, oo, gone = [], [], [], [], 0
+    om, of, od, oo, gone, ulp = [], [], [], [], 0, 0
     for nm, d in S["objects"].items():
         ob = bpy.data.objects.get(nm)
         if ob is None: gone += 1; continue
-        if not _same(ob.matrix_basis, d["m"]):
-            om.append(nm)
-            if do: ob.matrix_basis = d["m"]
+        if _xf(ob) != d["x"]:
+            if not _same(ob.matrix_basis, d["m"]): om.append(nm)
+            else: ulp += 1                                       # last-bit only (a matrix written back somewhere)
+            if do: _set_xf(ob, d["x"])
         f = tuple(getattr(ob, k) for k in OBJ_FLAGS)
         if f != d["f"]:
             of.append(nm)
@@ -348,6 +385,7 @@ def _restore(F, shot):
                 oo.append(nm)
                 if do: ob.material_slots[i].material = bpy.data.materials.get(mn_) if mn_ else None
     if om: R["obj_matrix"] = om
+    if ulp: R["obj_last_bit"] = ulp
     if of: R["obj_flags"] = of
     if od: R["obj_mesh"] = od
     if oo: R["obj_slots"] = oo
@@ -369,28 +407,8 @@ def _restore(F, shot):
                     me.materials.clear()
                     for w in want: me.materials.append(bpy.data.materials.get(w) if w else None)
     if ms: R["mesh_materials"] = ms
-    # ---- object order in the collections: a rebuilt work lamp (any re-created or relinked object) is appended at the
-    #      end of its collection, and Cycles takes the objects in that order -- another order is another light tree,
-    #      so another noise pattern.  Put the snapshot order back; objects linked since then follow it.
-    ro = []
-    skip = S["ll_colls"] | _ll_colls()
-    for key, want in S["corder"].items():
-        c = bpy.context.scene.collection if key is None else bpy.data.collections.get(key)
-        if c is None or key in skip: continue
-        cur = [o.name for o in c.objects]
-        if cur == want: continue
-        cs, ws = set(cur), set(want)
-        target = [n for n in want if n in cs or bpy.data.objects.get(n) is not None] + [n for n in cur if n not in ws]
-        i = 0
-        while i < min(len(cur), len(target)) and cur[i] == target[i]: i += 1
-        if i == len(cur) == len(target): continue
-        ro.append("%s:%d" % (c.name, len(target) - i))
-        if do:
-            for n in target[i:]:
-                o = bpy.data.objects.get(n)
-                if o is None: continue
-                if c.objects.get(n) is not None: c.objects.unlink(o)
-                c.objects.link(o)
+    # ---- object order in the collections (see _order); at begin() a snapshot object a shot unlinked is linked back
+    ro = _order(S, True, do)
     if ro: R["object_order"] = ro
     # ---- lights, light linking
     lv, lb = [], []
@@ -533,8 +551,89 @@ def _restore(F, shot):
         if do: F.lamp_info = None
     added = sorted(k for k in set(F.__dict__) - S["attrs"] - STAGE_OWN if not k.startswith("_sr"))
     if added: R["stage_attrs_not_restored"] = added
+    nv = _new_visible(S)
+    if nv: R["new_visible"] = nv
     if do and R: bpy.context.view_layer.update()
     return R
+
+
+def _order(S, at_begin, do):
+    """the object order of every collection of the scene tree: the snapshot's objects in the snapshot order, then the
+    objects linked since then sorted by name (a card made by the previous shot and a card made by this shot end up in
+    the same place).  at_begin: a snapshot object a shot unlinked from the collection is linked back (before a render
+    only the order changes).  Light-linking collections are never relinked (that resets their per-object link state)."""
+    ro = []
+    skip = S["ll_colls"] | _ll_colls()
+    for key, c in _scene_colls():
+        if key in skip: continue
+        want = S["corder"].get(key, [])
+        cur = [o.name for o in c.objects]
+        cs, ws = set(cur), set(want)
+        if at_begin: head = [n for n in want if n in cs or bpy.data.objects.get(n) is not None]
+        else: head = [n for n in want if n in cs]
+        target = head + sorted(n for n in cur if n not in ws)
+        if cur == target: continue
+        i = 0
+        while i < min(len(cur), len(target)) and cur[i] == target[i]: i += 1
+        ro.append("%s:%d" % (c.name, len(target) - i))
+        if do:
+            for n in target[i:]:
+                o = bpy.data.objects.get(n)
+                if o is None: continue
+                if c.objects.get(n) is not None: c.objects.unlink(o)
+                c.objects.link(o)
+    return ro
+
+
+def _new_visible(S, limit=12):
+    """render-visible non-cast objects that did not exist at the snapshot (made by this process's earlier shots):
+    NOT hidden (a shot may use what an earlier one made), only reported."""
+    cast = _cast_objects()
+    hid = set(c.name for c in bpy.data.collections if c.hide_render)
+    out = [o.name for o in bpy.data.objects if o.name not in S["objects"] and o.name not in cast and not o.hide_render
+           and o.type not in ("EMPTY", "CAMERA") and o.users_collection and not any(c.name in hid for c in o.users_collection)]
+    return (sorted(out)[:limit] + (["... %d in all" % len(out)] if len(out) > limit else [])) if out else None
+
+
+def _fold(pre, post):
+    """fold what a lazy dress call changed / made (post vs pre) into SNAP."""
+    n = 0
+    for sec in ("objects", "meshes", "lights", "blockers", "anim", "colls", "lcs", "mats", "corder", "setmods"):
+        a, b = pre.get(sec) or {}, post.get(sec) or {}
+        for k, v in b.items():
+            if k not in a or a[k] != v:
+                SNAP[sec][k] = v; n += 1
+    SNAP["ll_colls"] = SNAP["ll_colls"] | post.get("ll_colls", set())
+    if post.get("world") is not None and post["world"] != pre.get("world"): SNAP["world"] = post["world"]; n += 1
+    if post.get("proxies") != pre.get("proxies"): SNAP["proxies"] = post["proxies"]; n += 1
+    return n
+
+
+def _wrap_lazy():
+    """sets.dress(): a set first dressed inside a shot's setup() (cached in sets._DONE) -> fold it into the snapshot."""
+    m = sys.modules.get("sets")
+    if m is None or not callable(getattr(m, "dress", None)) or getattr(m.dress, "_sr", False): return
+    d0 = m.dress
+
+    def dress(A, key, *a, **k):
+        kk = {"X1S": "X1s", "X2C": "X2c"}.get(key, key)
+        F = _F.get("F")
+        if not isinstance(SNAP, dict) or F is None or kk in getattr(m, "_DONE", {}):
+            return d0(A, key, *a, **k)
+        t0 = time.time(); pre = snapshot(F)
+        r = d0(A, key, *a, **k)
+        n = _fold(pre, snapshot(F))
+        rec = dict(kind="fold", shot=_N["shot"], dress=kk, items=n, t=round(time.time() - t0, 3))
+        print("STATE_RESET lazy dress %s (in %s) folded into the snapshot: %d items" % (kk, _N["shot"], n), flush=True)
+        _log(rec)
+        return r
+    dress._sr = True
+    m.dress = dress
+
+
+def _log(rec):
+    if LOG:
+        with open(LOG, "a") as fh: fh.write(json.dumps(rec, default=str) + "\n")
 
 
 def _alive(o):
@@ -548,8 +647,10 @@ def _reset(F, shot):
     global SNAP
     _N["begin"] += 1
     sid = getattr(shot, "ID", getattr(shot, "__name__", "?"))
+    _N["shot"] = sid; _F["F"] = F
     t0 = time.time()
     if SNAP is False: return
+    _wrap_lazy()
     if SNAP is None:
         try:
             SNAP = snapshot(F)
@@ -571,14 +672,34 @@ def _reset(F, shot):
         short = {k: (v if isinstance(v, (bool, int, dict)) else (len(v) if len(v) > 4 else v)) for k, v in R.items()}
         print("STATE_RESET %s %s (%.2f s): %s" % ("restored before" if MODE == "1" else "DRY: inherited by", sid, rec["t"],
                                                   json.dumps(short, default=str) if R else "nothing"), flush=True)
-    if LOG:
-        with open(LOG, "a") as fh: fh.write(json.dumps(rec, default=str) + "\n")
+    _log(rec)
+
+
+def _before_render(F):
+    """the cards pose() made during frame() go to their place in the order (MODE '1')."""
+    if not isinstance(SNAP, dict): return
+    t0 = time.time()
+    up = _N.pop("unposed", None)
+    if up:                                                   # MODE 1 hid them; dry / OFF renders them at the origin
+        _log(dict(kind="unposed", shot=_N["shot"], g=getattr(F, "g", None), mode=MODE, actors=up))
+        print("STATE_RESET never-posed actors %s (%s): %s" % ("hidden" if MODE == "1" else "render-visible", _N["shot"],
+                                                              sorted(up)), flush=True)
+    try:
+        ro = _order(SNAP, False, MODE == "1")
+    except Exception as ex:
+        import traceback; traceback.print_exc(); ro = ["ERROR %r" % ex]
+    if ro:
+        rec = dict(kind="render_order", shot=_N["shot"], g=getattr(F, "g", None), mode=MODE, object_order=ro,
+                   t=round(time.time() - t0, 3))
+        print("STATE_RESET order before render (%s): %s" % (_N["shot"], ro), flush=True)
+        _log(rec)
 
 
 # ================================================================================================ install
 def install(st):
-    """called by stage.py (DZ09_STATE_RESET set): wrap Stage.begin, record the built pitch of every Act and the
-    arguments of every place_work_lamp() call."""
+    """called by stage.py (DZ09_STATE_RESET set): wrap Stage.begin (restore) and Stage.render (object order), record the
+    built pitch of every Act and the arguments of every place_work_lamp() call, hide never-posed invisible actors
+    (Act.apply), fold a lazy sets.dress() into the snapshot (wrapped at begin(), once the module is loaded)."""
     global ST
     if getattr(st.Stage, "_sr_installed", False): return
     ST = st
@@ -594,6 +715,24 @@ def install(st):
         init0(self, *a, **k)
         self._sr_pitch0 = self.a.pitch_override
     st.Act.__init__ = init
+    apply0 = st.Act.apply
+
+    def apply(self, cam):
+        if not self.visible and not self.posed:              # never posed: proxy + contact sit at the origin
+            vis = [o.name for o in self.a.objects if not o.hide_render]
+            if vis: _N.setdefault("unposed", {})[self.name] = vis
+            if MODE == "1":
+                for o in self.a.objects:
+                    if not o.hide_render: o.hide_render = True
+                return
+        return apply0(self, cam)
+    st.Act.apply = apply
+    render0 = st.Stage.render
+
+    def render(self, *a, **k):
+        _before_render(self)
+        return render0(self, *a, **k)
+    st.Stage.render = render
     B = st.B
     pwl0 = B.place_work_lamp
 

@@ -92,10 +92,12 @@ def loop_bed(f, t0, t1, xf=0.5):
 
 
 def music_seg(f, t_film, t_src, dur, fin=0.05, fout=0.05):
-    x = load(os.path.join(SUNO, f)); a = int(round(t_src * SR)); n = min(int(dur * SR), len(x) - a)
+    x = load(os.path.join(SUNO, f)); a = int(round(t_src * SR)); n = min(int(round(dur * SR)), len(x) - a)
     y = x[a:a + n].copy()
-    k = int(fin * SR); y[:k] *= np.linspace(0, 1, k)[:, None]
-    k = int(fout * SR); y[-k:] *= np.linspace(1, 0, k)[:, None]
+    k = int(fin * SR)
+    if k: y[:k] *= np.linspace(0, 1, k)[:, None]
+    k = int(fout * SR)
+    if k: y[-k:] *= np.linspace(1, 0, k)[:, None]
     out = np.zeros((N, 2)); i = I(t_film); j = min(N, i + n); out[i:j] += y[:j - i]
     return out
 
@@ -222,7 +224,7 @@ def main():
     s0 = 18.03 - (t_catch - F0)                                  # Rain_on_the_Concrete: its 18.03 phrase hit on the flare
     mus += music_seg("Rain_on_the_Concrete.mp3", F0, s0, t105 - F0 + 0.5, fin=0.3, fout=0.6)
     mus += music_seg("The_Shadows_Pulse.mp3", t105 - 0.05, 2.0, t112 - t105 + 0.6, fin=0.25, fout=0.9) * db(-1.0)
-    let = music_seg("Unsent_Letter.mp3", t119, 0.0, F0 + DUR - t119, fin=1.2, fout=0.3)
+    let = music_seg("Unsent_Letter.mp3", t119, 0.0, F0 + DUR - t119, fin=1.2, fout=0.0)   # no fade at the cut: scene 05 continues the letter
     mus *= db(-27.5) / rms(mus[I(F0 + 1): I(t105)])
     mus += let * db(-31.0) / max(rms(let[I(t119 + 1.2): I(F0 + DUR - 0.3)]), 1e-9)
     T["music"] = dict(rain_on_concrete_src0=round(s0, 3), shadows_pulse_src0=2.0, unsent_letter_src0=0.0)

@@ -30,9 +30,10 @@ def frame(F, g, t, u):
     K_ = L.KM; fd = L.kfd(); left = Vector((-fd.y, fd.x, 0.0))
     mouth_z = 2.255                       # measured on the first still (eyes 2.44)
     # v2 (review): nearly square on (4 deg, not 16: the orbit slid the face card off the body-axis aim) at 1.0 D, aimed
-    # at z 2.33: both eyes at y ~0.33, the mouth at ~0.60 (above the caption band); the phone may stay out of frame
-    cam = L.orbit(K_, fd, 4.0, 1.0 - 0.02 * u, 2.35)
-    F.camera(cam, K_ + fd * 0.10 + Z(2.33), F.pick(50, 38), focus=K_ + fd * 0.12 + Z(mouth_z), k=3.0, kmax=10)
+    # at z 2.285: both eyes at y ~0.27, the mouth at ~0.58 (above the caption band); the phone may stay out of frame
+    # (v2 check: at camera z 2.35 / aim 2.33 the 'frown' sat at y 0.63-0.66, on the caption band's top: both 0.045 lower)
+    cam = L.orbit(K_, fd, 4.0, 1.0 - 0.02 * u, 2.305)
+    F.camera(cam, K_ + fd * 0.10 + Z(2.285), F.pick(50, 38), focus=K_ + fd * 0.12 + Z(mouth_z), k=3.0, kmax=10)
     L.phone_light(K_ + left * 0.28 + fd * 0.10 + Z(2.36), 6.0)
     L.soft_key(L.orbit(K_, fd, -38.0, 2.0, 3.0), 40.0)
     lvl = 0.55 * smooth(ramp(kp, *K_OPEN)) * (1.0 - smooth(ramp(kp, *K_SHUT)))

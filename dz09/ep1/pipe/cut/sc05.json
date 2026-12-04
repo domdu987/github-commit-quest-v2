@@ -11,10 +11,10 @@
  "plan_frames": 608,
  "frames_by_class": {
   "A": 371,
-  "B": 137,
-  "C1": 121
+  "B": 127,
+  "C1": 131
  },
- "final_cpu_h_estimate": 8.49,
+ "final_cpu_h_estimate": 8.39,
  "hard_cuts": [],
  "fx": [],
  "cues": {},
@@ -48,8 +48,8 @@
    "id": "S122",
    "plan_id": "S122",
    "f0": 41,
-   "f1": 102,
-   "frames": 61,
+   "f1": 92,
+   "frames": 51,
    "plan_frames": 49,
    "cls": "B",
    "set": "UND",
@@ -70,15 +70,15 @@
   {
    "id": "S123",
    "plan_id": "S123",
-   "f0": 102,
+   "f0": 92,
    "f1": 121,
-   "frames": 19,
+   "frames": 29,
    "plan_frames": 17,
    "cls": "C1",
    "set": "2D",
    "size": "INSERT",
    "cut_on": "(picture beat, no word)",
-   "how": "lead: 0.30 s before 'พ่อ!'",
+   "how": "lead: 0.70 s before 'พ่อ!' (scene 05 v2 review: the incoming-call card holds before the swipe; retime_shots.py from the plan would give 0.30 s again)",
    "narration": [
     {
      "id": "s78",

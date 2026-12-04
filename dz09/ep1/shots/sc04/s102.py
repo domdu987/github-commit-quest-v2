@@ -4,7 +4,8 @@ radio's volume knob turned down, its LED still on; (d) the small red pouch taken
 blue gloves.  The gloves are drawn cards (sc04_lib.glove) in the puppets' manner.
 v2 (12-04, review): every insert is a LOCKED camera framed on the whole move (the props and the gloves stay in frame);
 the gear wall is reset every frame (frame() used += on the cutter and crowbar, so a frame depended on its worker); the
-glove holds the cutter's D-handle, the crowbar by its claw end, the radio knob (a white index line shows it turn), and
+glove holds the cutter's D-handle, the crowbar's bar as it slides out of its clips (its hook comes into view clear of the
+extinguisher), the radio knob (a white index line shows it turn), and
 the pouch goes into Praew's two blue gloves in the middle of the frame."""
 import os, sys, math, importlib.util
 from epbase import *
@@ -26,14 +27,17 @@ LOC = "CAB"; CLASS = "B"; CAST = []
 CUTS = (0, 22, 37, 64)                                      # shot frames of the four words (scene 203, 225, 240, 267)
 # cab-local cameras (position, look-at, lens): one locked set-up per insert (v2)
 CAM_A, LOOK_A, LENS_A = (0.14, -1.20, 2.62), (0.15, -2.66, 2.20), 30.0      # the cutter: glove, body and LEDs (LEDs above the caption)
-CAM_B, LOOK_B, LENS_B = (1.12, -1.05, 3.28), (1.18, -2.60, 3.30), 35.0      # the crowbar's claw end
+CAM_B, LOOK_B, LENS_B = (0.95, -1.05, 3.30), (0.92, -2.60, 3.42), 50.0      # the crowbar: bar + glove, its hook slides in from
+                                                            # the left (at 35 mm the hook sat on the extinguisher's top and read as
+                                                            # its hose, with the 'ถังดับเพลิง' label under the caption)
 CAM_C, LOOK_C, LENS_C = (0.70, -1.80, 3.70), (0.84, -2.62, 3.22), 50.0      # the radio from above: knob + LED (1 D back: the glove fits)
 CAM_D, LOOK_D, LENS_D = (0.22, -1.05, 2.98), (0.24, -2.40, 2.50), 35.0      # the pouch into Praew's hands
 LIFT_A = 0.10                                               # D the cutter rises (the glove stays in frame)
 TIP_C, R_C = (0.815, -2.60, 3.29), (-15.0, 10.0)           # (c) fingertips at the knob's right side, the hand from the right,
                                                             # its card in front of the antenna (y -2.63 put it behind)
 DST_D = (0.24, -2.34, 2.66)                                 # where the pouch is handed over (mid-frame)
-PULL_B = 0.45                                               # the crowbar comes this far out of its clips
+PULL_V = (-0.25, 0.30, 0.04)                                # D the crowbar travels out of its clips (cab-local x, y, z): along the
+                                                            # bar to the right and toward the lens, so its hook clears the extinguisher
 
 
 def setup(F):
@@ -71,10 +75,10 @@ def frame(F, g, t, u):
         L.glove(F, "kong", L.cw((0.0, -2.57, 2.46 + h)), L.cdir((0.0, 0.0, -1.0)), exposure=X)     # on the carry strap's top
     elif part == 1:                                         # (b) the crowbar out of its clips, the glove at the claw end
         cam(CAM_B, LOOK_B, LENS_B)
-        p = smooth(ramp(kk, 3, 12))
-        cb = it["crowbar"]; cb.location = L._GEAR0["crowbar"][0] + Vector((0.0, PULL_B * p, -0.13 * p))
+        p = smooth(ramp(kk, 3, 12)); dv = Vector(PULL_V) * p
+        cb = it["crowbar"]; cb.location = L._GEAR0["crowbar"][0] + dv
         L.key_light(L.cw((0.95, -1.95, 3.68)), 22.0, colour=(1.0, 0.92, 0.82), radius=0.35, name="sc04_bar_key")   # soft: the dark bar reads
-        L.glove(F, "kong", L.cw((1.04, -2.62 + PULL_B * p, 3.42 - 0.13 * p)), L.cdir((0.0, 0.0, -1.0)), exposure=X)   # fingers down over the bar
+        L.glove(F, "kong", L.cw((1.04 + dv.x, -2.62 + dv.y, 3.42 + dv.z)), L.cdir((0.0, 0.0, -1.0)), exposure=X)   # fingers down over the bar
     elif part == 2:                                         # (c) the radio's volume knob turned down
         cam(CAM_C, LOOK_C, LENS_C)
         a = smooth(ramp(kk, 4, 20))

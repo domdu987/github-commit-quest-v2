@@ -1,7 +1,13 @@
 """S122 (B)  'จอสว่างวาบ / กลางความมืด'  -- W from the street side (east), looking west at pier 200: the four in the dark
-under the deck.  The one bright thing is the small screen in Kong's left glove; it throws his shadow big up the pier
-face behind him.  Praew, James and Tos turn to it (eased, 14 frames each, staggered); Kong turns the screen into his
-chest and the light shrinks to a slit (the throw dies with it).  +s, the way out, is screen right.  2 % creep."""
+under the deck.  The one bright thing is the small screen in Kong's left glove.  Praew, James and Tos turn to it (eased,
+13-14 frames each, staggered); Kong turns the screen into his chest and the light shrinks to a slit.  +s, the way out, is
+screen right.  2 % creep.
+v2 (review): the three start 3/4 front (looking screen-left, down the street) and turn through the front to face Kong
+with their faces to us (the eyelines cheated toward the camera; v1 turned them into back views): James and Tos end in
+profile, Praew in 3/4 (her profile drawing is nearly all hair); Tos turns too, without v1's half-away offset.  The phone has its own light, invisible to glossy rays (v1's point light mirrored in the wet ground was
+the brightest thing in frame); the practicals and the lens are as v1.  The plan's throw (his shadow up the pier) is cut:
+from this side his shadow falls behind him (v1 tested 320 and 3200 W: a pool round his head, no shadow).  The shot is
+51 frames (S123 now leads 'พ่อ!' by 0.70 s); Kong keeps S121's listening face and level head."""
 import os, sys, math, importlib.util
 from epbase import *
 
@@ -18,10 +24,13 @@ def _lib():
 L = _lib(); B = L.B
 DEPS = L.DEPS
 LOC = "UND"; CLASS = "B"; CAST = ["d_kong5", "d_praew", "d_james", "d_tost"]
-TURN = dict(praew=(4, 18), james=(7, 21), tos=(11, 26))       # shot frames: each one turns to the light
-K_CUP = (38, 50)                                               # he turns the screen into his chest
-NORTH = Vector((0.15, 1.0, 0.0))                               # where they were looking: the way out
-THROW_W = 0.0                     # tested at 320 and 3200 W: from this side his shadow falls behind him; a bright pool haloes his head
+TURN = dict(praew=(3, 16), james=(6, 19), tos=(9, 23))        # shot frames: each one turns to the light
+K_CUP = (31, 43)                                               # he turns the screen into his chest (the mix's cloth at k 31)
+START = Vector((0.75, -0.66, 0.0))                             # where they were looking: down the street, 3/4 to us
+CHEAT = dict(praew=1.5, james=0.9, tos=0.9)                    # their end facing: toward Kong + this much east (to the camera):
+# James and Tos end in their side drawings (72-74 deg off the lens: the visor's open front, the glasses), Praew in her 3/4
+# (42 deg: her side drawing is nearly all hair and bun, which read as v1's back view)
+PHONE_W = 45.0
 
 
 def setup(F):
@@ -38,24 +47,21 @@ def frame(F, g, t, u):
     glow = 1.0 - 0.80 * cup
     K_ = L.KM; fd = L.kfd()
     ph = K_ + fd * (0.50 - 0.28 * cup) + Z(1.86 - 0.12 * cup)
-    L.phone_light(ph + fd * 0.05, 26.0 * glow)
-    L.throw(F, ph + fd * 0.06, Vector((L.PIER_FACE_X, 200.2, L.ZG + 3.0)), THROW_W * (1.0 - 0.92 * cup))
+    L.phone_light(ph + fd * 0.05, PHONE_W * glow, name="sc05_phone122", glossy=False)
     a = F.d_kong5
     v, s = "front", 1
     look = 1.0 - smooth(ramp(kp, K_CUP[0] - 2, K_CUP[1] + 2))
-    pose = dict(expr="serious", blink=C.blink("d_kong5", t), head=(0.0, 4.0 + 12.0 * look, 0.0, 0.0), gaze=(0.0, 1.2 * look), legs="stand")
+    pose = dict(expr="sc05_listen", blink=C.blink("d_kong5", t), head=(0.0, 2.0, 0.0, 0.03 * look), gaze=(0.0, 2.2 * look), legs="stand")
     pose.update(L.kong_hands(v, s, "look", to="chest", w=cup, glow=glow))
     L.stand(a, K_, face=facing(fd), view=v, s=s, **pose)
     face = {}
     for nm, p_ in (("praew", L.PM), ("james", L.JM), ("tos", L.TM)):
         w = smooth(ramp(kp, *TURN[nm]))
         to = L.KM - p_; to.z = 0.0; to.normalize()
-        if nm == "tos": to = (to + Vector((0.0, -0.5, 0.0))).normalized()      # he looks, but stays turned half away
-        face[nm] = L.turn(NORTH, to, w)
+        face[nm] = L.turn(START.normalized(), (to + Vector((CHEAT[nm], 0.0, 0.0))).normalized(), w)
     L.others(F, t, g, face=face, expr=dict(praew="worried", james="alarmed"), tos_expr="wary")
     return L.post(2.05, flat=dict(AMB=0.50, GLOW=0.24))
 
 
 def late(F, g, t, u):
-    tw = bpy.data.objects.get("sc05_throw") if THROW_W > 0 else None
-    L.fin(F, L.KM + Z(1.2), (F.d_kong5, F.d_praew, F.d_james, F.d_tost), glow=0.24, key=tw)
+    L.fin(F, L.KM + Z(1.2), (F.d_kong5, F.d_praew, F.d_james, F.d_tost), glow=0.24)

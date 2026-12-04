@@ -25,7 +25,8 @@ LOC = "CAB"; CLASS = "A"; CAST = ["d_kong", "d_praew", "d_tos"]
 T_TURN, T_MOVE, T_GRAB, T_UP = 0.42, 1.15, 1.38, 1.80
 CAM, LENS, CRAB = (0.60, 1.75, 3.28), 22.0, -0.18           # cab-local (v2): inside the glass, right of the mirror, below the visor;
                                                              # it crabs 0.18 D toward the gap with the pan
-LOOK0, LOOK1, PAN = (0.85, 0.40, 2.95), (-0.10, -1.80, 2.70), (0.30, 1.50)  # v2: on his face, then a pan with him to the wall
+LOOK0, LOOK1, PAN = (0.85, 0.40, 2.65), (-0.10, -1.80, 2.70), (0.30, 1.50)  # v2: on his face, then a pan with him to the wall
+                                                             # (LOOK0 z 2.95 put his mouth on the caption line; 2.65 lifts it to ~0.58)
 KEY, KEY_W, KEY_COL = (0.30, 1.30, 3.50), 35.0, (0.92, 0.94, 1.0)   # v2 cab key: soft (r 0.45), inside the glass over the console
 CTRL, P1 = (-0.05, 0.70), (-0.10, -1.25)                     # Kong's path: the gap between the seats, then the bench
 

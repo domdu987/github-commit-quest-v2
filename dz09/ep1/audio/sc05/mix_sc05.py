@@ -14,6 +14,10 @@ Beds    scene 04's under-the-deck recipe and its absolute gain (G04): the road r
 Effects (this folder's sfx_synth5.py + scene 02's synthesiser) the vibration buzzes on S121's / S123's buzz frames, the
         answer tick, the cupped-phone cloth, the call-dropped crackle and tone, the turn, footsteps at the gait cadence
         (Kong 2 / 0.92 s, Praew 2 / 0.62 s, the file in S133 2 / 0.92 s each on its own phase), the strap, the glove creak.
+v2 (review): every scene-05 take ends in a 60 ms raised-cosine fade at its last sample (the TTS takes stop dead: a click
+at the end of s83 'ไปไม่ถึงลูก' and s79 'ท่าเรือ'), as mix_sc04.py v2 does; S122 / S123 cues follow the v2 cut (S123 leads
+'พ่อ!' by 0.70 s, its card buzzes k 0-8, the answer drag ends on 'พ่อ!'); the JOIN from scene 04: the letter crosses the
+cut without a dip (see join_head below; scene 04's side is a change for main).
 """
 import os, sys, json, subprocess
 import numpy as np
@@ -42,6 +46,10 @@ LETTER_SRC0 = 256.2083333 - 253.0416667   # Unsent_Letter's source second at thi
 MISSING = ["no recorded phone sounds: the vibration, the tones and the break-up are synthesised (sfx_synth5.py)",
            "the daughter's voice is the narration track itself through a phone filter (no separate recording)"]
 WALK_T = 0.92; P_T = 0.62                                  # the gait periods of S129 / S133 (sc05_lib: walk preset, P_GAIT)
+TIMING = json.load(open(os.path.join(EP1, "audio", "narr_ep1_timing.json"), encoding="utf-8"))
+JOIN_HOLD = 0.55        # v2: scene seconds the duck is held down across the cut from scene 04 (its first word is at 0.50 s)
+JOIN_RAMP = 0.30        # v2: the letter's head eases from scene 04's last level to this scene's own over this many seconds
+MUS04 = os.path.join(EP1, "audio", "sc04", "stems", "music.wav")
 
 
 def load(f, ch=2):
@@ -85,6 +93,34 @@ def loop_bed(f, t0, t1, xf=0.5):
         y[-k:] *= ramp_out
         out[i:i + len(y)] += y; i += len(x) - k
     return out[:n]
+
+
+def take_fades(v, fout=0.060, fin=0.004):
+    """v2: each scene-05 take ends in a raised-cosine fade at its last sample (the TTS takes stop dead) and starts with a
+    short fade-in (mix_sc04.py v2's take_fades).  Returns the voice and the take ends (film seconds)."""
+    v = v.copy(); ends = []
+    for s in TIMING["sentences"]:
+        if s.get("scene") != "05": continue
+        e = I(s["voice_end"]); a = max(0, e - int(0.15 * SR)); b = min(len(v), e + int(0.15 * SR))
+        nz = np.nonzero(np.abs(v[a:b]) > 1e-4)[0]
+        if len(nz) == 0: continue
+        e2 = a + int(nz[-1]) + 1; i0 = max(0, e2 - int(fout * SR))
+        v[i0:e2] *= 0.5 * (1.0 + np.cos(np.pi * np.arange(e2 - i0) / max(e2 - i0, 1)))
+        st = I(s["start"]); n_ = int(fin * SR)
+        if 0 <= st < len(v) - n_: v[st:st + n_] *= np.linspace(0.0, 1.0, n_)
+        ends.append(F0 + e2 / SR)
+    return v, ends
+
+
+def tail04(src, i_seam):
+    """v2: scene 04's letter gain at its last 20 ms (its music stem against the Suno source at the same source samples:
+    scene 05's first sample is the source sample right after scene 04's last), or None without the stem."""
+    if not os.path.exists(MUS04): return None
+    m4 = load(MUS04)
+    n = int(0.02 * SR)
+    if len(m4) < n or i_seam < n: return None
+    x = m4[-n:].ravel(); y = src[i_seam - n:i_seam].ravel()
+    return float(np.dot(x, y) / (np.dot(y, y) + 1e-12))
 
 
 def curve(pts):
@@ -133,6 +169,7 @@ def main():
     # ================================================================== voice (the daughter through the phone)
     v = load(os.path.join(EP1, "audio", "narr_ep1.wav"), 1)[:, 0]
     a = int(round(F0 * SR)); v = v[a:a + N]; v = np.concatenate([v, np.zeros(N - len(v))])
+    v, T["take_ends"] = take_fades(v)                           # v2
     p0, p1 = W("พ่อ!") - 0.06, W("พ่ออย่าผิดสัญญานะ", end=True) + 0.12
     i0, i1 = I(p0), I(p1)
     seg = v[i0:i1].copy()
@@ -149,7 +186,8 @@ def main():
     # ================================================================== beds (scene 04's under-the-deck recipe, its gain)
     amb = np.zeros((N, 2)); fx = np.zeros((N, 2)); mus = np.zeros((N, 2)); hits = np.zeros((N, 2))
     envs = follower(v2, 0.03, 0.5); envf = follower(v2, 0.005, 0.12)
-    rain = loop_bed(os.path.join(HOOK_SFX, "rain_heavy_road.wav"), F0, F0 + DUR)
+    # v2 (JOIN): the loop starts 0.2 s into the file -- its quiet head made a 10 dB, 50 ms hole in the rain at the cut from scene 04
+    rain = loop_bed(os.path.join(HOOK_SFX, "rain_heavy_road.wav"), F0 - 0.2, F0 + DUR)[int(round(0.2 * SR)):]
     sir = loop_bed(os.path.join(HOOK_SFX, "sirens_city_far.wav"), F0, F0 + DUR, 1.0)
     amb += lowpass(rain, 1300) * db(-4.0)
     amb += 0.35 * sir * db(-6.0) * 0.3
@@ -159,8 +197,7 @@ def main():
     let = load(os.path.join(SUNO, "Unsent_Letter.mp3"))
     g_let = db(-31.0) / rms(let[int(1.2 * SR): int((LETTER_SRC0 - 0.3) * SR)])           # scene 04's own normalisation window
     a_ = int(round(LETTER_SRC0 * SR)); y = let[a_:a_ + N].copy() * g_let
-    k = int(0.30 * SR); y[:k] *= np.linspace(0, 1, k)[:, None]
-    mus[:len(y)] += y
+    mus[:len(y)] += y                                            # v2: no fade-in of its own (join_head, after the duck)
     t128 = shot("S128")[0]
     mus *= curve([(F0, 0.0), (t128 - 0.3, 0.0), (t128 + 0.2, -3.0), (shot("S129")[0] + 0.4, -3.0), (shot("S129")[0] + 1.6, 0.0), (F0 + DUR, 0.0)])[:, None]
     T["music"] = dict(unsent_letter_src0=round(LETTER_SRC0, 3), gain_db=round(20 * np.log10(g_let), 2))
@@ -171,12 +208,12 @@ def main():
         put(hits, V.buzz((f1_ - f0_) / 24.0, seed=10 + k_), tz, -6.0, pan=0.0)
         put(fx, X.cloth_press(0.25, 12 + k_), tz + 0.02, -18.0)
         T.setdefault("buzz", []).append(tz)
-    # S122: the screen turned into his chest (K_CUP 38-50)
-    a_ = shot("S122")[0]; put(fx, X.cloth_press(0.5, 20), a_ + 38 / 24.0, -12.0)
+    # S122: the screen turned into his chest (s122.K_CUP 31-43, v2)
+    a_ = shot("S122")[0]; put(fx, X.cloth_press(0.5, 20), a_ + 31 / 24.0, -12.0)
     put(fx, X.breath(0.8, "out", 21, f=900), a_ + 0.9, -17.0)
-    # S123: the buzz goes on (k 0-3), the answer (k 7)
-    a_ = shot("S123")[0]; put(hits, V.buzz(0.16, seed=30), a_, -7.0)
-    put(hits, X.tick(31), a_ + 6.5 / 24.0, -10.0); T["answer"] = a_ + 7 / 24.0
+    # S123: the card buzzes (s123.BUZZ k 0-8), the answer drag ends on 'พ่อ!' (s123.K_SW 12-17, v2)
+    a_ = shot("S123")[0]; put(hits, V.buzz(9 / 24.0, seed=30), a_, -7.0)
+    put(hits, X.tick(31), a_ + 16.5 / 24.0, -10.0); T["answer"] = a_ + 17 / 24.0
     # S124: the phone up to his ear
     a_ = shot("S124")[0]; put(fx, X.cloth_press(0.35, 40), a_ + 0.05, -14.0)
     # S127: the breath for the word that does not come
@@ -210,6 +247,21 @@ def main():
     # ================================================================== ducking + the guarantee
     env = np.convolve(np.abs(v2), np.ones(int(0.12 * SR)) / int(0.12 * SR), "same")
     duck = db(-8.0 * np.clip(envs / 0.02, 0, 1)); fxduck = db(-9.0 * np.clip(envs / 0.02, 0, 1))
+    # JOIN (v2): scene 04's last words duck its beds to its last sample (its follower holds 0.7 s) and this scene's first
+    # word comes 0.50 s after the cut, so the duck is held down across the cut and released like the follower after it
+    hw = np.zeros(N); i_h = I(F0 + JOIN_HOLD); r_ = int(0.5 * SR)
+    hw[:i_h] = 1.0; hw[i_h:i_h + r_] = np.linspace(1.0, 0.0, r_)[:max(0, min(r_, N - i_h))]
+    duck = np.minimum(duck, db(-8.0 * hw)); fxduck = np.minimum(fxduck, db(-9.0 * hw))
+    # ... and the letter's first sample continues scene 04's last at scene 04's level (read from its music stem), easing to
+    # this scene's own over JOIN_RAMP: with scene 04 un-faded (main's mix_sc04.py change) the two are the same level and
+    # nothing moves; while scene 04 still fades out its last 0.3 s, this starts from that faded level (v1's fade-in)
+    g5 = g_let * float(duck[0]); g4 = tail04(let, int(round(LETTER_SRC0 * SR)))
+    r0 = 0.0 if g4 is None else min(max(g4 / max(g5, 1e-9), 0.0), 4.0)
+    n_ = int(JOIN_RAMP * SR); hj = np.ones(N)
+    hj[:n_] = r0 + (1.0 - r0) * 0.5 * (1.0 - np.cos(np.pi * np.arange(n_) / n_))
+    mus *= hj[:, None]
+    T["join"] = dict(sc04_tail_gain_db=(None if g4 is None else round(20 * np.log10(max(abs(g4), 1e-9)), 1)),
+                     sc05_head_gain_db=round(20 * np.log10(g5), 1), start_ratio=round(r0, 3), ramp_s=JOIN_RAMP, duck_hold_s=JOIN_HOLD)
     bed = amb * duck[:, None] + mus * duck[:, None] + fx * fxduck[:, None]
     hits *= db(-13.0)
     hb = fband(hits, 300.0, 8000.0)
@@ -234,6 +286,7 @@ def main():
     # ================================================================== measure, limit, write
     rep = measure(voice, bed, speak)
     def sc(v_):
+        if isinstance(v_, dict): return v_
         if isinstance(v_, float): return round(v_ - F0, 3)
         if isinstance(v_, list) and v_ and isinstance(v_[0], float): return [round(x_ - F0, 3) for x_ in v_]
         return v_

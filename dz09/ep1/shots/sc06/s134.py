@@ -3,7 +3,9 @@ the hospital block with its lit windows and the plain lit cross, the pier lane a
 sodium-lit forecourt with its small seated silhouettes behind the tall sliding gate.  The four come in from the left
 on the footpath in single file, Kong first (hurried walk, profile, screen-right = east = the way they go); Kong
 reaches the gate by the chained post as the shot ends.  The figures stay above the caption band (heads ~0.47, feet
-~0.64); the band sits on the empty wet street."""
+~0.64); the band sits on the empty wet street.
+v2 (the hand rule, sc04 builder's audit): the cutter hangs from Kong's anatomical RIGHT hand by scene 05's rule
+(hand6.cutter_hang; sc06_lib.cutter_hang's scene-02 keys put it in his left hand in the side drawings)."""
 import os, sys, math, importlib.util
 from epbase import *
 
@@ -17,8 +19,18 @@ def _lib():
     return m
 
 
+def _hand6():
+    m = sys.modules.get("sc06_hand6")
+    if m is None:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hand6.py")
+        sp = importlib.util.spec_from_file_location("sc06_hand6", p); m = importlib.util.module_from_spec(sp)
+        sys.modules["sc06_hand6"] = m; sp.loader.exec_module(m)
+    return m
+
+
 L = _lib(); B = L.B
-DEPS = L.DEPS
+H = _hand6()
+DEPS = L.DEPS + [os.path.join(os.path.dirname(os.path.abspath(__file__)), "hand6.py")]
 LOC = "RIV"; CLASS = "B"; CAST = ["d_kong6", "d_praew", "d_james", "d_tost"]
 GAIT = dict(T=0.80, step=0.90, lean=6.0)                   # hurried walk: 2 steps per 0.80 s (the mix's footsteps)
 # walker: (cast key, path (local xy), gap behind Kong along the path (D), cycle phase (s), expression)
@@ -65,7 +77,7 @@ def frame(F, g, t, u):
         if key == "d_james": upd["visor"] = "up"
         loc, v, s, pose = L.path_put(F, a, cyc, tw + ph, path, L.ZF_W, s0=s0, upd=upd)
         if key == "d_kong6":
-            pose.update(L.cutter_hang(v, s)); a.set(**pose)
+            pose.update(H.cutter_hang(v, s)); a.set(**pose)
         elif key == "d_tost":
             pose.update(L.tos_pose(v, s, ex)); a.set(**pose)
     L.crowd_put(F, lift=0.0)
