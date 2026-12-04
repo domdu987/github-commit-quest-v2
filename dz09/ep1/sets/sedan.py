@@ -44,7 +44,10 @@ def _empty_windscreen(body, P, rng):
         for e in f.edges:
             if sum(1 for lf in e.link_faces if lf.material_index == iw) == 1: edges.add(e)
     teeth = []
-    for e in edges:
+    bm.edges.index_update()
+    # in index order: a set of BMEdges iterates in memory-address order, which changes in every process, so the seeded rng
+    # used to draw different teeth (and different paper positions after them) in every render process
+    for e in sorted(edges, key=lambda e_: e_.index):
         if rng.random() < 0.55:
             a, b = e.verts[0].co.copy(), e.verts[1].co.copy()
             n = max(1, int((a - b).length / 0.16))

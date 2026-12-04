@@ -21,7 +21,8 @@ DEPS = L.DEPS
 LOC = "RIV"; CLASS = "B"; CAST = []
 TOWARD = (-0.55, -0.83)                                     # as S139
 T_REL = 0.22                                                # the jaws let the link go (s)
-KEY_W, KEY_CONE, KEY_D, KEY_DZ = 2000.0, 30.0, 3.0, -0.10   # v2: S139's key (W, deg, m from the link), aimed this far under it
+KEY_W, KEY_CONE, KEY_D, KEY_DZ = 1000.0, 30.0, 3.0, -0.10   # v2: S139's key (W, deg, m from the link), aimed this far under it
+                                                            # (half S139's power: the post fills this frame; p95 136 vs 134)
 KEY_COL = (1.0, 0.60, 0.30)                                 # as S139
 EXPO = 1.45                                                 # v2: as S139 (sc06_lib's MACRO_EXPO is not changed)
 

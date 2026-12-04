@@ -144,13 +144,34 @@ def both(a, b=None):
     return dict(arm_n=a, arm_f=b, arm_r=a, arm_l=b)
 
 
+def hand_keys(v, s, anat):
+    """(arm key, prop key) of Kong's anatomical `anat` hand ("R": the cutter, "L": the phone or the free hand) in drawing
+    v, s, by draw9's own rule (label_of): the front drawing's limb labels are anatomical; back, q, side and qb swap them,
+    and the near limb is labelled "L" when s > 0 (a figure facing screen-right shows its RIGHT side).  The rule of
+    sc05_lib.hand_keys.  (Scene 02's hang_cutter puts the cutter on the far arm facing right and the near arm facing
+    left: the anatomical LEFT hand in every drawing but the front one.)"""
+    lab = D9.label_of(anat, v, s, back=(v == "back"))
+    if v in ("front", "back"):
+        return "arm_" + lab.lower(), "prop_" + lab.lower()
+    near = "L" if s > 0 else "R"
+    return ("arm_n", "prop_n") if lab == near else ("arm_f", "prop_f")
+
+
+def cutter_hand(v, s):
+    """the cutter hanging from Kong's anatomical RIGHT hand in drawing v, s: scene 02's hanging-cutter arm and prop (its
+    front drawing) on the keys of hand_keys."""
+    hc = B.hang_cutter("front", 1)                         # {arm_r: the hanging-cutter arm, prop_r: the cutter}
+    ak, pk = hand_keys(v, s, "R")
+    return {ak: hc["arm_r"], pk: hc["prop_r"]}
+
+
 def kong_cut(F, loc, face, free="down"):
-    """Kong with the cutter hanging from his right hand, in whatever drawing the lens gets: (view, s, pose keys)."""
+    """Kong with the cutter hanging from his right hand and the left hand `free`, in whatever drawing the lens gets:
+    (view, s, pose keys).  12-04 hand audit: the keys come from hand_keys (scene 05's rule); with scene 02's hang_cutter
+    keys the cutter was in his LEFT hand in every q / side / qb / back drawing (S062, S068, S110, S112, S114, S115)."""
     v, s = vs(F, loc, face)
-    d = dict(B.hang_cutter(v, s))
-    if v in ("front", "back"): d["arm_l"] = free
-    elif s > 0: d["arm_n"] = free
-    else: d["arm_f"] = free
+    d = cutter_hand(v, s)
+    d[hand_keys(v, s, "L")[0]] = free
     return v, s, d
 
 

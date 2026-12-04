@@ -36,12 +36,22 @@ this process only:
   4 face floor      the skin cards' (head, face) ambient floor x CFG skin_k: keeps the faces where look2 had them
                     without the glow.
 
+v3 (wk5/look3/close): the signature hashes EVERY CFG key, the generic tones and this file's own md5 (v2 hashed only the
+crescent keys, so two different v2 codes logged the same sig).  A motivated glow can also get a stronger rim (CFG mot_*):
+the rim's emission follows the glow's strength (mot_em, so an alarm flash still flashes on a silhouette), a deeper band
+(mot_d1), more of it on black paint (mot_dark) and more wrap (mot_wrap), the last three only while the glow is above its
+resting strength; still light INSIDE the outline, never a halo.  Defaults 0.6 / 0.095 / 0.30 / 0.25 (close test 12-04:
+with v2's rim the S029 alarm flash on the black-silhouette driver was ~1/4 of look2's halo pulse; 1.0 / 0.11 / 0.50 /
+0.50 read as a neon outline).  Only glows above mot_sref change: S029 / S030 flashes, S039 / S048 sweep peaks, S058
+(0.34) +8 % rim; resting / generic glows and the hook are as in v2.  CFG warm_rim (test, off):
+a generic WARM glow whose lamp stands behind the card tints look2's rim warm on skin and clothes only, never on hair.
+
 Tests only: DZ09_LOOK3_CFG='{"cresc_k": 1.3}' overrides CFG; DZ09_LOOK3_LOG=<file.jsonl> logs every staged frame
 (actors, crescent k, glow decisions); DZ09_LOOK3_DEBUG=1 writes <frame>_l3mask.png / _l3cov.png beside the frame.
 """
 import os, sys, math, json, hashlib
 
-VERSION = 2
+VERSION = 3
 ON = False
 CFG = dict(
     cresc_k=1.4,                                  # crescent strength on a head >= cresc_px[1] px (at 360 px wide)
@@ -59,6 +69,13 @@ CFG = dict(
     glow_off=(0.03, 0.08),                        # chromaticity distance from the generic tones: generic .. motivated
     glow_wrap=0.20, glow_col=0.9,                 # rim wrap and colour share at full weight
     glow_lamp=0.0,                                # weight of "a lamp of the glow's warm colour stands behind" (0: look2's rim decides)
+    mot_em=0.6,                                   # v3: motivated rim emission x (1 + w mot_em max(0, strength / mot_sref - 1)); 0 = v2
+    mot_sref=0.30, mot_sfull=0.90,                # glow strength of look2's rim .. of the full flash (t = 0 .. 1 below)
+    mot_d1=0.095,                                 # rim band depth (D) at t = 1 (look2 RIM_D1 0.080 = v2)
+    mot_dark=0.30,                                # rim share on black paint (hair, pack) at t = 1 (look2 RIM_DARK 0.20 = v2)
+    mot_wrap=0.25,                                # rim wrap at t = 1 (0 = v2: glow_wrap only)
+    warm_rim=0.0,                                 # test: warm tint of look2's rim where a generic WARM glow's lamp is behind (0 = off)
+    warm_skip=("hair", "pack"),                   # layer kinds that keep look2's rim under warm_rim (black hair never turns brown)
 )
 GEN_COOL = ((0.70, 0.82, 1.0), (0.55, 0.62, 1.0), (0.50, 0.68, 1.0))   # stage.COOL = FLAT GLOW_COL, sc03 RIM, shade9 COOL_RIM
 GEN_WARM = ((1.0, 0.72, 0.45), (1.0, 0.70, 0.42), (1.0, 0.64, 0.34))   # stage.WARM, sc06 WARM (sodium), beauty WORK_LAMP
@@ -75,9 +92,23 @@ def _ss(a, b, x):
     return t * t * (3.0 - 2.0 * t)
 
 
+_SRC = {}
+
+
+def src_md5():
+    """md5 (10 hex) of this file as the process loaded it: any code edit changes the sig."""
+    if "md5" not in _SRC:
+        try:
+            _SRC["md5"] = hashlib.md5(open(os.path.abspath(__file__), "rb").read()).hexdigest()[:10]
+        except Exception:
+            _SRC["md5"] = "?"
+    return _SRC["md5"]
+
+
 def _sig():
-    keys = ("cresc_k", "cresc_ratio", "cresc_band", "cresc_feather", "cresc_px", "cresc_small", "head_shade_off")
-    s = json.dumps([VERSION] + [CFG[k] for k in keys], default=list)
+    """v3: VERSION, every CFG key (crescent, matte / emit, glow mapping incl. glow_lamp, mot_*, warm_*), the generic tones
+    and the file's md5.  Frames of different look3 code or settings never share a sig."""
+    s = json.dumps([VERSION, sorted((k, CFG[k]) for k in CFG), GEN_COOL, GEN_WARM, src_md5()], default=list)
     return hashlib.sha1(s.encode()).hexdigest()[:10]
 
 
@@ -247,7 +278,7 @@ def glow_eval(A8, col, strength):
     else:
         why = "cool: look2's own night rim"
     return dict(kind="motivated" if w > 0.05 else "generic", w=round(w if w > 0.05 else 0.0, 3), why=why,
-                sat=round(sat, 3), d=round(min(d_w, d_c), 3), back=round(wb, 3))
+                sat=round(sat, 3), d=round(min(d_w, d_c), 3), back=round(wb, 3), g_warm=round(g_warm, 3))
 
 
 def _map_rim(Lt, col, strength, w):
@@ -261,6 +292,53 @@ def _map_rim(Lt, col, strength, w):
     return Lt
 
 
+def _mot_t(strength):
+    """v3: how far a motivated glow is above its resting strength: 0 at mot_sref (look2's rim) .. 1 at mot_sfull (full flash)."""
+    return max(0.0, min(1.0, (float(strength) - CFG["mot_sref"]) / max(CFG["mot_sfull"] - CFG["mot_sref"], 1e-3)))
+
+
+def _mot_look(w, strength):
+    """v3: rim band depth and black-paint share of a motivated glow (weight w) -> (RIM_D1, RIM_DARK) or None (= look2).
+    They grow with the flash only, so the glow's off / resting frames keep look2's rim shape."""
+    import shade9
+    L0 = shade9.LOOK
+    t = w * _mot_t(strength)
+    d1 = L0["RIM_D1"] + t * (CFG["mot_d1"] - L0["RIM_D1"])
+    dk = L0["RIM_DARK"] + t * (CFG["mot_dark"] - L0["RIM_DARK"])
+    if abs(d1 - L0["RIM_D1"]) < 5e-4 and abs(dk - L0["RIM_DARK"]) < 5e-4:
+        return None
+    return (round(d1, 3), round(dk, 3))
+
+
+def mot_em(A8):
+    """v3: rim emission gain of actor A8 this frame (1 = look2): a motivated glow's rim follows its strength, so a flash
+    of the alarm (0.95 / 0.30) is still a flash on the silhouette.  Applied to the actor's card materials after late()."""
+    d = getattr(A8, "_l3_dec", None) or {}
+    g = getattr(A8, "_l3_glow", None)
+    if CFG["mot_em"] <= 0 or not g or g[1] is None or d.get("kind") != "motivated" or not getattr(A8, "_l3_mapped", False):
+        return 1.0
+    w = float(d.get("w") or 0.0)
+    return round(1.0 + w * CFG["mot_em"] * max(0.0, float(g[1]) / max(CFG["mot_sref"], 1e-3) - 1.0), 2)
+
+
+def _set_em(A8, em):
+    import bpy, shade9, stage8 as S8
+    st = shade9.LOOK["RIM"] / max(S8.FLAT["EXPO"], 1e-3) * em
+    for nm in (getattr(A8, "layers", None) or {}):
+        m = bpy.data.materials.get("%s_%s_m" % (A8.name, nm))
+        if m is not None and m.node_tree is not None and "l2_em" in m.node_tree.nodes:
+            m.node_tree.nodes["l2_em"].inputs["Strength"].default_value = st
+
+
+def _warm_tint(col, dec):
+    """test (CFG warm_rim > 0): a generic WARM glow whose own lamp stands behind the card (lamp-behind share, shade9's
+    weights) -> (t, r, g, b): look2's rim goes toward that warm colour by t on skin and clothes; None = no tint."""
+    t = CFG["warm_rim"] * float(dec.get("g_warm") or 0.0) * _ss(0.30, 0.70, float(dec.get("back") or 0.0))
+    if t <= 0.02:
+        return None
+    return (round(t, 2),) + tuple(round(x * 32.0) / 32.0 for x in _norm(col))
+
+
 # ====================================================================================================== patches (shade9 / stage8)
 def _light_for(a):
     Lt = _S["light_for"](a)
@@ -269,6 +347,8 @@ def _light_for(a):
     Lt = dict(Lt)
     g = getattr(a, "_l3_glow", None)
     dec = dict(kind="none", w=0.0)
+    mot = warm = None
+    mapped = False
     if g is not None:
         col, strength = g
         dec = glow_eval(a, col, strength)
@@ -276,11 +356,17 @@ def _light_for(a):
         ov = shade9.OVERRIDE.get(a.name, shade9.OVERRIDE.get(None))
         if dec["w"] > 0 and not (ov and "rim_col" in ov):
             _map_rim(Lt, col if col is not None else (0.7, 0.82, 1.0), strength, dec["w"])
+            if CFG["mot_wrap"] > 0:
+                Lt["rim_wrap"] = round(max(Lt["rim_wrap"], CFG["mot_wrap"] * dec["w"] * _mot_t(strength)), 2)
+            mot = _mot_look(dec["w"], strength); mapped = True
+        elif CFG["warm_rim"] > 0 and dec.get("kind") == "generic" and col is not None and not (ov and "rim_col" in ov):
+            warm = _warm_tint(col, dec)
     a._l3_dec = dec
+    a._l3_mapped = mapped
     a._l3_gv_used = getattr(a, "_l3_gv", 0)
     for nm, Ly in (getattr(a, "layers", None) or {}).items():
         KIND["%s_%s_m" % (a.name, nm)] = Ly.get("kind") if isinstance(Ly, dict) else None
-    Lt["l3"] = (cresc_k_for(a), _sig())
+    Lt["l3"] = (cresc_k_for(a), _sig(), mot, warm)
     return Lt
 
 
@@ -297,7 +383,18 @@ def _shade_layers(fig, canvas, ppd, layers, light=None, look=None):
     lk = dict(look or {})
     if CFG["head_shade_off"]:
         lk.update(SH_HEAD_COL=(1.0, 1.0, 1.0), GRAD_HEAD=0.0)
+    mot = l3[2] if len(l3) > 2 else None
+    warm = l3[3] if len(l3) > 3 else None
+    if mot:                                              # v3: a motivated glow's deeper rim band, more of it on black paint
+        lk.update(RIM_D1=mot[0], RIM_DARK=mot[1])
     out = _S["shade_layers"](fig, canvas, ppd, layers, light, lk)
+    if warm:                                             # test: the warm rim on skin and clothes, look2's rim on hair
+        Lw = dict(light)
+        Lw["rim_col"] = tuple(Lw["rim_col"][i] * (1.0 - warm[0]) + warm[1 + i] * warm[0] for i in range(3))
+        ow = _S["shade_layers"](fig, canvas, ppd, layers, Lw, lk)
+        for nm, Ly in layers.items():
+            if Ly["kind"] not in CFG["warm_skip"] and nm in out and nm in ow:
+                out[nm] = (out[nm][0], ow[nm][1])
     for nm, Ly in layers.items():
         if Ly["kind"] == "head" and nm in out:
             c8, r8 = out[nm]
@@ -376,6 +473,11 @@ def _stage(self, shot, g, log=True):
     for a_ in acts:                                      # a glow set in late() (after the cards were painted): repaint now
         if getattr(a_.a, "_l3_gv", 0) != getattr(a_.a, "_l3_gv_used", 0):
             shade9.refresh(a_.a)
+    for a_ in acts:                                      # v3: a motivated rim's brightness follows the glow (tune_flat and
+        em = mot_em(a_.a)                                # _apply reset every card to look2's strength each frame)
+        if em != 1.0:
+            _set_em(a_.a, em)
+        a_.a._l3_em = em
     hidden = glow_off()
     rows = []
     for a_ in acts:
@@ -392,14 +494,16 @@ def _stage(self, shot, g, log=True):
                              kind=d.get("kind"), w=d.get("w"), why=d.get("why"), back=d.get("back"),
                              rim=[[float(x) for x in Lt.get("rim_col", ())], Lt.get("rim_amt"), Lt.get("rim_wrap")], key_az=Lt.get("key_az"),
                              head=[round(hx, 4), round(hy, 4), round(hz, 3)] if hx is not None else None, D=round(D, 5) if D else None,
-                             view=(getattr(A8, "last_pose", None) or {}).get("view"), pidx=getattr(a_, "pidx", None)))
+                             view=(getattr(A8, "last_pose", None) or {}).get("view"), pidx=getattr(a_, "pidx", None),
+                             em=getattr(A8, "_l3_em", 1.0), mot=(Lt.get("l3") or [None] * 4)[2], warm=(Lt.get("l3") or [None] * 4)[3]))
         except Exception as e:                               # the log never stops a frame
             rows.append(dict(name=getattr(a_, "name", "?"), err=repr(e)[:120]))
         if g_ is not None and g_[1] is not None:
             key = (getattr(shot, "ID", "?"), a_.name, d.get("kind"))
             if key not in {tuple(x[:3]) for x in AUDIT}:
                 AUDIT.append([key[0], key[1], key[2], list(g_[0]) if g_[0] is not None else None, g_[1], d.get("w"), d.get("why")])
-    post["l3"] = dict(v=VERSION, sig=_sig(), glow_hidden=hidden, skin_k=CFG["skin_k"], glow_lamp=CFG["glow_lamp"], actors=rows)
+    post["l3"] = dict(v=VERSION, sig=_sig(), src=src_md5(), glow_hidden=hidden, skin_k=CFG["skin_k"], glow_lamp=CFG["glow_lamp"],
+                      mot_em=CFG["mot_em"], warm_rim=CFG["warm_rim"], actors=rows)
     lp = os.environ.get("DZ09_LOOK3_LOG")
     if lp and log:
         with open(lp, "a") as f:
@@ -538,5 +642,7 @@ def install():
     post11.bloom = _bloom
     post11.halo = _halo
     ON = True
-    print("look3: LOOK 3 is ON (DZ09_LOOK3; look2 + no card glow + crescent) v%d sig %s k %.2f skin_k %.3f cov_skip %s emit_idx %s" % (
-        VERSION, _sig(), CFG["cresc_k"], CFG["skin_k"], list(CFG["cov_skip"]), list(CFG["emit_idx"])), flush=True)
+    print("look3: LOOK 3 is ON (DZ09_LOOK3; look2 + no card glow + crescent) v%d sig %s (src %s) k %.2f skin_k %.3f cov_skip %s emit_idx %s "
+          "glow_lamp %.2f mot_em %.2f mot_d1 %.3f mot_dark %.2f mot_wrap %.2f warm_rim %.2f" % (
+              VERSION, _sig(), src_md5(), CFG["cresc_k"], CFG["skin_k"], list(CFG["cov_skip"]), list(CFG["emit_idx"]), CFG["glow_lamp"],
+              CFG["mot_em"], CFG["mot_d1"], CFG["mot_dark"], CFG["mot_wrap"], CFG["warm_rim"]), flush=True)

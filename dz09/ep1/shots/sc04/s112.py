@@ -46,7 +46,7 @@ def frame(F, g, t, u):
         if x < Ln:
             loc, s, p = B.seq_put(F, a, cyc, tau - t0, st, d, view="q", upd=kw, lock=False)
             if key == "d_kong4":
-                hc = B.hang_cutter("q", s); p.update(hc); a.set(**p)
+                hc = L.L3.cutter_hand("q", s); p.update(hc); a.set(**p)          # hand audit: his right hand (was hang_cutter: the left)
             elif key == "d_tost":
                 hp = L.D9.poses("tos_torn", "tos_cross", view="q", s=s)
                 for k in ("view", "s", "expr"): hp.pop(k, None)

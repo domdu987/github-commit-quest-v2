@@ -4,7 +4,10 @@ blue gloves (eased from the line), shouting the order (firm mouth); Tos, his bac
 v2 (review): her head ran into his (her profile pressed on his cheek from k 9: one blob at phone size).  Now she stops
 END_SHORT short of sc06_lib's PRAEW_REACH end (a local mark: the library is in every shot's DEPS), leans less, reaches
 further (REACH_N / REACH_F), and her facing is cheated CHEAT degrees toward the lens (3/4 for the line); Tos's head
-turns a little further away from her (TOS_AWAY); after her line a small tug in both leans keeps the hold alive."""
+turns a little further away from her (TOS_AWAY); after her line a small tug in both leans keeps the hold alive.
+Stills (k 9 / 21): her face 130-134 px at 720 clear of his (skin to skin; v1 overlapped, v2's first try 86-94), the
+heads apart by about 8 % of the frame width, the blue gloves still on his clamped arm; James's back-off marks are
+moved 0.2 m north (JAMES_OFF) so Praew, now further left, does not hide him."""
 import os, sys, math, importlib.util
 from epbase import *
 
@@ -22,13 +25,14 @@ L = _lib(); B = L.B
 DEPS = L.DEPS
 LOC = "SITE"; CLASS = "A"; CAST = ["d_praew", "d_tosb", "d_james"]
 CAM, LOOK = (27.6, 8.0, 1.8), (31.0, 7.2, 1.75)
-END_SHORT = 0.25                                            # v2: Praew's end, this far short of L.PRAEW_REACH[1] (m)
-LEAN = (4.0, 3.0)                                           # v2: her lean 4 + 3 w (was 4 + 8 w)
-REACH_N, REACH_F = (0.92, 0.45), (0.85, 0.52)                # v2: was (0.78, 0.42) / (0.70, 0.50)
+END_SHORT = 0.30                                            # v2: Praew's end, this far short of L.PRAEW_REACH[1] (m)
+LEAN = (2.0, 1.0)                                           # v2: her lean 2 + 1 w (was 4 + 8 w)
+REACH_N, REACH_F = (0.95, 0.42), (0.88, 0.49)                # v2: was (0.78, 0.42) / (0.70, 0.50); the gloves still land
 CHEAT = 32.0                                                # v2: her facing turned this far toward the lens
 TOS_AWAY = 6.0                                              # v2: Tos's head turned further from her (degrees)
 K_HOLD = 21                                                 # v2: her line ends about here: the pull starts
-JAMES_OFF = L.JAMES_OFF                                     # v2: James's back-off (start, end) marks
+JAMES_OFF = ((32.3, 8.1), (32.9, 7.8))                      # v2: James's back-off marks, 0.2 m north of L.JAMES_OFF so
+                                                            # his helmet and eyes clear Praew's bun (S155 / S157 keep L's)
 
 
 def setup(F):

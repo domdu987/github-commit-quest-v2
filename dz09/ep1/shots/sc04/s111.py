@@ -97,7 +97,7 @@ def frame(F, g, t, u):
         a = getattr(F, key); n = n0 + RATE * tau
         if n < 0.0: a.hide(); continue
         kw = dict(expr=ex, blink=C.blink(key, t), lean=10.0)
-        if key == "d_kong4": kw["posefn"] = lambda s: B.hang_cutter("side", s)
+        if key == "d_kong4": kw["posefn"] = lambda s: L.L3.cutter_hand("side", s)      # hand audit: his right hand (was hang_cutter: the left)
         elif key == "d_tost": kw["posefn"] = _tos
         elif key == "d_james": kw["visor"] = "up"
         L.stair_step(F, a, pts, min(n, len(pts) - 1.01), **kw)

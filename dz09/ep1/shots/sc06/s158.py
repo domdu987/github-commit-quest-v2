@@ -1,13 +1,15 @@
 """S158 (A)  'ก้องยกชะแลงขึ้น'  -- M low (22 mm, from the north-north-west, below his chest, looking up): Kong nearly
 square to the lens (the 3/4 drawing) brings the crowbar off his shoulder and raises it over his head in both hands
-(k 6-30, eased: bar6.raise_bar, the far glove joining on the way up) to cocked up behind his head (the gloves
-behind it: the face stays clear), then holds it there, trembling.  Tos against
+(k 6-30, eased: bar6b.raise_bar, the far glove joining on the way up) to cocked up behind his head (the face stays
+clear), then holds it there, trembling.  Tos against
 column A on his right (screen left), frozen, eyes on the bar; the gap on his left (screen right, far), the street's
 sodium light in it: the way out.  The cutter still stands against the column.  The bare slab overhead.
-v2 (review): at the top the climax did not read as a raised crowbar (both arms layered behind the head: no gloves, a
-hook of steel above the hair).  Now the raise is bar6b.raise_bar (this shot's and S159's copy: the bar less far back,
-the gloves above and just behind the head and layered in FRONT of it past the middle of the raise); the lens a little
-closer (CAM_D) with its look point LOOK_TOS toward Tos, so the bar and the gloves are bigger."""
+v2 (review): at the top the climax did not read as a raised crowbar (the gloves hidden behind the head, a hook of
+steel above the hair).  Now the raise is bar6b.raise_bar (this shot's and S159's copy): the gloves end further back and
+lower, outside the head's outline, so both show at the back of his head and the steel runs from them past the hair to
+the hook against the slab; the arms stay behind the head (the review's arms-in-front end poses covered his mouth in
+every still).  The lens a little closer (CAM_D) with its look point LOOK_TOS toward Tos, so the bar and the gloves are
+bigger."""
 import os, sys, math, importlib.util
 from epbase import *
 

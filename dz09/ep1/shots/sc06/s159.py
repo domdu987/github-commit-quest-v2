@@ -4,9 +4,16 @@ again (each dart 3 frames, eased, the head following a few degrees); then the ba
 forward and drop, the head dips into it).  His eyes sit high in frame (y 0.30), the mouth above the caption band.
 v2 (review): the bar was never in frame (the gloves behind the head and outside the ECU; the strike capped at 0.40 moved
 the hands 0.09 arm units) and the face slid right with the strike's lean.  Now the held pose is S158's new end
-(bar6b.raise_bar: the gloves above the head, in front of it), the lens a little further back (DIST, EYE_Y kept) so the
-top-left of the frame holds the gloves and the steel, the strike runs to DN_MAX over K_DOWN so steel and gloves drop
-into the frame before the black, and his lean is held (LEAN_HOLD) so the eye stays put while the bar comes down."""
+(bar6b.raise_bar: the gloves at the back of his head, behind it), the lens further back (DIST, EYE_Y kept: a CU with
+both eyes, the gloves and the steel just off the left edge), the strike runs to DN_MAX over K_DOWN with a longer travel
+(DOWN_D; bar6b's is 0.10 / 0.22), so both gloves come in from the left edge at k 39 and drop to the left of his chin
+with the steel by the black, and his lean is held (LEAN_HOLD) so the eye stays put.  The arms stay behind the head
+(DOWN_FRONT None): the still tests that switched them in front at 0.25 / 0.30 of the strike put both sleeves across his
+jaw in one frame; the far arm stays in front of the torso (FAR_IN_FRONT: raise_bar drops it behind once the far hand is
+low, a one-frame layer flip).  The last caption 'ใคร' is on screen from k 33 into S160 (cut table 52.79-53.50 s), so
+the travel is a compromise (wk6/sc06v2 still tests): a longer x travel (0.60) put the gloves behind the word at k 42-43,
+a shorter y travel kept them above the band but they barely read; at (0.42, 0.40) they stay left of the word and dip
+into the left of the band only at k 41-43."""
 import os, sys, math, importlib.util
 from epbase import *
 
@@ -35,12 +42,15 @@ DEPS = L.DEPS + [os.path.join(os.path.dirname(os.path.abspath(__file__)), "bar6b
 LOC = "SITE"; CLASS = "A"; CAST = ["d_kong6b"]
 KM = L.SITE["kong"]
 KFACE = 225.0                                               # as S158
-CAM_B, DIST, LENS = 195.0, 1.10, 40                         # v2: DIST was 0.85
+CAM_B, DIST, LENS = 195.0, 1.35, 40                         # v2: DIST was 0.85
 EYE_Y = 0.30
 DN_MAX, K_DOWN = 1.0, (35, 44)                              # v2: DN_MAX was 0.40
 LEAN_HOLD = -5.0                                            # v2: his lean through the strike (bar6b's w 1 lean)
 UP_N, UP_ANG, FRONT_W = BB.UP_N, BB.UP_ANG, BB.FRONT_W     # v2: bar6b's raise end, as S158 (a still test can vary it)
-DOWN_FRONT = BB.DOWN_FRONT                                  # v2: the arms come in front of the head past this much strike
+DOWN_FRONT = None                                           # v2: the arms stay behind the head through the strike (bar6b's)
+DOWN_D = (0.42, 0.40)                                       # v2: the gloves' travel (x, y arm units) over the strike (bar6b: 0.10, 0.22)
+DOWN_ANG = BB.DOWN_ANG                                      # v2: the bar's turn (degrees) over the strike
+FAR_IN_FRONT = True                                         # v2: no layer flip of the far arm during the strike
 # gaze keys (frame, x): x < 0 = screen left (Tos), > 0 = screen right (the gap)
 GAZE = ((0, 0.0), (5, 0.0), (8, -2.4), (15, -2.4), (18, 2.4), (26, 2.4), (29, -2.4), (44, -2.4))
 
@@ -75,7 +85,10 @@ def frame(F, g, t, u):
     h, d, v, s = c["head"], c["d"], c["v"], c["s"]
     half = DIST * 18.0 / LENS
     F.camera(h + d * DIST + Z(0.0), h + Z(-(0.5 - EYE_Y) * 2.0 * half), F.pick(LENS, 32), focus=h, k=3.0, kmax=10)
-    pose.update(BB.raise_bar(s, 1.0, tremble=tr, down=dn, up_n=UP_N, up_ang=UP_ANG, front_w=FRONT_W, down_front=DOWN_FRONT))
+    pose.update(BB.raise_bar(s, 1.0, tremble=tr, down=dn, up_n=UP_N, up_ang=UP_ANG, front_w=FRONT_W, down_front=DOWN_FRONT,
+                             down_d=DOWN_D, down_ang=DOWN_ANG))
+    if FAR_IN_FRONT:                                        # both gloves stay on the bar: the far arm stays in front of the torso
+        pose["z"]["arm_f"] = BB.B6.ARM_F_Z                  # (raise_bar puts it behind once the far hand is lower than -0.30)
     pose["head"] = (3.0 * gx / 2.4, -4.0 + 8.0 * dn, 0.0, 0.0)
     pose["lean"] = LEAN_HOLD
     L.stand(a, loc, face=KFACE, view=v, s=s, **pose)

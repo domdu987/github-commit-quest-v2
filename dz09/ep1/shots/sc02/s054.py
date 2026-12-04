@@ -19,6 +19,9 @@ def lib():
 L = lib()
 LOC = "X1"
 DEPS = [L.LIBF]
+MOUTH = dict(fig_rel="mouth", hand_shape="press", elbow=1)      # hand audit: his left (far) glove over his mouth; elbow
+#   down (+1): with -1 the far forearm crossed his chin like a bar (stills wk5/hands/stills)
+MOUTH_Z = 2.7                                                   # its layer over the face (as the near arm's was)
 CLASS = "A"
 CAST = ["c_kong", "c_jun"]
 
@@ -40,7 +43,9 @@ def frame(F, g, t, u):
     # ---- Kong: back to the door, turned toward the corner he came round, the left glove over his mouth, the cutter in his right
     kp = dict(expr="scared", blink=C.blink("c_kong", t), legs="stand", lean=-4.0, head=(0, -4, 0.0, 0.0),
               gaze=(1.4 if (int(tau * 4) % 3) else 0.3, 0.0),
-              arm_n=dict(fig_rel="mouth", hand_shape="press", elbow=-1), z={"arm_n": 2.7}, **L.hang_cutter("q", 1))
+              arm_f=dict(MOUTH), z={"arm_f": MOUTH_Z}, arm_n="hold_cutter", prop_n=dict(type="cutter", bars=3, wet=True))
+    # hand audit (12-04): q s=1 shows his RIGHT side, so the near arm is his right: the cutter there and the far (left) glove
+    # over his mouth, drawn over the face (was: hang_cutter("q", 1) put the cutter on the far arm, his left)
     kg.set(loc=tuple(G.HIDE + G.n * 0.06), face=facing(G.out), view="q", s=1, **kp); kg.a.walk_lock = None
     kg.breath = 0.012 * math.sin(t * 6.5)
     # ---- the junior: crouched at the wheel, the head jerks on twos (drawing and gaze), sniffing breaths
