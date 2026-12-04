@@ -633,7 +633,12 @@ def _wrap_lazy():
 
 def _log(rec):
     if LOG:
-        with open(LOG, "a") as fh: fh.write(json.dumps(rec, default=str) + "\n")
+        try:
+            with open(LOG, "a") as fh: fh.write(json.dumps(rec, default=str) + "\n")
+        except OSError as ex:                                # never stop a render for the log (a relative path breaks after the runner's chdir)
+            if not _N.get("log_warned"):
+                _N["log_warned"] = True
+                print("STATE_RESET WARNING: cannot write DZ09_STATE_RESET_LOG=%r (%r): no log" % (LOG, ex), flush=True)
 
 
 def _alive(o):

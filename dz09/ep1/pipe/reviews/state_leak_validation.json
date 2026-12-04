@@ -1,0 +1,523 @@
+{
+ "fix": {
+  "summary": "Path roots: $P = /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09 and $W = $P/wk5/state_leak.\n\nLeaks found:\n- Six proven:\n  1. Work lamp left over from an earlier shot.\n  2. Shadow-linking blockers that are never cleared.\n  3. Extras' facing.\n  4. shade9.OVERRIDE (latent).\n  5. The previous shot's camera at setup() time (S18 windscreen debris).\n  6. Object order and last-bit transforms (noise only).\n- One state difference with no visible effect found: never-posed actors at the origin.\n- Three state groups seen only in the logs.\n\nThe fix is an opt-in reset behind DZ09_STATE_RESET=1. Unset means no change.\n- It adds 7 lines at the end of $P/v10/film/stage.py (995-1001) and a new module, $P/v10/film/state_reset.py.\n- The new module takes a snapshot at the process's first begin(). At every later begin() it puts back only what differs, about 1.2 s per shot.\n\nValidation:\n- With the flag on, victim-after-leaker matches victim-alone to 1 LSB or grain in every case: S10→S11, S04→S05, S12+set_light→S13, S080→S081, S17→S18, S08→S09.\n- With the flag off, every leak still reproduces.\n- Default-off is identical up to 1-LSB Cycles jitter with the same seed. One pair (S10, before vs after the edit) is bit-identical.\n\nAudit of 148 middle frames with the flag on:\n- 89 same.\n- 12 where the reset gives back the approved look.\n- 18 where the approved draft carried a leaked state. Ten of these get a tested explicit call (S05, S09, S11, S20, S083, S088, S092, S095, S096, S099). The other eight should keep the reset-on look.\n- 29 that differ from their frozen draft with or without the reset. For 22 of them the shot or its library was edited after the draft.\n\nCPU used is about 12,920 s.\n\nThe harness refused $W/REPORT.md, so the full report is in the report field.",
+  "flag": "DZ09_STATE_RESET=1 turns the reset on. Unset (the default) keeps today's behaviour: stage.py never imports state_reset. DZ09_STATE_RESET=dry restores nothing, only logs what each shot inherits, and renders exactly like unset. Optional: DZ09_STATE_RESET_LOG=/absolute/path.jsonl gives one JSON line per begin(); it must be absolute because the runners chdir.",
+  "files_changed": [
+   {
+    "path": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/v10/film/stage.py",
+    "change": "Only change: 7 lines appended at 995-1001, after the DZ09_LOOK2 block. They are a 2-line comment plus: if os.environ.get('DZ09_STATE_RESET') in ('1', 'dry'): import state_reset; state_reset.install(sys.modules[__name__]). The diff against the backup shows nothing else. The file was written atomically (temp file, then rename). md5 went from 74bab2efa1a88173c843f68fed516871 to 2feb9c05442b8c71846d580efa1921df and has not changed since 13:43. Every test and audit run used this version.",
+    "backup": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/backup/stage.py (original, md5 74bab2ef..., also recorded in wk5/state_leak/md5_before.txt)"
+   },
+   {
+    "path": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/v10/film/state_reset.py",
+    "change": "New file, 749 lines, imported only when the flag is set. Final md5 5424720d82969c528ededb14a3ae651e. Parts: install() 704-749 wraps Stage.begin, Stage.render, Act.__init__, Act.apply and B.place_work_lamp. snapshot() 220 runs once, at the first begin(). _reset() 651 calls _restore() 299-559 at every later begin(). _order() 560 sets a canonical object order at begin and before every render. _fold()/_wrap_lazy() 598-631 handle lazily dressed sets. The 'dry' mode only reports. Validation and the audit ran with md5 e6f12979885790411dbf8b6201b06cbc. The final file differs only in _log() 634-641, where the log write no longer stops a render.",
+    "backup": "New file, no original. Copies: wk5/state_leak/state_reset.py (final), wk5/state_leak/backup/state_reset_v5_e6f12979.py (the version validated and audited), and the earlier drafts v2_071ac7b0, v3_1ac84ffa and v4_b5162464 in wk5/state_leak/backup/."
+   }
+  ],
+  "leaks_found": [
+   {
+    "state": "Work lamp: position, aim, power and hidden state left by F.lamp() or B.no_lamp(). A later shot with no lamp call of its own renders under it: hook S09 after S08, S11 after S10. In the one-process chain sc03 S063 loses its lamp pool.",
+    "where": "$P/v10/film/stage.py:666-678 Stage.lamp() (hide path 669). begin() 716-753 resets lamp_info (422) but not the lamp. $P/v11/set/beauty.py:286 place_work_lamp; $P/v11/set/finish11.py:203-213 lamp_cone.",
+    "proven": true
+   },
+   {
+    "state": "Shadow-linking blockers. F.shadows() calls stage8.shadow_link(), which adds the actors' proxies to CAST8_proxies with link_state EXCLUDE, makes that collection the blocker of every non-key light and turns each proxy toward the key. Nothing ever removes a member or a blocker, not even from a light that becomes the key later. Later shots therefore inherit 'these actors cast no shadow from the non-key lights' (hook S20, sc03 S083-S096, sc04 S099). When every inherited member is hidden, light and shadows stay the same but Cycles takes its shadow-linking path, which gives a different noise pattern (S070, S081, S084, S089, S103). Linking hidden proxies reproduces it: S089 to 1 LSB, S103 bit-identical. An empty collection does nothing (S081/S084 test).",
+    "where": "$P/v10/film/stage.py:680-688 Stage.shadows(); $P/v8/cast/stage8.py:611-628 shadow_link, 546-581 set_shadow_light and _place_proxy. There is no linking reset in stage.py begin() 716-753.",
+    "proven": true
+   },
+   {
+    "state": "Background extras' facing and view set by one shot stay for the next (hook S04 -> S05).",
+    "where": "$P/v10/film/stage.py:740-741: begin() resets only e.visible and e.loc. Act face/view are at 287-288 and 299, facing() at 270. S04 sets them in $P/v10/film/shots/s04.py:12-20.",
+    "proven": true
+   },
+   {
+    "state": "shade9.OVERRIDE, the painted-light override, stays set until clear_lights(). This is latent: no shot leaves it set today. Proven by injecting set_light in S12 and rendering S13 after it.",
+    "where": "$P/ep1/cast/shade9.py:63 OVERRIDE, 68 set_light, 73 clear_lights. Not reset by stage.py begin().",
+    "proven": true
+   },
+   {
+    "state": "The camera at setup() time is the previous shot's camera. S18's setup runs B.pov_windscreen, whose downward ray-cast hits the camera-facing steam card. The windscreen debris therefore depends on the shot before: 8 of 35 pieces land on the card in the chain, 4 of 35 with the reset.",
+    "where": "$P/v10/film/shots/s18.py:10-24 (setup) and 34-39 (S18's camera is set only in frame()); $P/v11/set/beauty.py:544; $P/v11/set/finish11.py:338-395 (top() ray_cast from z=4); $P/ep1/sets/core.py:240 steam_card with TRACK_TO camera.",
+    "proven": true
+   },
+   {
+    "state": "Object order in the scene collections and last-bit drift of transforms: begin() writes matrices back and pose() makes cards during frame(). The result is the same picture with different noise; the control S086 -> S087 shows grain only.",
+    "where": "$P/v10/film/stage.py:723-724 (matrix write-back in begin()); card creation during frame() 755-764.",
+    "proven": true
+   },
+   {
+    "state": "Never-posed actors: their proxy and contact plane stay render-visible at the world origin until the actor is first posed, so a fresh process and one that posed the actor before render different geometry. No visible effect was found: unhiding driver_out in S18/S20 gives 1 LSB / grain only, and S081 alone with the flag on vs off is bit-identical.",
+    "where": "$P/v10/film/stage.py:330-335 Act.apply (line 333 hides only posed actors); posed is set at 355.",
+    "proven": false
+   },
+   {
+    "state": "Set-module globals: cab._S['lift'], sc03_lib._SKIN and stage8.FLAT keys. The reset restores them; no visible effect was isolated.",
+    "where": "$P/ep1/sets/cab.py:452-465 (exterior); $P/ep1/shots/sc03/sc03_lib.py _SKIN; $P/v8/cast/stage8.py FLAT.",
+    "proven": false
+   },
+   {
+    "state": "Light energies, material node values and object flags outside begin()'s list (beacons, LEDs, fire and spark lights). They differ at begin(), but the render-time state diff of sc03 S081/S084/S089 shows those shots set them again before rendering.",
+    "where": "$P/v10/film/stage.py:729-733: begin() resets only fills and practicals, the pov flag and door(0).",
+    "proven": false
+   },
+   {
+    "state": "Props, cutter and sparks object matrices. The reset restores them; no visible effect was isolated.",
+    "where": "$P/v10/film/stage.py:550-603 (_props_hide 550, sparks_at 582).",
+    "proven": false
+   }
+  ],
+  "validation": [
+   {
+    "case": "hook S10 -> S11: work lamp moved and shadow linking (F.lamp / F.shadows in S10's late)",
+    "reset_on_matches_isolated": "Yes. S11 after S10 vs S11 alone, both with the flag: identical up to 1-LSB jitter, 12 px after post and 14 px raw, max 1/255, lo32 0 (V4_chain_hook vs V4_iso_11).",
+    "reset_off_reproduces": "Yes. Picture-level change: 119,310 px >2/255, lo32 24.94, mean luminance -2.22 (C_after_off vs H_iso_11)."
+   },
+   {
+    "case": "hook S04 -> S05: extras' facing",
+    "reset_on_matches_isolated": "Yes. Grain only: 14 px >2/255 after post; raw identical up to 1 LSB (5 px).",
+    "reset_off_reproduces": "Yes. Picture-level change: 4,225 px >2/255, lo_max 39.53, lo32 2.66 (H_off_04_05 vs H_iso_05)."
+   },
+   {
+    "case": "hook S12 + shade9.set_light(None, key_az=300, key_k=1, rim_az=200), injected -> S13: painted-light override (latent)",
+    "reset_on_matches_isolated": "Yes. Grain only: 67 px after post; raw 1 LSB (10 px).",
+    "reset_off_reproduces": "Yes. Picture-level change: 45,721 px >2/255, lo32 71.58 (H_off_12_13 vs H_iso_13)."
+   },
+   {
+    "case": "sc03 S080 -> S081: exterior -> cab (object flags, shadow linking, lamp)",
+    "reset_on_matches_isolated": "Yes. Identical up to 1 LSB: 6 px after post, 1 px raw.",
+    "reset_off_reproduces": "Yes. Picture-level change: 13,925 px >2/255, lo32 4.80 (E_off_80_81 vs E_iso_81)."
+   },
+   {
+    "case": "sc03 S086 -> S087: control (begin() already puts back the cars and truck S086 moves)",
+    "reset_on_matches_isolated": "Grain only: 74 px after post; raw 3 px >2/255, max 8. The remaining residual is the FILM_skin receiver order.",
+    "reset_off_reproduces": "Nothing to reproduce: grain only, 106 px. No leak, as expected for a control."
+   },
+   {
+    "case": "hook S17 -> S18: camera at setup() -> windscreen debris ray-cast",
+    "reset_on_matches_isolated": "Yes. With the flag, S18 after S17 places the debris exactly as S18 alone (probe: 4 of 35 pieces on the steam card in both).",
+    "reset_off_reproduces": "Yes. In the OFF chain 8 of 35 pieces land on the card. The frame differs from the reset-on one by a 298 px coherent patch."
+   },
+   {
+    "case": "hook S08 -> S09: inherited work lamp (S09 has no lamp call)",
+    "reset_on_matches_isolated": "Yes. With the flag, S09 alone matches S09 after S08.",
+    "reset_off_reproduces": "Yes. Without the reset, S09 after S08 renders under S08's lamp: a 95,352 px patch vs the reset-on frame."
+   }
+  ],
+  "default_off_unchanged": "Default off is identical up to 1-LSB Cycles jitter with the same seed (7). It is not bit-identical in general, but one pair is.\n\nTest: the S10 and S11 middle frames, rendered in one process with the flag unset (draft 360x640, 2 spp + OIDN). Runs:\n- A and B: the original stage.py, run twice (13:36 and 13:37).\n- C: the edited stage.py (13:45).\n- Z: the edited stage.py at 15:55, with a later state_reset.py on disk (not imported).\n- Y: DZ09_STATE_RESET=dry (16:58).\n\n| Pair | S10 | S11 |\n|---|---|---|\n| A vs B (same code twice) | 9 px | 8 px |\n| A vs C | 9 px | 7 px |\n| B vs C | bit-identical | 1 px |\n| A vs Z | 2 px | 7 px |\n| C vs Z | 7 px | 8 px |\n| Z vs Y | bit-identical | 8 px |\n\nIn every pair: max 1/255, 0 px >2/255, lo32 0. Running the same code twice already differs by 8–9 px at 1/255.\n\nThe scene-state fingerprints (actors, camera, globals, lights, objects, render) are identical for A, B, C and Z, and Z equals Y in all 18 sections. With the flag unset no STATE_RESET line appears and state_reset is never imported (stage.py:999).",
+  "audit_checked": 148,
+  "audit_differs": [
+   {
+    "shot": "hook S05",
+    "what": "reset_changes. Background extras turn round. In the look2 final and the production-state chain, the extra at about (214, 525) of 360x640 faces the camera; with the reset it shows the back of its head. S04 turns F.extras[:6] and begin() never resets facing. Coherent patch 186 px; the existing frame is closer to OFF (4.1) than to ON (24.4).",
+    "recommendation": "Explicit call at the end of setup() in v10/film/shots/s05.py: for i, e in enumerate(F.extras[:6]): e.face = facing((0.5 if i % 2 == 0 else -0.5, -1.0)) (S04's values, s04.py:12-20). Tested with the flag on: identical to the production-state frame up to 1 LSB (2 px).",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_hook_S05.png ; .../sbs/rec_hook_S05.png ; .../sbs/zoom_hook_S05_S11_S20.png"
+   },
+   {
+    "shot": "hook S09",
+    "what": "reset_changes. Whole-frame lighting. S09 has no late() and no lamp call, so in the chain it renders under the work lamp and shadow links S08 set (s08.py:35-38). With the reset it gets the set's default lamp. Patch 95,352 px; existing is 10.9 from OFF vs 51.8 from ON.",
+    "recommendation": "Add to v10/film/shots/s09.py: def late(F, g, t, u): if once(F): F.lamp(F.P(DM0(F), -6.0, 5.0), F.K + Z(1.0), 4000.0, heads=[F.kong.head()]); F.shadows(F.K + Z(1.5)) (S08's late). Tested with the flag on: grain only vs the production-state frame (976 px >2/255, lo32 0.43); the same without heads=.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_hook_S09.png ; .../sbs/rec_hook_S09.png"
+   },
+   {
+    "shot": "hook S11",
+    "what": "reset_changes. Exposure and highlights on the car and Kong. S11 has no lamp call, so in the chain it renders under S10's lamp (s10.py:42-46; head at (-5.839, 41.334, 2.25), 9000 W) and S10's shadow exclusions. With the reset it gets the default lamp. Patch 16,759 px; existing is 7.4 from OFF vs 17.9 from ON.",
+    "recommendation": "Add to v10/film/shots/s11.py: def late(F, g, t, u): if once(F): F.lamp((-5.839, 41.334), F.K + Z(1.2), 9000.0); F.shadows(F.K + Z(1.5)). Tested with the flag on: grain only (842 px, lo32 0.23). Use this absolute base: S10's relative formula evaluated in S11 is not equivalent (lo32 7.95), and heads=[F.kong.head()] raised a TypeError in S11.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_hook_S11.png ; .../sbs/rec_hook_S11.png ; .../sbs/zoom_hook_S05_S11_S20.png"
+   },
+   {
+    "shot": "hook S18",
+    "what": "reset_changes. Windscreen debris: a 38x12 px dark streak at the left edge differs (patch 298 px; existing is 14.6 from OFF vs 23.2 from ON). setup() runs B.pov_windscreen before S18 sets its camera. Its ray-cast lands on the camera-facing steam card, so the debris follows the camera the previous shot left: 8 of 35 pieces on the card in the chain, 4 of 35 with the reset.",
+    "recommendation": "Keep the reset-on look: with the flag, S18 renders the same alone or after any shot. The old look would need S17's camera at setup time, so there is no simple call. A later fix, not done because it changes the default: finish11.pov_windscreen top() should skip fx cards ('steam', 'cone') as sc03_lib.top() does.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_hook_S18.png ; .../sbs/zoom_hook_S18.png"
+   },
+   {
+    "shot": "hook S20",
+    "what": "reset_changes. Shading of the driver's sleeve rim changes. In the chain, Kong's proxy is still excluded from the non-key lights by an earlier F.shadows(). With the reset, S20's own call excludes only the driver (s20.py:58), so Kong's proxy also blocks those lights. Patch 1,232 px; existing is 7.4 from OFF vs 28.6 from ON.",
+    "recommendation": "Change s20.py:58 to F.shadows(hc, [F.drv, F.kong]). Tested with the flag on as a second F.shadows(hc, [F.kong]) after the existing call, which gives the same blocker set: grain only (1,575 px, lo32 0.57).",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_hook_S20.png ; .../sbs/rec_hook_S20.png ; .../sbs/zoom_hook_S05_S11_S20.png"
+   },
+   {
+    "shot": "sc03 S083",
+    "what": "reset_changes. Kong's and Tos's shadows from the cab lights. In the chain, earlier shadow_link() calls exclude their proxies from the non-key lights and turn them toward moon_key. With the reset the proxies block every light and are not turned. Patch 3,166 px; the draft equals the production state (0.0 vs 14.2).",
+    "recommendation": "In the shot's late(), inside if once(F): after B.no_lamp(F), add: sys.modules['stage'].S8.shadow_link([a.a for a in F.cast if a.name in ('d_james', 'd_kong', 'd_tos')], bpy.data.objects['moon_key']). Tested with the flag on: 0 px >2/255, lo32 0.01.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S083.png ; .../sbs/rec_sc03_S083.png"
+   },
+   {
+    "shot": "sc03 S088",
+    "what": "reset_changes. Same mechanism as S083, with four visible actors. In the chain d_james, d_kong and d_tos are excluded from the non-key lights; d_praew is not. Patch 3,607 px; the draft is 0.2 from OFF vs 18.1 from ON.",
+    "recommendation": "The same call as S083, with ('d_james', 'd_kong', 'd_tos') and not d_praew. Tested: identical up to 1 LSB.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S088.png ; .../sbs/rec_sc03_S088.png"
+   },
+   {
+    "shot": "sc03 S092",
+    "what": "reset_changes. Kong's and Tos's shadows from the cab lights, as in S083 (d_james hidden). Patch 615 px; the draft is 0.0 from OFF vs 17.4 from ON.",
+    "recommendation": "The same call as S083. Tested: grain only (3 px).",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S092.png ; .../sbs/rec_sc03_S092.png"
+   },
+   {
+    "shot": "sc03 S095",
+    "what": "reset_changes, diffuse: block-level only, largest patch 16 px, lo32 4.20 vs the draft. Same mechanism, with four visible actors.",
+    "recommendation": "The same call as S083 (d_james, d_kong, d_tos). Tested: bit-identical to the production-state frame.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S095.png ; .../sbs/rec_sc03_S095.png"
+   },
+   {
+    "shot": "sc03 S096",
+    "what": "reset_changes. James's shadows from the cab lights (d_kong and d_tos are hidden). Patch 562 px; the draft is 0.5 from OFF vs 13.5 from ON.",
+    "recommendation": "The same call as S083. Tested: bit-identical.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S096.png ; .../sbs/rec_sc03_S096.png"
+   },
+   {
+    "shot": "sc04 S099",
+    "what": "reset_changes, diffuse (patch 23 px, lo32 3.97 vs the draft). d_inf3's proxy is excluded from the non-key lights in the chain but not with the reset, so its shadows from those lights change.",
+    "recommendation": "In late(), inside if once(F): after B.no_lamp(F), add: sys.modules['stage'].S8.shadow_link([F.d_inf3.a], bpy.data.objects['moon_key']). Tested with the flag on: 0 px >2/255, lo32 0.07.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc04_S099.png ; .../sbs/rec_sc04_S099.png ; .../sbs/review_sc04_S099_S103_S104.png"
+   },
+   {
+    "shot": "sc03 S070",
+    "what": "reset_changes, noise path. The headlight glare bloom is shaped differently (patch 1,163 px; the draft equals the production state, 0.1). S070 has no visible cast (C2), and every inherited blocker member is hidden. Light and shadows are the same, but Cycles takes its shadow-linking path, which gives another noise pattern.",
+    "recommendation": "Keep the reset-on look. A call cannot bring the draft back, except by linking hidden proxies, which has no meaning in this shot.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S070.png ; .../sbs/review_sc03_S070_S071.png"
+   },
+   {
+    "shot": "sc03 S071",
+    "what": "reset_changes, weak. A few specks at the lower right (patch 68 px, just over the 60 px threshold); ON vs OFF is otherwise grain-level. ON and OFF both differ from the draft by lo32 18.7 because the shot changed since that draft.",
+    "recommendation": "Keep the reset-on look.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S071.png ; .../sbs/review_sc03_S070_S071.png"
+   },
+   {
+    "shot": "sc03 S081",
+    "what": "reset_changes, noise path. Low-amplitude differences over the console and dash (patch 303 px, lo32 4.80); the draft equals the production state. At render time the only state differences are the blocker collection on 43 lights, whose only member is the hidden d_jun proxy, and last-bit transforms (<1e-3). An empty blocker collection changes nothing (tested).",
+    "recommendation": "Keep the reset-on look, which is how S081 renders alone. The draft noise could not be reproduced, because a process that starts at S081 does not build d_jun.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S081.png"
+   },
+   {
+    "shot": "sc03 S084",
+    "what": "reset_changes, noise path. Edge and glow differences at the two panel labels and the glove outline (patch 917 px, lo32 12.6); the draft equals the production state. The render-time state is the same as in S081 (the hidden d_jun proxy as the only blocker member, on 44 lights). For scale, changing the seed alone gives lo32 16-59 at this tier.",
+    "recommendation": "Keep the reset-on look, as for S081.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S084.png"
+   },
+   {
+    "shot": "sc03 S089",
+    "what": "reset_changes, noise path. Patch 320 px (lo32 6.18). No visible cast, and every inherited blocker member is hidden.",
+    "recommendation": "Keep the reset-on look. If the exact draft noise is wanted, a shadow_link of the hidden d_james and d_kong proxies to moon_key reproduces it to 1 LSB (tested).",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S089.png ; .../sbs/rec_sc03_S089.png"
+   },
+   {
+    "shot": "sc04 S103",
+    "what": "reset_changes, noise path, diffuse (patch 41 px, lo32 2.69 vs the draft). The only inherited blocker member is the hidden d_inf3 proxy.",
+    "recommendation": "Keep the reset-on look. Linking the hidden d_inf3 proxy reproduces the draft bit-identically if that is wanted (tested).",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc04_S103.png ; .../sbs/review_sc04_S099_S103_S104.png"
+   },
+   {
+    "shot": "sc04 S104",
+    "what": "reset_changes, diffuse (patch 33 px, lo32 2.62 vs the draft). Linking the hidden d_inf3 proxy explains only part of it (lo32 2.12 remains); the rest was not found.",
+    "recommendation": "Keep the reset-on look.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc04_S104.png ; .../sbs/review_sc04_S099_S103_S104.png"
+   },
+   {
+    "shot": "hook S12",
+    "what": "reset_restores. The waving blue-shirt worker's facing: the look2 final matches ON (4.9), not the chain (17.8). Patch 108 px.",
+    "recommendation": "Keep the reset-on look, which is the approved one; no call needed. Without the flag this shot depends on the shots before it in the process.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_hook_S12.png ; .../sbs/zoom_restores_hook.png"
+   },
+   {
+    "shot": "hook S14",
+    "what": "reset_restores. The worker's facing (patch 582 px; ON 5.5 vs chain 24.2).",
+    "recommendation": "Keep the reset-on look; no call needed.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_hook_S14.png ; .../sbs/zoom_restores_hook.png"
+   },
+   {
+    "shot": "hook S17",
+    "what": "reset_restores. A patch at the car rear and taillight (92 px; ON 3.2 vs chain 14.7).",
+    "recommendation": "Keep the reset-on look; no call needed.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_hook_S17.png ; .../sbs/zoom_restores_hook.png"
+   },
+   {
+    "shot": "hook S24",
+    "what": "reset_restores. The worker's facing (patch 104 px; ON 6.7 vs chain 12.1).",
+    "recommendation": "Keep the reset-on look; no call needed.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_hook_S24.png ; .../sbs/zoom_restores_hook.png"
+   },
+   {
+    "shot": "sc03 S062",
+    "what": "reset_restores. The puddle reflection (patch 1,282 px; ON 9.7 vs chain 30.7).",
+    "recommendation": "Keep the reset-on look; no call needed.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S062.png ; .../sbs/zoom_restores_sc03.png"
+   },
+   {
+    "shot": "sc03 S063",
+    "what": "reset_restores. In the chain the work-lamp light pool is gone (OFF vs draft lo32 123.6). Patch 13,383 px; ON 2.1 vs chain 71.0.",
+    "recommendation": "Keep the reset-on look; no call needed. This is the clearest case of the reset protecting an approved frame.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S063.png ; .../sbs/zoom_restores_sc03.png"
+   },
+   {
+    "shot": "sc03 S064",
+    "what": "reset_restores. A bright patch sits elsewhere in the chain; ON matches the draft within grain (patch 762 px; 0.5 vs 53.0).",
+    "recommendation": "Keep the reset-on look; no call needed.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S064.png ; .../sbs/zoom_restores_sc03.png"
+   },
+   {
+    "shot": "sc03 S065",
+    "what": "reset_restores, weak attribution (11.4 vs 17.0). A small tan patch (539 px). ON and OFF both differ from the draft by lo32 about 20 because the shot changed since that draft.",
+    "recommendation": "Keep the reset-on look; no call needed.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S065.png ; .../sbs/zoom_restores_sc03.png"
+   },
+   {
+    "shot": "sc03 S066",
+    "what": "reset_restores. Debris placement (patch 161 px; 4.0 vs 11.1); ON matches the draft within grain.",
+    "recommendation": "Keep the reset-on look; no call needed.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S066.png ; .../sbs/zoom_restores_sc03.png"
+   },
+   {
+    "shot": "sc03 S076",
+    "what": "reset_restores. Debris placement (patch 1,258 px; 1.3 vs 50.4); ON matches the draft within grain.",
+    "recommendation": "Keep the reset-on look; no call needed.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S076.png ; .../sbs/zoom_restores_sc03.png"
+   },
+   {
+    "shot": "sc03 S090",
+    "what": "reset_restores. Light on the cab ceiling (patch 2,044 px; 0.1 vs 19.3).",
+    "recommendation": "Keep the reset-on look; no call needed.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S090.png ; .../sbs/zoom_restores_sc03.png"
+   },
+   {
+    "shot": "sc03 S094",
+    "what": "reset_restores. Light on the cab ceiling (patch 588 px; 0.1 vs 11.4).",
+    "recommendation": "Keep the reset-on look; no call needed.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S094.png ; .../sbs/zoom_restores_sc03.png"
+   },
+   {
+    "shot": "sc03 S097",
+    "what": "not_reset. ON equals OFF (grain). Against the draft: lo32 2.22 with no coherent patch, i.e. a different noise pattern from a different process history.",
+    "recommendation": "Nothing to do for the reset.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc03_S097.png ; .../sbs/not_reset_sheet.png"
+   },
+   {
+    "shot": "sc04 S105",
+    "what": "not_reset. ON equals OFF (1 LSB). Against the draft: lo32 2.41 with no coherent patch, i.e. only a different noise pattern.",
+    "recommendation": "Nothing to do for the reset.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc04_S105.png"
+   },
+   {
+    "shot": "sc04 S111",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the frozen draft (12:58): lo32 199.8. s111.py was edited at 17:18, and the newer draft (17:52) matches the ON frame (grain only).",
+    "recommendation": "Nothing to do for the reset; approve against the new draft.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc04_S111.png"
+   },
+   {
+    "shot": "sc04 S113",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the frozen draft (08:13): lo32 123.6. s113.py was edited at 17:22, and the newer draft (18:05) matches ON (lo32 2.27, no coherent patch).",
+    "recommendation": "Nothing to do for the reset; approve against the new draft.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc04_S113.png"
+   },
+   {
+    "shot": "sc04 S114",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 4.26, a local 317 px patch at (140, 460). Neither the shot file nor its library was edited after the draft. Not investigated.",
+    "recommendation": "Nothing to do for the reset; check the patch with the scene owner.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc04_S114.png"
+   },
+   {
+    "shot": "sc04 S115",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the frozen draft (08:23): lo32 15.6. s115.py was edited at 17:10, and the newer draft (18:14) matches ON (lo32 3.66, largest patch 56 px).",
+    "recommendation": "Nothing to do for the reset; approve against the new draft.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc04_S115.png"
+   },
+   {
+    "shot": "sc04 S116",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 3.05, largest patch 51 px (below the 60 px threshold), i.e. only a different noise pattern.",
+    "recommendation": "Nothing to do for the reset.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc04_S116.png"
+   },
+   {
+    "shot": "sc04 S117",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 2.73 with no coherent patch, i.e. only a different noise pattern.",
+    "recommendation": "Nothing to do for the reset.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc04_S117.png"
+   },
+   {
+    "shot": "sc04 S119",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 6.93, a local 455 px patch at (194, 315). No edit after the draft. Not investigated.",
+    "recommendation": "Nothing to do for the reset; check the patch with the scene owner.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc04_S119.png"
+   },
+   {
+    "shot": "sc05 S121",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 7.26, a local 479 px patch at (142, 459). No edit after the draft. Not investigated.",
+    "recommendation": "Nothing to do for the reset; check the patch with the scene owner.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc05_S121.png"
+   },
+   {
+    "shot": "sc05 S124",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 13.4, patch 2,215 px. sc05_lib.py was edited at 15:09, after the draft (12:24).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc05_S124.png"
+   },
+   {
+    "shot": "sc05 S125",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 163.3. s125.py was edited at 15:21, after the draft (12:31).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc05_S125.png"
+   },
+   {
+    "shot": "sc05 S127",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 198.5. s127.py was edited at 15:18, after the draft (12:38).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc05_S127.png"
+   },
+   {
+    "shot": "sc05 S131",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 166.2. s131.py was edited at 17:01, after the draft (12:56).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc05_S131.png"
+   },
+   {
+    "shot": "sc05 S133",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 139.6. s133.py was edited at 17:19, after the draft (12:15).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc05_S133.png"
+   },
+   {
+    "shot": "sc06 S134",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 17.0, patch 604 px. s134.py was edited at 17:51, after the draft (14:21).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc06_S134.png"
+   },
+   {
+    "shot": "sc06 S137",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 13.1, patch 1,873 px. s137.py was edited at 17:32, after the draft (15:09).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc06_S137.png"
+   },
+   {
+    "shot": "sc06 S139",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 132.9. s139.py was edited at 18:24, after the draft (14:27).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc06_S139.png"
+   },
+   {
+    "shot": "sc06 S140",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 70.2. s140.py was edited at 17:33, after the draft (15:14).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc06_S140.png"
+   },
+   {
+    "shot": "sc06 S141",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 100.0. s141.py was edited at 17:33, after the draft (14:32).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc06_S141.png"
+   },
+   {
+    "shot": "sc06 S144",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 93.2. s144.py was edited at 17:51, after the draft (14:40).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc06_S144.png"
+   },
+   {
+    "shot": "sc06 S145",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 100.7. s145.py was edited at 17:52, after the draft (14:46).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc06_S145.png"
+   },
+   {
+    "shot": "sc06 S148",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 103.9. s148.py was edited at 17:34, after the draft (15:19).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc06_S148.png"
+   },
+   {
+    "shot": "sc06 S149",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 157.8. s149.py was edited at 17:34, after the draft (15:22).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc06_S149.png"
+   },
+   {
+    "shot": "sc06 S150",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 147.7. s150.py was edited at 17:35, after the draft (15:24).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc06_S150.png"
+   },
+   {
+    "shot": "sc06 S151",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 127.7. s151.py was edited at 18:27, after the draft (15:27).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc06_S151.png"
+   },
+   {
+    "shot": "sc06 S154",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 143.7. s154.py was edited at 17:36, after the draft (14:51).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc06_S154.png"
+   },
+   {
+    "shot": "sc06 S158",
+    "what": "not_reset. ON equals OFF (1 LSB). Against the draft: lo32 67.5. s158.py was edited at 18:36, after the draft (15:40).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc06_S158.png"
+   },
+   {
+    "shot": "sc06 S159",
+    "what": "not_reset. ON equals OFF (bit-identical). Against the draft: lo32 155.4. s159.py was edited at 18:39, after the draft (15:47).",
+    "recommendation": "Nothing to do for the reset; re-render the draft for approval.",
+    "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/sbs/audit_sc06_S159.png"
+   }
+  ],
+  "report": "# DEAD ZONE 09 EP.1: state leaks between shots rendered in one process (wk5/state_leak)\n\nThe harness refused the report file $W/REPORT.md (\"Subagents should return findings as text, not write report files\"), so this text is the report.\n\nPath roots:\n- $P = /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09\n- $W = $P/wk5/state_leak\n\nAll test output is under $W (302 MB, under the 1 GB limit). No output tree and no render signature changed. No shot file (sNNN.py, scNN_lib.py) was edited.\n\n## 1. Result in short\n\n**Leaks found:**\n- Five proven leaks with a visible effect: work lamp, shadow-linking blockers, extras' facing, shade9.OVERRIDE (latent), and the previous shot's camera at setup() time.\n- One proven leak that only changes noise: object order and last-bit transforms.\n- One state difference with no visible effect found: never-posed actors at the origin.\n- Three groups seen in the logs but not isolated.\n\n**The fix:** DZ09_STATE_RESET=1 (default off) puts back, at every Stage.begin(), the scene state of the process's first begin().\n\n**Validation:**\n- With the flag on, victim-after-leaker matches victim-alone to 1 LSB or grain in every case.\n- With the flag off, every leak still reproduces.\n- Default off is identical up to 1-LSB Cycles jitter with the same seed; one pair is bit-identical.\n\n**Audit (flag on, middle frames, 148 shots):**\n- 89 same.\n- 12 reset_restores: the approved frame matches the reset; without it the one-process chain deviates.\n- 18 reset_changes: the approved draft carries a leaked state.\n  - 10 get a tested explicit call that brings the approved look back: S05, S09, S11, S20, S083, S088, S092, S095, S096, S099.\n  - 8 should keep the reset-on look: S18, S070, S071, S081, S084, S089, S103, S104.\n- 29 not_reset: ON is the same as OFF, so the reset is not the cause.\n  - 22 of them had their shot file or library edited after the frozen draft.\n\n## 2. Leaks (file:line, relative to $P)\n\n**L1. Work lamp [proven].**\n- Stage.lamp() (v10/film/stage.py:666-678; the hide path at 669 is used by B.no_lamp) moves, rebuilds or hides the beauty work lamp (v11/set/beauty.py:286 place_work_lamp; v11/set/finish11.py:203-213 lamp_cone).\n- begin() (stage.py:716-753) resets lamp_info (422) but never the lamp. So a shot with no lamp call of its own renders under the previous shot's lamp.\n- Proof, hook S10->S11: chain without the reset vs S11 alone is a picture-level change, 119,310 px >2/255, lo32 24.94, mean luminance -2.22. S11 renders under S10's lamp, head at (-5.839, 41.334, 2.25).\n- Also seen: hook S08->S09; sc03 S063 loses its lamp pool in the chain.\n\n**L2. Shadow linking [proven].**\n- Stage.shadows() (stage.py:680-688) calls stage8.shadow_link() (v8/cast/stage8.py:611-628). That function:\n  - links the actors' proxies into CAST8_proxies with link_state EXCLUDE;\n  - makes that collection the blocker of every light except the key, so the proxies cast shadows from the key only;\n  - turns each proxy toward the key (set_shadow_light / _place_proxy, 546-581).\n- Nothing ever removes a member or a blocker. That includes the blocker of a light that is the key in a later shot. begin() has no linking reset.\n- Later shots therefore inherit \"these actors cast no shadow from the non-key lights\" and proxies turned toward an old key.\n- Proof: sc03 S080->S081 chain without the reset vs alone, 13,925 px >2/255, lo32 4.80. It is also part of S10->S11, and the audit shows it in S20, S083-S096 and S099.\n- Sub-case where every inherited member is hidden:\n  - Light and shadows stay the same, because the excluded objects do not render.\n  - But Cycles takes its shadow-linking path, which gives a different noise pattern.\n  - Linking hidden proxies reproduces this: S089 to 1 LSB, S103 bit-identical.\n  - An empty collection changes nothing (S081/S084 test).\n\n**L3. Extras' facing [proven].**\n- begin() resets extras only with `e.visible = True; e.loc = e.home` (stage.py:740-741).\n- face and view (Act 287-288 and 299; facing() 270) persist.\n- Proof, hook S04->S05 (S04 turns F.extras[:6] at s04.py:12-20): picture-level, 4,225 px >2/255, lo_max 39.53, lo32 2.66.\n\n**L4. shade9.OVERRIDE [proven, latent].**\n- ep1/cast/shade9.py:63 OVERRIDE is set by set_light() (68) and cleared only by clear_lights() (73). begin() does not reset it.\n- No shot leaves it set today.\n- Proof by injection: S12 + set_light(None, key_az=300, key_k=1, rim_az=200), then S13: 45,721 px >2/255, lo32 71.58.\n\n**L5. Camera at setup() time [proven].**\n- setup() runs with the previous shot's camera.\n- S18's setup (v10/film/shots/s18.py:10-24) first calls B.pov_windscreen (beauty.py:544, which is finish11.pov_windscreen, finish11.py:338-395).\n  - Its top() ray-casts straight down from z=4 and hits the camera-facing steam card steam_hero (ep1/sets/core.py:240, TRACK_TO camera).\n  - S18 sets its own camera only in frame() (s18.py:34-39).\n- Probe: in the chain 8 of 35 debris pieces land on the card, with the reset 4 of 35. With the reset, S18 after S17 equals S18 alone.\n\n**L6. Object order and last-bit transforms [proven, noise only].**\n- begin() writes the matrices of moved or hidden objects back (stage.py:723-724), which changes the last float bits.\n- pose() makes cards during frame().\n- So the object order of the collections depends on what ran before. Cycles takes objects in that order, giving the same picture with different noise.\n- Control S086->S087 without the reset: grain only (106 px).\n\n**L7. Never-posed actors [state difference; no visible effect found].**\n- Act.apply (stage.py:330-335; line 333 hides only posed actors; posed is set at 355) leaves an invisible, never-posed actor's proxy and contact plane render-visible at the world origin.\n- So a fresh process and a process that posed the actor before render different geometry. The logs show this per shot, e.g. driver_out in every hook shot.\n- Unhiding driver_out in S18/S20 with the flag on gives 1 LSB / grain only. S081 alone with the flag on vs off is bit-identical.\n\n**Seen in the logs (the reset restores them), not isolated:**\n- Set-module globals cab._S[\"lift\"] (ep1/sets/cab.py:452-465), sc03_lib._SKIN and stage8.FLAT keys.\n- Light energies, material node values and object flags outside begin()'s list. stage.py:729-733 only handles fills and practicals, pov off and door(0). These differ at begin(), but the render-time state diff for sc03 S081/S084/S089 shows those shots set them again before rendering.\n- Props, cutter and sparks matrices (stage.py:550-603).\n\n## 3. The change (file:line)\n\n### $P/v10/film/stage.py:995-1001\nSeven lines appended after the DZ09_LOOK2 block. This is the whole diff against the backup:\n\n    if os.environ.get(\"DZ09_STATE_RESET\") in (\"1\", \"dry\"):\n        import state_reset\n        state_reset.install(sys.modules[__name__])\n\n- With the flag unset nothing runs and state_reset is never imported.\n- Written atomically (temp file, then rename).\n- md5 74bab2ef... (backup $W/backup/stage.py, also in $W/md5_before.txt) became 2feb9c05...\n- stage.py has not changed since 13:43, so every test used this version.\n\n### $P/v10/film/state_reset.py (new, 749 lines, imported only with the flag)\nmd5 5424720d...; copy at $W/state_reset.py.\n\n- **install() 704-749** wraps:\n  - Stage.begin (713-716): _reset() runs, then the original begin.\n  - Stage.render (737-740): object order before every render.\n  - Act.__init__ (719-722): records the built pitch.\n  - Act.apply (725-734): with =1, never-posed invisible actors stay hidden.\n  - B.place_work_lamp (744-747): remembers the last arguments.\n- **snapshot() 220** runs once, at the process's first begin(): the set is built and dressed and no setup() has run yet. Takes 0.07-0.12 s.\n- **_reset() 651 calls _restore() 299-559** at every later begin(). It puts back only what differs:\n  - the work lamp, rebuilt with the last place_work_lamp() arguments;\n  - every pre-existing non-cast object's exact local transform (_xf 95, written as numbers, not matrices), render and ray flags, pass index, mesh and material slots;\n  - light values, blocker collections and CAST8_proxies membership;\n  - collection and view-layer flags;\n  - material and world node values;\n  - camera data and custom properties;\n  - actions;\n  - render settings;\n  - actors: shadow_light None, built pitch, facing, view, side, pass index, breath, glow;\n  - module globals (GLOBALS 73-75, and the scalars in the set modules' _S, 76);\n  - lamp_info.\n- **_order() 560** sets a canonical object order at begin and before each render.\n- **_fold() and _wrap_lazy() 598-631** fold a set dressed lazily inside a setup() into the snapshot.\n- Errors never stop a render; they are printed loudly.\n- **dry mode:** restores nothing and logs what each shot inherits; it renders like unset.\n- **DZ09_STATE_RESET_LOG**=/abs/path.jsonl writes one line per begin(). _log() 634-641 never stops a render.\n- **Not restored by design:** objects, materials and lights created after the snapshot; mesh geometry, modifiers, constraints, drivers, parenting and node groups; attributes shots add to the Stage; receiver_collection / FILM_skin.\n\n### Cost per shot (183 begin() calls measured)\n- Restore: mean 1.16 s, max 2.24 s.\n- Order before render: mean 0.06 s, max 0.22 s.\n- Snapshot: 0.07-0.12 s, once per process.\n- For comparison, a draft render is about 17.5 s CPU.\n\n## 4. Validation\n\nSettings: draft 360x640, 2 spp + OIDN, seed 7, PYTHONHASHSEED=0. The same state rendered twice differs by 4 px at 1/255.\n\n| Case | Flag ON: chain vs alone (post / raw) | Flag OFF: chain vs alone |\n|---|---|---|\n| hook S10 -> S11 (lamp + linking) | 1 LSB 12 px / 1 LSB 14 px | picture-level 119,310 px, lo32 24.94, lum -2.22 |\n| hook S04 -> S05 (extras' facing) | grain 14 px / 1 LSB 5 px | picture-level 4,225 px, lo_max 39.53, lo32 2.66 |\n| hook S12 + set_light -> S13 (injected) | grain 67 px / 1 LSB 10 px | picture-level 45,721 px, lo32 71.58 |\n| sc03 S080 -> S081 (exterior -> cab) | 1 LSB 6 px / 1 LSB 1 px | picture-level 13,925 px, lo32 4.80 |\n| sc03 S086 -> S087 (control) | grain 74 px / raw 3 px >2, max 8 | grain 106 px (no leak) |\n| hook S17 -> S18 (camera at setup) | same debris as alone (4/35 on the card) | 8/35 on the card, 298 px patch |\n| hook S08 -> S09 (inherited lamp) | S09 alone = S09 after S08 | 95,352 px patch vs ON |\n\nRuns:\n- Flag ON: V4_chain_hook, V4_chain_sc03 and V4_iso_05/11/13/81/87, with state_reset md5 e6f12979.\n- Flag OFF: C_after_off, H_off_04_05, H_off_12_13, E_off_80_81 and E_off_86_87 (chain); H_iso_* and E_iso_* (alone).\n\nFor scale: the same frame with another seed differs by lo32 16-59 at this tier.\n\nFlag on vs off for a shot rendered alone:\n- S081: bit-identical.\n- S11: grain (418 px).\n- S05 / S13: picture-level, lo32 9.5 / 21. This comes from object order plus the never-posed hide, and is within the size of a seed change.\n\n## 5. Default off unchanged\n\nIdentical up to 1-LSB Cycles jitter with the same seed. It is not bit-identical in general, but one pair is.\n\nTest: the S10 and S11 middle frames, one process, flag unset. Runs:\n- A, B: the original stage.py, run twice.\n- C: the edited stage.py.\n- Z: the edited stage.py two hours later.\n- Y: dry mode.\n\n| Pair | S10 | S11 |\n|---|---|---|\n| A vs B | 9 px | 8 px |\n| A vs C | 9 px | 7 px |\n| B vs C | bit-identical | 1 px |\n| A vs Z | 2 px | 7 px |\n| C vs Z | 7 px | 8 px |\n| Z vs Y | bit-identical | 8 px |\n\nIn every pair: max 1/255, 0 px >2/255, lo32 0. The scene-state fingerprints are identical for A, B, C and Z, and Z equals Y in all 18 sections. With the flag unset no STATE_RESET output appears.\n\n## 6. Audit\n\n### Method\nFlag on, middle frame of every shot with an existing frame, all shots of one location in one process in run_ep's order.\n- **ON:** DZ09_STATE_RESET=1.\n- **OFFC:** dry mode + --order-canon. This is the production state with the same object order as ON, so ON minus OFFC is the reset's own effect.\n- **Existing:** a frozen copy in $W/audit/ref. Hook: look2 finals at 720x1280. sc02: pre-look2 drafts. sc03-06: drafts.\n- **Reset effect:** a coherent ON vs OFFC patch of at least 60 px (blur 1.5, >10/255), or a diffuse block-level change.\n- **Attribution:** the existing frame is closer to ON or to OFFC, using a 0.75 ratio.\n- **Side-by-sides:** $W/sbs/audit_<scene>_<shot>.png shows existing | ON | OFF | |ON-OFF| x4 | |ON-existing| x4.\n- **Recommendation tests:** $W/sbs/rec_*.png.\n\n### Totals\n\n| Scene | Checked | Same | Restores | Changes | not_reset |\n|---|---|---|---|---|---|\n| hook | 24 | 15 | 4 | 5 | 0 |\n| sc02 | 33 | 33 | 0 | 0 | 0 |\n| sc03 | 36 | 17 | 8 | 10 | 1 |\n| sc04 | 21 | 10 | 0 | 3 | 8 |\n| sc05 | 9 | 3 | 0 | 0 | 6 |\n| sc06 | 25 | 11 | 0 | 0 | 14 |\n| **Total** | **148** | **89** | **12** | **18** | **29** |\n\nSkipped: 13 2D (C1) shots that do not go through the Stage: sc02 S026 S036 S044 S047; sc04 S118 S120; sc05 S123 S126 S128 S132; sc06 S153 S160 S161.\n\n### reset_changes: add an explicit call\nEach call was tested by injection with the flag on, against the production-state frame.\n\n- **hook S05:** at the end of setup(), add `for i, e in enumerate(F.extras[:6]): e.face = facing((0.5 if i % 2 == 0 else -0.5, -1.0))`. Result: 1 LSB.\n- **hook S09:** add a late() with `if once(F): F.lamp(F.P(DM0(F), -6.0, 5.0), F.K + Z(1.0), 4000.0, heads=[F.kong.head()]); F.shadows(F.K + Z(1.5))`. Result: grain, lo32 0.43.\n- **hook S11:** add a late() with `if once(F): F.lamp((-5.839, 41.334), F.K + Z(1.2), 9000.0); F.shadows(F.K + Z(1.5))`. Result: grain, lo32 0.23.\n- **hook S20:** change s20.py:58 to `F.shadows(hc, [F.drv, F.kong])`. Result: grain, lo32 0.57.\n- **sc03 S083, S088, S092, S095, S096:** in late(), inside `if once(F):` after `B.no_lamp(F)`, add `sys.modules['stage'].S8.shadow_link([a.a for a in F.cast if a.name in ('d_james', 'd_kong', 'd_tos')], bpy.data.objects['moon_key'])`. Results: 0 px >2 / 1 LSB / 3 px / bit-identical / bit-identical.\n- **sc04 S099:** the same placement with `sys.modules['stage'].S8.shadow_link([F.d_inf3.a], bpy.data.objects['moon_key'])`. Result: lo32 0.07.\n\n### reset_changes: keep the reset-on look\n- **hook S18:** windscreen debris, depends on the previous shot's camera.\n- **sc03 S070, S081, S084, S089 and sc04 S103:** noise path only, because every inherited blocker member is hidden. For S089 and S103 a hidden-proxy link reproduces the draft exactly, if wanted.\n- **sc03 S071:** specks, 68 px.\n- **sc04 S104:** diffuse, only partly explained.\n\n### reset_restores (keep the reset-on look, no call needed)\n- hook S12, S14, S24: the worker's facing.\n- hook S17: car rear / taillight.\n- sc03 S062: puddle reflection.\n- sc03 S063: the chain loses the work-lamp pool (lo32 123.6 vs the draft).\n- sc03 S064: a bright patch moves.\n- sc03 S065: weak attribution.\n- sc03 S066, S076: debris.\n- sc03 S090, S094: cab ceiling light.\n\n### not_reset (ON equals OFF; nothing to do for the reset)\n- **Shot or library edited after the frozen draft (22):**\n  - sc04 S111, S113, S115. Their newer drafts from 17:52-18:14 match the ON frames.\n  - sc05 S124, S125, S127, S131, S133.\n  - All 14 audited sc06 shots.\n- **Noise only, no coherent patch:** sc03 S097; sc04 S105, S116, S117.\n- **Small local change not explained by file dates, not investigated:** sc04 S114, S119; sc05 S121.\n\n## 7. CPU\n\n- Render processes: 12,650.5 s measured (97 CPU_TOTAL lines, user+sys including children).\n- Plus about 267 s estimated for 8 killed, failed or partial runs that print no total.\n- Total about 12,920 s (3.6 CPU-hours).\n- Analysis scripts: about 1,000 s, estimated.\n- Renders ran one at a time at nice 15, started only when fewer than 4 render processes were running.\n- One early test was started with a foreground & by mistake and killed; its CPU is in the estimate.\n\n## 8. Not checked\nSee not_checked.",
+  "not_checked": [
+   "Only the middle frame of each shot. First and last frames and motion within a shot were not audited.",
+   "Draft tier only: 360x640, 2 spp + OIDN, seed 7. Nothing was rendered at final tier with the flag. The noise-path differences (S070, S081, S084, S089, S103) should shrink at final sampling, but this was not verified.",
+   "Hook references are look2 finals at 720x1280 and sc02 references are pre-look2 drafts. For those, ON vs existing is a tier/look comparison; only the ON vs OFF difference and its attribution are meaningful.",
+   "The OFF chain puts every shot of a location in one process in run_ep's order. Real draft and final runs may have split shots differently, so what a shot inherited in its approved run is inferred, not known.",
+   "look3 (DZ09_LOOK3=1) was not tested with the flag. All tests used DZ09_LOOK2=1 through the test driver sl_vtest.py.",
+   "The production runners (run_ep.py, run_hook_v5.py) were never run with the flag. sl_vtest.py mimics them: begin() only when the shot changes, then frame(), then render().",
+   "13 2D (C1) shots were skipped.",
+   "Not restored by design: objects, materials and lights created after the snapshot; mesh geometry, modifiers, constraints, drivers, parenting and node groups; Stage attributes added by shots (e.g. _once_shot, _c_takes, d_geo); Act.posed; receiver_collection / FILM_skin.",
+   "sc03 S087: ON chain vs alone stays at grain level (raw max 8), probably the FILM_skin receiver order, which is not canonicalised.",
+   "sc04 S104 is only partly explained. The sc03 S065 attribution is weak. S070 and S071 are explained from the logs and render-time state, not reproduced with a call.",
+   "S081/S084: the hidden d_jun proxy could not be linked in a test process. Their attribution rests on the render-time state diff and on the mechanism shown on S089/S103.",
+   "The S18 ray-cast hitting the steam card (finish11.pov_windscreen top()) is a bug in both modes. It was not fixed because the fix would change the default.",
+   "The recommended calls were tested only by injecting them, with the flag on. No shot file was edited, and they were not rendered with the flag off.",
+   "state_reset.py's last change (_log() no longer stops a render, lines 634-641) came after validation and the audit, which ran with md5 e6f12979. Only the final sc04 recommendation-test run (rec_sc04) used the final md5 5424720d.",
+   "The S11 lamp call uses the absolute point S10's lamp resolves to. Recompute it if S10's or S11's staging changes.",
+   "DZ09_STATE_RESET_LOG must be an absolute path. A relative one prints one warning and logs nothing.",
+   "Three not_reset shots with a small unexplained local change (sc04 S114, S119; sc05 S121) were not investigated.",
+   "Shots outside the hook and scenes 02-06 were not checked.",
+   "Other agents edited sc04, sc05 and sc06 shots during the audit (16:31-18:40). The audit reflects the code as it was at render time."
+  ],
+  "cpu_s": 12920
+ },
+ "verify": {
+  "fix_correct": true,
+  "default_off_unchanged": true,
+  "validation_reproduced": "Yes, both cases reproduced at the 360x640 draft (look2, 2 spp plus denoise). S10 then S11 (hook): my reset-ON still of S11 differs from the agent's ON-alone still in only 9 px by more than 2/255 (max 2), and from the agent's ON chain in 7 px. That is grain only. My OFF chain shows the leak: 119,310 px differ, max 234, worst 16-px block mean 24.5. S080 then S081 (scene 03): my ON chain still is bit-identical to the agent's ON chain and 6 px (max 1) from ON alone. The OFF chain leak is 13,925 px. I used all 6 stills; the other two were S04 and S19 rendered in reverse order with the reset ON. I also ran staging-only order tests with no render, comparing a fingerprint of the staged scene state for every shot: hook in film order vs reverse vs S04/S05/S09/S11/S18/S19/S20 each alone; scene 02 in film order vs reverse vs run_ep's real class order, ON and OFF; scenes 03-06 in film order vs reverse. Default-off check: stage.py lines 1-994 are identical to the pre-fix backup. Lines 995-1001 only import state_reset when DZ09_STATE_RESET is \"1\" or \"dry\". No other file reads the flag, and no production code changed during my runs.",
+  "remaining_leaks": [
+   "Hook S04 (missed by the reset, rendered evidence): background extra5 stands at (-4.65, 37.0) after S01-S03 but at (-5.85, 36.4) when S04 is staged alone or in reverse, with the reset ON, and its cast textures change. A re-render, a resume, or a worker that skips S01-S03 moves this extra in the middle of the shot. Likely cause: F.free/F.top (v10/film/stage.py 433-445) use scene.ray_cast, which still hits hidden objects made by earlier shots (e.g. S03's fg_pole in FG_FRAMING). Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/skeptic/k5cmp/S04_sheet.png and .../skeptic/cmp_alone_S04.txt",
+   "Shadow-link failure caused by the reset itself. Stage.shadows links every actor that has ever been posed, including hidden ones (Act.posed is never cleared). The reset sets shadow_light=None and restores the built pitch/ppd but keeps the old layers, so shade9.refresh re-shades against a canvas of another size ('could not broadcast (361,462) into (361,442)'). S8.shadow_link then stops at that actor, and the actors after it keep stale or no painted light. Seen in reverse order only: hook S19 after S20, and scene 02 S027/S025 after S033 (10 cast textures change in pixels). NOT seen in the orders the runners really use: hook film order, the 7 single-shot hook runs, scene 02 class order (0 failures, same state as film order), scenes 03-06 film order. Resumed-worker histories were not tested.",
+   "New objects made by a shot are only reported, never hidden or removed. sc04_knob_index (made in S102) is render-visible in S105-S110 in film order but not in reverse (tiny, not rendered). c_sil00_sil stays parked at z=-300 in scene 02/03 shots (no pixels). FG_FRAMING/EP1_SETS collections persist. The hook's fill_a/fill_b/pov_* objects are hidden by the shots themselves in every tested order.",
+   "sc06_key softness depends on history: key_light (ep1/shots/sc04/sc04_lib.py:383, used by sc06 point6) sets location, energy, colour and hide on an existing light, but not radius. So soft is 0.6 or 0.8 across S146-S159, depending on which shot made the light first in the process. This bug predates the fix, and the reset does not touch lights it did not snapshot.",
+   "Hook S01: if fill_a already exists (S18/S20 ran first), F.shadows links it as a CAST8_proxies blocker before F.fill moves it (s01.py 63-65). This cannot happen in the hook runner's g order, which always stages S01 first.",
+   "The second contact-shadow cards (*_contact2) skew slightly with history (S19 alone vs film order: shear 0.0335 vs 0.0292). Sub-pixel at draft.",
+   "Some state is not restored: Stage attributes (_rp, _hc18, _once_shot), cast caches (Act.posed, layers, shade-cache keys) and X._STATE['A'] (build_seconds). In the tested shots they are only read inside the shot that sets them, so no visible effect was found.",
+   "Per-process nondeterminism, with or without the reset: ep1/sets/sedan.py _empty_windscreen iterates a set of BMEdges (pointer-hash order), so the x1s_paper_*/teeth geometry in scene 03 X1s shots S062-S076 differs between any two processes.",
+   "The lazy set-dress fold (_wrap_lazy) never triggered in any of my runs (0 fold records in 30+ logs), so that path is untested."
+  ],
+  "risks": [
+   "Turning it on changes the look of approved shots. The audit has 18 'reset_changes' shots: hook S05 S09 S11 S18 S20; sc03 S070 S071 S081 S083 S084 S088 S089 S092 S095 S096; sc04 S099 S103 S104. S09 is a large change: 561 of 880 blocks change, whole-frame ON-OFF mean 18.3/255, and the approved frame is the OFF look (|existing-ON| 29.1 vs |existing-OFF| 4.3 in the changed blocks).",
+   "Neither runner knows the flag. run_ep's static_sig and the skip-existing logic of both runners ignore DZ09_STATE_RESET, so a resumed or partial render can mix ON and OFF frames inside one shot with no warning. Every worker must run with the same setting.",
+   "History still matters with the reset ON for S04, and for any shot that places people with F.free/F.top. A re-render, a resume or a different worker count changes which shots ran before it.",
+   "Errors do not stop the render. A failed restore prints 'STATE_RESET ERROR ... (state only partly restored)' and a link failure prints 'shadow_link failed'. Every batch log must be searched for both.",
+   "The committed repo copy (/home/user/github-commit-quest-v2/dz09/v10/film/state_reset.py, md5 e6f12979) lacks the live file's try/except around the log write (live md5 5424720d). If DZ09_STATE_RESET_LOG is set to a relative or unwritable path, begin() raises and the shot fails.",
+   "Behaviour change: ON hides the proxy and contact cards of actors that were never posed; OFF leaves them at the origin (12-48 objects per scene 02 shot). I found no frame change from this in scene 02.",
+   "The order pass changes the object order, so ON and OFF frames are not bit-comparable; they differ by grain.",
+   "Untested: resumed-worker shot histories, and class order for scenes 03-06.",
+   "Side effect of my staging runs: about 0.29 GB of content-addressed shade-cache PNGs were added to the shared v8/cast/tmp/_cache. I did not delete them because that is a production folder. The disk is at 88% (8.7 GB free). The skeptic folder is 336 MB."
+  ],
+  "audit_disagreements": [
+   "I agree with 7 of the 8 rows I re-checked with my own 16-px block method (sk_audit.py): S16, S086 and S100 'same' (0 blocks over 3/255); S09 changes (561/880 blocks; the approved frame is the OFF look, 29.1 vs 4.3); S05 changes (7 blocks; approved frame = OFF look, 7.5 vs 2.5); S063 restores (96 blocks; approved frame = ON look, 0.9 vs 42.9); S105 'not_reset' (ON = OFFC, max 1).",
+   "S097 'not_reset': one block changes by 3.5/255, and the approved frame is closer to ON there (0.5 vs 3.0). It is really a tiny 'reset_restores'.",
+   "'same' does not mean the shot is safe in any order. ON and OFFC were rendered with the same shot history, so leaks the reset misses cannot show up in the audit. S04 ('same') moves extra5 when staged alone or after other shots, and S19 ('same') loses its painted shadow light in reverse order.",
+   "The audit rendered locations in film order, but run_ep renders in class order (B/C2 first). For scene 02 I checked class order: with the reset ON it stages the same state as film order (only the parked c_sil and cache names differ, all 57 texture pairs pixel-identical), so the scene 02 rows hold. Scenes 03-06 were not checked in class order.",
+   "For 18 rows the reference frame comes from an older version of the shot: sc02 S030, sc04 S113, sc05 S125 S127 S131 S133, sc06 S139 S140 S141 S144 S145 S148 S149 S150 S151 S154 S158 S159. Mean |existing - render| is 12-52/255 for ON and OFFC alike, so 'existing closer to' says nothing there; the ON = OFFC result still holds."
+  ],
+  "verdict": "NOT YET for all finals. Leave DZ09_STATE_RESET unset by default; I verified that default-off is unchanged. With the reset ON, both validated leaks (S10 to S11, S080 to S081) are gone, there were no restore errors in 382 shot starts, and the staged scene does not depend on shot history in the orders the runners really use: hook film order and single-shot re-renders, scene 02 class order, scenes 03-06 film order. The one exception is S04's background extra. Cost per shot: the restore at each shot start takes 1.05 s mean (hook 1.15 s, episodes 1.00 s, p95 1.5 s, max 2.2 s). The object-order pass adds 0.06 s per rendered frame (max 0.4 s), and the snapshot 0.06-0.14 s once per process. That is under 0.3% of a 22-75 s final frame. Before turning it on for finals: (1) the director re-approves or rejects the 18 shots whose look the reset changes, S09 first, since its approved frame is the OFF look; (2) render ON finals into fresh output trees or with --force, with every worker on the same flag; (3) commit the live state_reset.py; (4) search every batch log for 'STATE_RESET ERROR' and 'shadow_link failed'; (5) fix or accept S04, either by making F.free/F.top ignore hidden objects or by having S04 pin extra5, then render S04 in one full pass; (6) recommended code fixes, none of which touch shot files: Stage.shadows links only visible actors (this removes the shadow-link failure the reset can cause), key_light also sets radius (sc06_key), and objects made by earlier shots are hidden at begin; (7) after those fixes, re-run the staging order test per location in class order for scenes 03-06, plus one resumed-worker case. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/skeptic/k5cmp/S04_sheet.png, /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/skeptic/cmp_d02.txt (reverse-order failure), /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/skeptic/cmp_d02c_vs_fwd.txt (class order clean), /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/wk5/state_leak/skeptic/cmp_d06.txt (sc06_key)."
+ }
+}
