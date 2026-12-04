@@ -70,7 +70,21 @@ scratchpad and render again what you need.
 | Closing line of EP.1 | "แต่เขาจะ**หวด** ใคร" (the TTS filter refused "ฟาด"). |
 | Character designs | From the first sheet. Heights from the newer sheets' chart if needed: Kong 1.80, Khem 1.82, Tos 1.75, James 1.70, Praew 1.68, Namnuea 1.58, junior crew 1.74. |
 
-**look2, the approved puppet look (on for every new render).** Proofs: `ep1/cast/look2/before_after_v3.png`, `turnaround_v3.png`.
+**look3 = look2 + no card glow halo + a fixed lower-right lavender head crescent: APPROVED for all EP.1 finals (2026-12-04).**
+The user asked why the puppets look flat next to his reference kit. Two tests were run: `wk5/depth_test` (a warm hard key, DOF off and a
+24 mm lens, rejected) and `wk5/depth_test_night` (RESULTS.md and skeptic/). In a blind judgement, removing the glow halo read as more solid
+in 8 of 10 pairs. The user then said "ทำที่คิดว่าดี" to the recommended option. What is in look3 and what is not:
+- Keep the user's black sheet line. The kit's thin-thick indigo ink is NOT in look3.
+- No 2D contact ellipse: it was too noisy.
+- No moon, light, lens, DOF or LEVELS change.
+- Faces stay within ±3 % of look2.
+- Practicals keep their bloom: phones, consoles, tail lights, signs.
+- Authored `set_glow` calls are audited, and the motivated ones are kept through rim or cel light, never through a halo.
+Status: `ep1/cast/look3.py` and `ep1/cast/look2/run_hook_v6.py` exist behind `DZ09_LOOK3=1` and are NOT validated. The porting agent
+stopped at the weekly usage limit. Its brief is in the workflow script `dz09-look3-port`. Validate first (section 10), then render the hook v6
+and all scene finals in look3 into new output trees.
+
+**look2, the approved puppet look (drafts; finals now use look3, above).** Proofs: `ep1/cast/look2/before_after_v3.png`, `turnaround_v3.png`.
 - Switch: environment `DZ09_LOOK2=1`, read at the end of `v10/film/stage.py` (hook and episode). Unset = the old look,
   frame for frame. (`ROLLOUT.md` calls the current shading "look v3".)
 - `ep1/cast/views9.py`: an 8-drawing turnaround (front, 3/4, side, 3/4 back, back; mirrored) with ANATOMICAL sides (a
@@ -291,3 +305,47 @@ face decal; inputs in `dz09/v17/kong_ai/in/`) needs a new user decision and his 
   (`ep1/cast/specs9.py`), never staged; the living extras are not built.
 - Still to do: the final renders of scenes 03-06, then the EP.1 master join (section 4, step 14).
 - Later: the 16:9 version with richer sets; a thumbnail.
+
+## 10. Resume here (2026-12-04 about 15:00 UTC): agents stopped at the weekly usage limit (resets 2026-12-09 06:00 UTC)
+
+Every agent stopped mid-task. Code is committed through `c571722` and later. Review lists and briefs are in `ep1/pipe/reviews/`. The
+scratchpad (frames, mixes, clips) is lost if the container is reclaimed. Everything there can be rebuilt from code by re-rendering, except
+the audio: the narration takes, `narr_ep1` and the Suno music were sent to the user as `DZ09_AUDIO_BACKUP_2026-12-04.tar` (FLAC).
+
+**Delivered to the user (look2 drafts):**
+- hook v5 final
+- sc02 v2 draft
+- sc03 v3 draft
+- sc04 v1 draft
+- sc05 v1 draft
+- sc06 v1 draft, if `reviews/finish_sc06_chain.sh` finished: render gaps, conform, phone copy. If not, re-run its steps.
+
+**Open work, in order:**
+1. Validate the two opt-in changes. Both are written but untested, and both are off by default.
+   - `v10/film/state_reset.py` (`DZ09_STATE_RESET=1`): restores the first begin()'s scene state at every begin().
+     - Prove these leaker -> victim pairs match the victim rendered alone: hook S10 -> S11, sc03 S080 -> S081, S086 -> S087, exterior -> cab.
+     - Audit every shot.
+     - Brief: `reviews/dz09-state-leak-fix-*.js`.
+   - look3 (section 2, `ep1/cast/look3.py`, `DZ09_LOOK3=1`).
+     - Stills A vs look3: the 5 test frames, plus hook, sc02, sc05 S121/S130 and sc06.
+     - Clips: one walking shot, S079, and one phone-lit shot.
+     - Checks: faces within ±3 %, practicals keep their bloom, a `set_glow` audit.
+     - Brief: `reviews/dz09-look3-port-*.js`.
+2. Scene 04 v2 is partly done.
+   - The list is `reviews/review_sc04.json` (`verify.confirmed`). The light items are unblocked.
+   - S109 is edited. S102 was being rewritten.
+   - Check every shot against `SC04_PROGRESS.md`, render the changed frames into `out_sc04`, and conform `out/sc04_draft_v2.mp4`.
+3. Scene 05 v2 is partly done.
+   - The list is `reviews/review_sc05.json`.
+   - Edited but unverified: S121, S127, S128, S131 and `call2d.py` (alpha).
+   - Still to do:
+     - S122: faces toward camera, no floor glint, S123 lead about 0.70 s
+     - S125: the phone visible
+     - the phone-hand swap between drawings, and the dark phone screen
+     - voice fades at the take ends (s79 9.772 s, s83 22.329 s)
+     - the sc04 -> sc05 music crossfade, which needs mix_sc04 changes too
+4. Review the scene 06 draft the way scene 05 was reviewed (`reviews/dz09-sc05-review-*.js`), then fix it.
+5. After the user approves the drafts, run the finals in look3 with the state reset on, each in a new output tree:
+   - hook v6 (`ep1/cast/look2/run_hook_v6.py`)
+   - sc02 to sc06
+   - then the master join (section 4, step 14)
