@@ -34,3 +34,27 @@ Seen beside the sheet's Kong (ref/kong_sheet_2x.png). Must be fixed before the 1
 - Still in force: NO AI generation of picture/video; no paid/network calls by workers; the user's usage limit is tight —
   one worker per step, short reports, no side tracks; show a rendered clip, not plans.
 - Order: hook (g0-1279) draft -> final 720x1280 -> scene 02 in 3D -> scenes 03-06.
+
+## 2026-12-03 (evening) — FINAL DECISION: EP.1 is made in 2.5D PAPER PUPPETS. 3D IS PARKED.
+- User, after seeing the 3D hook draft and the time comparison: "ทำ 2.5D ดีกว่า". Reason: hook v4 + scene 02 v1 (2:07 of
+  5:40) are already finished as puppets; 3D would redo them and need new 3D characters for scenes 03-06.
+- The 3D final render of the hook was stopped (partial frames in hook3d/out/final_720x1280). Keep the 3D code; do not
+  continue it unless the user asks.
+- Still in force: no AI generation of picture/video; no paid/network calls by workers; usage limit is tight.
+- Next: scenes 03-06 with the puppet pipeline (skill dz09-film), one scene at a time, show a clip after each.
+
+## 2026-12-04 — user: "ผมว่าเจนวิดีโอ ai ผ่าน grok ดีกว่า" (AI video through Grok is better)
+- AI video IS allowed again, through the USER'S OWN Grok app (his subscription). We have no Grok access; fal costs money
+  (balance was empty) -> no paid calls without his explicit go-ahead.
+- Plan: our renders (puppet hook v4 finals; drafts for later scenes) are the motion guide; he restyles per shot in Grok
+  (video-to-video), we conform: trim to shot length, our narration/music/captions, paste back in-picture Thai text if garbled.
+- First test: hook S01-S06 (12.6 s) from aitest/restyle/hook_shots + PROMPT. Judge before doing the rest.
+- Puppet hook v5 render (look2) kept running as the fallback.
+
+## 2026-12-04 02:5x UTC — user: "เอาแบบเดิม ไม่เจนวิดีโอล่ะ วาดต่อเลย" -> NO Grok / NO AI video. Back to drawing.
+- Read as: the 2.5D paper-puppet film with the approved NEW LOOK (look2: shade9 + views9, DZ09_LOOK2=1), as chosen on
+  2026-12-03 ("ทำ 2.5D ดีกว่า", "เอาแบบใหม่"). 3D (v18/toon3d) and Grok are parked again. (If the user says he meant
+  the 3D model, switch back; 3D hook finals exist for S01 81/81, S02 ~19/57.)
+- ENVIRONMENT FACT: the container is reclaimed a few minutes after the session goes idle; detached (setsid/nohup)
+  renders die then (hook v5 died 2026-12-03 20:17 at 452/1280). Long renders must sit under a tracked background task
+  (run_in_background, <= 2 h, relaunched) or an active agent.
