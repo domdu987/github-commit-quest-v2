@@ -984,3 +984,11 @@ def screen_png(state):
     if bad:
         raise RuntimeError("Thai glyph check failed: %s" % bad)
     return out
+
+
+# ---- LOOK TEST v2 (ep1/cast/shade9.py + views9.py): OFF unless the environment has DZ09_LOOK2=1.  Additive: with the
+# variable unset nothing below runs and every frame renders exactly as before.
+if os.environ.get("DZ09_LOOK2") == "1":
+    sys.path.append(os.path.join(PROJ, "ep1", "cast"))
+    import shade9
+    shade9.install()
