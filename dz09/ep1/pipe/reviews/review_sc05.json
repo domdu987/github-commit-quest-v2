@@ -1,0 +1,384 @@
+[
+ {
+  "lens": "picture",
+  "review": {
+   "shots": [
+    {
+     "shot": "S121",
+     "verdict": "must_fix",
+     "problem": "The plan beat (phone buzzes, the screen lights, his eyes go to it, cool light jumps onto his face) does not read. (1) head=(0, 3+13*look, 0, 0) drives draw8's tilt, which rolls the head in the picture plane. The head cocks 3° to 16° sideways (quizzical) while gaze=(0, 1.3*look) barely moves the pupils, so 'eyes go to it' does not read. (2) The light-up is weak and not blue on the face. Lower-face luma rises from about 158 to 191-197 at k8-14 but stays neutral white, because the 45 W soft_key already lights the face; only the chest turns blue (RGB 23,30,68 to 51,90,160). (3) expr 'serious' (brows +20, a scowl) runs from k0, but S119 ended on 'grief'. That is an expression jump across the S120 insert, and he scowls at what may be his daughter calling. (4) The phone is a plain blue rectangle on the chest, and the dark 'press' glove disappears against the dark vest, so it reads as a badge or radio. The screen is already mid-blue at k0-7 (draw8's default #3b5d9a at glow 0), so there is no dark-to-lit flash and no 'putting it away' motion before the buzz.",
+     "when": "scene f0-40 (0.00-1.67 s); buzz k8-17 and k25-34; light-up k8-11; eye move k11-21",
+     "fix": "s121.py: (a) expr 'grief' for k0-7, then 'sc05_listen' (ring eyes) from the first buzz at k8. (b) Replace the roll with a chin drop and a real look down: head=(0, 2.0, 0, 0.03*look), gaze=(0, 2.2*look). (c) soft_key 45 -> ~20 W; ramp phone_light from ~4 to ~70 W, placed just below and in front of the phone so chin and cheeks go cool. (d) Use hand state 'look' (grip, the hand reads) instead of the 'chest' press, with a small downward 'putting it away' drift over k0-7 that the buzz stops. (e) Give the phone prop a screen image through kong_hands (sc05_lib is scene-05-only): black before k8, the incoming-call card after. (f) Buzz amplitude 0.012 -> ~0.025 D so the shake reads at phone size. Re-render S128 afterwards (its screen reflection reads S121 k30).",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc05/pic/strip_S121.png, .../pic/z_S121.png, .../pic/z_S121_bottom.png, .../pic/join_S120new_S121.png; RGB measured on raw frames k0, k14 and k20-40."
+    },
+    {
+     "shot": "S122",
+     "verdict": "must_fix",
+     "problem": "The plan line is 'จอสว่างวาบ กลางความมืด' (the screen flashes in the dark), three heads turn, then the cup and throw. (1) The flash does not read. Kong is ~15 % of frame height at the far right, with only a tiny dim chest patch. The brightest things are the hazard stripes, the orange lamp, and a white blob on the wet ground at y≈0.78, below the caption. That blob is the phone point light's glossy reflection, and it is brighter than the phone itself (a stray light pool). Frame mean luma is 32, p95 73. (2) 'Three heads turn' reads as turning away. At k0, Praew, James and Tos already face screen-right in profile, and the turn ends in back views: Praew at k15, James at k19, Tos qb at k21 and back at k25. Tos's (0,-0.5) aim offset turns him fully away. (3) The cup beat (k38-50) is invisible at this size, and the throw is dropped (already admitted). (4) The shot is 61 frames against the plan's 49.",
+     "when": "scene f41-101 (1.71-4.21 s); turns k4-26 (f45-67); cup k38-50 (f79-91)",
+     "fix": "s122.py: (a) Start the three in 3/4 front facing screen-left (facing ≈ (0.75,-0.66,0)). End clamped toward camera with to' = (to + Vector((0.9,0,0))).normalized(), so they finish in profile facing right with faces visible. Use to + (1.2,-0.2,0) for Tos instead of the (0,-0.5) offset. (b) phone_light 26*glow -> ~80-120 W, with the light's visible_glossy=False to remove the floor blob, plus a lit screen image. (c) Dim the practicals for this shot only, e.g. L.rig(F, lamps=0.35, far=0.4, glow=0.5, signs=False), so the phone is the brightest thing in frame. (d) Tighten F.pick(32,26) -> ~(42,34), aimed between Praew and Kong, so Kong is ≥22 % of frame height. (e) Stage the cup or throw big enough to read, or cut it. (f) With the S123 lead change, S122 ends ~10 frames earlier (61 -> ~51).",
+     "evidence": ".../pic/strip_S122.png, .../pic/z_S122_group.png, .../pic/z_S122_turns.png, .../pic/z_S122_kong.png (folder /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc05/pic)"
+    },
+    {
+     "shot": "S123",
+     "verdict": "minor",
+     "problem": "The glyphs are correct. However: (1) The incoming-call card (who is calling) is up for only k0-6 (0.29 s) before the swipe. (2) At k3-6 the thumb covers the green answer knob. (3) The slider is opaque white, so its white label 'เลื่อนเพื่อรับสาย' is invisible. Cause: call2d draws RGBA fills straight onto the image and then calls .convert('RGB'), so alpha is lost. (4) The thumb enters from the lower left, while S120's thumb came from the lower right.",
+     "when": "scene f102-120 (4.25-5.00 s); swipe k2-7",
+     "fix": "(a) S123's start is a picture-beat cut ('lead: 0.30 s before พ่อ!' in cut/sc05.json, not a word cut), so it can move without breaking the word-cut gate. Raise the lead to ~0.70 s: S123 starts at ≈f92, and S122 goes from 61 to ~51 frames (plan 49). (b) Move K_SW (2,7) -> (12,17), so the card holds ~0.5 s and the swipe completes on 'พ่อ!' at f109. S126's CALL_T0 (f109) stays valid. (c) Keep the thumb tip ~0.03 below the knob. (d) call2d.py: draw translucent parts on a transparent RGBA layer and Image.alpha_composite it, then convert to RGB once. This one fix covers S123, S126 and S128. (e) Bring the thumb in from the lower right, as in S120.",
+     "evidence": ".../pic/strip_S123.png, .../pic/z_S123.png, .../pic/z_glyphs.png; caption times from cut/sc05.json ('พ่อ!' t0 4.5417 s)"
+    },
+    {
+     "shot": "S124",
+     "verdict": "ok",
+     "problem": "Reads: eyes wide, mouth shut, the phone rises to the left ear, and the cheek goes cool. The phone crosses the caption band only at k3-4, at the caption's right end; the mouth is never covered. On twos the raise shows as 4 steps (slightly steppy).",
+     "when": "scene f121-155 (5.04-6.46 s)",
+     "fix": "None needed. Optional: start the hand higher and further right, so it never crosses the caption.",
+     "evidence": ".../pic/strip_S124.png, .../pic/z_S124.png, .../pic/z_S124_caption.png"
+    },
+    {
+     "shot": "S125",
+     "verdict": "must_fix",
+     "problem": "The over-the-shoulder shot shows no phone call. With v='back', the 'ear' hand target (0.22,-0.50) hides the raised arm, glove and phone behind Kong's head, and phone_light is only 5 W. There is no raised arm, no phone and no glow, which breaks continuity with S124 (phone at his ear). Foreground clutter: the pack and the crowbar hook cross Praew's coat and legs. Tos stands glued to James on screen (the plan has him apart, arms crossed), and a red background light point sits at his ear. Praew, who is in focus, has a head only ~11 % of frame height (the gate asks ≥12 % for medium and closer shots).",
+     "when": "scene f156-249 (6.50-10.38 s), whole shot",
+     "fix": "s125.py: (a) Use v='qb' for Kong, or keep 'back' and move the ear hand out (front-table hand x 0.22 -> ~0.45) so the elbow and the phone's edge clear the head. (b) phone_light 5 -> ~25 W, so his ear and cheek edge and Praew's face pick up the cool light. (c) Camera left*0.95 -> ~1.25 and ~0.1 D lower, to clear the hook off Praew and enlarge her. If Tos still overlaps James after that, shift his mark for this shot only. (d) Optional: James glances at Praew on 'ท่าเรือ' (k≈48-60).",
+     "evidence": ".../pic/strip_S125.png, .../pic/z_S125.png, .../pic/z_S125_left.png, .../pic/z_S125_right.png"
+    },
+    {
+     "shot": "S126",
+     "verdict": "ok",
+     "problem": "Legible at a glance. The timer runs 00:05 to 00:08, consistent with the call starting on 'พ่อ!'. The bars go 2 -> 1 -> 0, and the amber weak-signal text sits above the caption band. The amber text pops on at k21 instead of fading (the call2d alpha bug); it is harmless here.",
+     "when": "scene f250-314 (10.42-13.08 s); amber text from k21",
+     "fix": "None needed. The call2d alpha_composite fix (see S123) turns the pop into the intended fade.",
+     "evidence": ".../pic/strip_S126.png, .../pic/z_fades.png"
+    },
+    {
+     "shot": "S127",
+     "verdict": "must_fix",
+     "problem": "The ECU is off-centre and does not read as a face. One eye sits at x≈0.33-0.50, the mouth at x 0.5-0.92, and the other eye is off the right edge, so the face centre is ~0.25 frame width right of centre. At this scale the brow sits on the eye in a T-shape. A 4-frame blink (k23-26) lands on the open 'o' mouth, so it reads as a yawn or singing. The phone, which is the reason for the shot, is out of frame. The shot adds little over S124.",
+     "when": "scene f315-349 (13.13-14.54 s); blink k23-26 = f338-341 (14.08-14.21 s)",
+     "fix": "s127.py: make it a CU. In orbit(K_, fd, 16.0, 0.78-0.02u, mouth_z+0.02), change the orbit angle 16° -> ~5° and the distance 0.78 -> ~1.5 D, keeping F.pick(50,38). Aim z ≈ 2.33, so both eyes sit in the upper third, the mouth is above y 0.60, and the phone at the ear is in frame. Set blink=0 for this shot, or keep the blink off the open mouth. phone_light 6 -> ~20 W for a cool edge.",
+     "evidence": ".../pic/strip_S127.png, .../pic/z_S127.png, .../pic/z_S127_blink.png"
+    },
+    {
+     "shot": "S128",
+     "verdict": "must_fix",
+     "problem": "(1) On the key beat (the call drops), both screen states are drawn at full strength for 3 frames: 'สายหลุด' over '00:10', and 'ไม่มีสัญญาณ' over the bars and 'สัญญาณอ่อน'. This is the call2d alpha bug: the cross-fade becomes both-on. (2) The reflection in the dead screen is S121 k30, a scowl, the wrong emotion for the line going dead. (3) Pipeline risk: S128 reads S121's rendered frame (REFL_K=30) and silently falls back to a silhouette if it is missing. S121 is not in S128's signature, so re-rendering S121 leaves S128 stale.",
+     "when": "scene f350-386 (14.58-16.08 s); text collision k4-6 = f354-356 (14.75-14.83 s; film 6503-6505)",
+     "fix": "(a) call2d.py: draw each state on its own RGBA layer and use Image.alpha_composite, or hard-switch at k5. (b) After S121 is fixed, point REFL_K at a sad or listening frame. (c) Render S128 only after S121's final frames exist, and add S121 to S128's dependencies/signature so it re-renders when S121 changes.",
+     "evidence": ".../pic/strip_S128.png, .../pic/z_fades.png"
+    },
+    {
+     "shot": "S129",
+     "verdict": "must_fix",
+     "problem": "(1) Small, dark figures: Kong and Praew are ~27 % of frame height, frame mean luma 30, p95 69, and Kong's trousers merge with the street. (2) From k9 to k63 Kong is in profile with a blank cream disc for a face, so his turn to go and Praew stopping him carry no expression. (3) His 1.45 m stride against the pan moves him only ~10 % of frame width, so there is little sense of him leaving. (4) The strap catch (K_REACH 30-40) is a blur. (5) The brightest points are lamp reflections below the caption. (6) At the k7-9 turn, the phone moves from the non-flag hand to the flag-arm hand (global note 1).",
+     "when": "scene f387-450 (16.13-18.75 s), whole shot; catch k30-40 = f417-427",
+     "fix": "s129.py: tighten F.pick(28,22) -> ~(40,32). Or, keeping the lens, move the camera north-east: (12.5, 205.5, ZG+1.8) looking at (5.2, 200.2, ZG+1.6). North stays screen-right, and he walks toward camera-right, so both faces turn 3/4 to camera. soft_key 120 -> ~200 W, plus a cool back rim from the west so the figures separate from the street.",
+     "evidence": ".../pic/strip_S129.png, .../pic/z_S129_pair.png, .../pic/z_S129_turnframes.png, .../pic/z_S129_head.png, .../pic/z_S129_hands5x.png, .../pic/z_S129_phonehand.png"
+    },
+    {
+     "shot": "S130",
+     "verdict": "ok",
+     "problem": "Praew's CU reads. Her mouth moves only on her line and stays clear of the caption (y≈0.58), and the blink at k9-12 is fine. One minor tangency: a yellow hazard stripe touches the edge of her face.",
+     "when": "scene f451-498 (18.79-20.75 s)",
+     "fix": "None needed. Optional: shift the camera ~0.05 D to clear the stripe from her face edge.",
+     "evidence": ".../pic/strip_S130.png, .../pic/z_S130_face.png"
+    },
+    {
+     "shot": "S131",
+     "verdict": "must_fix",
+     "problem": "(1) The ECU shows only one eye (x≈0.51-0.65) for k0-30. (2) As 'ไปไม่ถึงลูก' lands, the face slides ~120 px of 360 to the left in 2-frame steps (k27-42). lean=6*(1-land) on a FRONT card tilts the whole card sideways, so it reads as a head whip or swing, not 'eyes go down, he stops pulling'. (3) No wet eye; there is no tear drawing (already admitted).",
+     "when": "scene f499-552 (20.79-23.00 s); slide k27-42 = f526-541 (21.92-22.54 s)",
+     "fix": "s131.py: (a) lean=0. (b) Land the beat with a chin drop (head dy +0.03-0.05), gaze down, and brows going from 'sc05_hold' to 'grief'. (c) Frame a CU at ~1.5 D with the same F.pick(50,38), aim z ≈ 2.33, both eyes in frame from k0, mouth above y 0.60; Praew's hand on the strap may show at the edge. (d) Optional: a small highlight bead under the near eye as the tear.",
+     "evidence": ".../pic/strip_S131.png, .../pic/z_S131.png"
+    },
+    {
+     "shot": "S132",
+     "verdict": "minor",
+     "problem": "The four finger capsules are identical and close in unison, which looks mechanical (already admitted). The hand is Kong's (s132.py: 'the dark phone in Kong's black glove'), but its cuff enters from the lower right with the fingers from the right edge, while the phone-hand cuff in S123, S126 and S128 is lower left. The phone hand flips sides between inserts.",
+     "when": "scene f553-583 (23.04-24.29 s); close k2-13; squeeze k13-19",
+     "fix": "(a) Mirror the hand so the cuff comes from the lower left, as in the other inserts. Kong's phone is in his left hand in all front views. (b) Vary finger lengths (±10 %) and fan angles, stagger each finger's close by 1-2 frames, start the fingers curled, and add a 1-2 frame overshoot on the squeeze.",
+     "evidence": ".../pic/strip_S132.png; ep1/shots/sc05/s132.py docstring"
+    },
+    {
+     "shot": "S133",
+     "verdict": "minor",
+     "problem": "(1) The caption band covers the far walkers' legs. Computed from the camera at u=0, the feet sit at y ≈ 0.645 (James), 0.68 (Praew), 0.73 (Tos) and 0.80 (Kong), matching the frames. (2) Orange glossy reflections flare at their feet over k28-44 (y≈0.80, luma up to 159). (3) A hot orange sign and the moon at the top pull the eye. (4) There is no 'pale glow at the street's far end' to walk toward. (5) Kong's hair touches the left frame edge for ~4 frames at the start. Sizes (Kong ~34 %, Tos 27 %, Praew 23 %, James 20 % of frame height) read fine for a closing wide. Kong's dark phone still draws mid-blue at the end of his flag arm (global notes 1 and 2).",
+     "when": "scene f584-628 (24.33-26.17 s); flare k28-44 = f612-628",
+     "fix": "s133.py: (a) Pitch the camera down ~10° by moving the target z from ZG+1.7 to ≈ZG-0.8 (camera unchanged). At u=0 all four then sit between y≈0.26 and 0.62, the band falls on empty floor, and the sign and moon most likely leave the top of frame. (b) Set visible_glossy=False on the orange source's light for this shot, and restore it afterwards so it does not leak into the next shot on the same worker. (c) Start the track ~0.15 D further south (tr = 0.75*u - 0.15) so Kong's hair clears the left edge. (d) Optional: a faint cool glow at the far end of the street.",
+     "evidence": ".../pic/strip_S133.png, .../pic/z_S133.png, .../pic/z_S133_details.png, .../pic/z_S133_kong_edge.png, .../pic/z_hands_cmp.png; projection computed with a 35 mm lens on a 36 mm sensor fitted to the 1280 px height"
+    }
+   ],
+   "global_notes": [
+    "The review files are in /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc05/pic. That folder has strip_S121.png to strip_S133.png, zooms of the raw 360x640 frames (z_*.png), the joins and the helper scripts make_strips.py, tile.py and pops.py. Scene frames are given as f; film frame = 6149 + f.",
+    "1. Prop hands swap between drawings (verified in z_S129_hands5x.png and z_hands_cmp.png). In front views the phone is in the left hand and the cutter (green LEDs) is on the flag arm. In side and qb views (S129 k9-63, S133), the phone sits at the end of the flag arm and the cutter is on the far side. Cause: sc05_lib._lkeys puts the phone on arm_n for s>0, and the shared s050.hang_cutter puts the cutter on arm_f for s>0. Both follow scene 02's convention, but views9 draws the anatomical right (the flag) as the near arm. It is low-visibility at phone size, because the blue patch stays in about the same screen spot through S129's turn. Fix it only in scene-05-only code (grep shows only sc05 files import sc05_lib). In _lkeys, return ('arm_f','prop_f') for q/side/qb when s>0 and ('arm_n','prop_n') when s<0. In kong_hands, build the cutter dict locally with the opposite keys instead of calling B.hang_cutter, and leave the shared s050 untouched. Then re-check the far-arm PHONE_ARMS targets: a phone hidden behind the torso in 'fist' is fine after the call drops.",
+    "2. The 'dark' phone draws mid-blue (draw8's default #3b5d9a at glow 0) in S121 k0-7, S129 and S133, after S128 has shown the screen black. Fix: pass a screen image through kong_hands into the phone prop (black PNG when off, the call card when lit). The blue patch at the bottom right in S131 and on the chest in S121/S124 is the radio display, part of the costume, not an error.",
+    "3. The call2d.py alpha bug (scene-05-only file) causes S123's white-on-white slider, S126's amber pop and S128's 3-frame text collision. Draw translucent parts on a transparent RGBA layer, use Image.alpha_composite, and convert to RGB once at the end. The C1 frames cost ~0.07 s each.",
+    "4. Join from scene 04 into scene 05. sc04_draft.mp4 (08:42) still holds the old S120, with the thumb over the avatar's mouth. The new S120 (rendered 12:41 in out_sc04; that render is still running, and I read its frames read-only) ends dimmed but readable, and S121 opens on the mid-blue phone, so the picture is consistent. Problems at the join: the expression jumps from S119 'grief' to S121 'serious' (fix under S121), and the swipe thumb is lower right in S120 but lower left in S123. Acceptable: the stair-foot to pier location jump at a scene start (S122 re-establishes), and the intended d_kong4 to d_kong5 costume change. Re-conform sc04 before judging the join in motion.",
+    "5. There are no one-frame view pops. pops.py, with the caption rows masked, found only the on-twos stepping, and the S122 and S129 view switches are monotonic. On twos, S131's slide (7 steps of ~16 px) and S124's raise (4 steps) look steppy; S131's slide goes away with lean=0.",
+    "6. The caption band (locked; I have not proposed moving it) covers no mouth anywhere; the closest is S131's frown at y≈0.62. It does cover S122's knees, S133's legs (fixed by the S133 pitch), S124's phone at k3-4 and the bottom of S132's phone.",
+    "7. No floating or sinking figures and no abnormal skin casts. The only colour oddity is a red background light point at Tos's ear in S125.",
+    "8. Cut timing: all word cuts land within 1 frame of the word starts (the gate is 3). S121 and S123 are picture-beat cuts set by a lead time (0.50 s and 0.30 s), so changing S123's lead does not touch the word-cut gate.",
+    "9. Lens changes (S122 to ~42 mm, S129 to ~40 mm) are per-shot framing. SC05_PROGRESS lists 'no lens changes' under the look2 lock. If that line is meant to freeze per-shot focal lengths, use the camera moves instead: the north-east camera for S129, and for S122 a camera ~3 D closer with Tos larger in the foreground.",
+    "10. Fix order, cheapest first: the call2d fix (C1 inserts); S127 and S131 camera, lean and blink (89 3D frames); S121 pose and light (41 frames, then re-render S128); S125 (94); S122 (~51); S129 (64); S133 pitch (45). At the logged 12.3 CPU s per draft 3D frame, the 3D re-renders total about 384 frames, roughly 79 CPU minutes. Launch them only within the machine's render cap."
+   ],
+   "not_checked": [
+    "Sound: mix, ducking, loudness, and sync of sound events to picture (for example, buzz SFX against the S121 buzz keys). Out of picture scope.",
+    "Phoneme-level lip-sync. I checked only that mouths move for the speaker alone: Praew in S130; Kong's mouth shut in S124, S125 and S131; the S125 listeners still.",
+    "Real-time playback at phone size. I judged from 6-frame strips, raw-frame zooms and frame-difference scans.",
+    "Final-tier look and sharpness (draft 360x640 upscaled only). The look recipe was excluded by the task.",
+    "The join into scene 06: no sc06 frames exist.",
+    "The new S120 inside a conformed clip: sc04_draft.mp4 is stale, and the new S120 raw frames were still being rendered.",
+    "Foot sliding in S129 and S133.",
+    "Caption wording and typos, beyond the insert UI texts (those glyphs are correct).",
+    "Whether scene 03 and 04 side and qb drawings show the same prop-hand flip (they share s050.hang_cutter).",
+    "The exact S133 camera-pitch result. The numbers come from a projection calculation that matched the observed foot positions, not from a test render."
+   ]
+  },
+  "verify": {
+   "confirmed": [
+    {
+     "shot": "S121",
+     "problem": "The reaction does not read as 'his eyes go to the phone'. On the raw frames, from k11 to k21 the head rolls about 13-15° in the picture plane: relative to the face centre the right eye drops 28 px and the left eye 7 px (360x640). gaze=(0,1.3*look) moves the oval eyes only about 3 px, so the move reads as a quizzical head cock. Expression 'serious' (V brows, a scowl) holds from k0 to k40, but S119 ends on grief (S119 k26) and nothing in the S120 lock-screen insert motivates anger. The scowl also comes back as the reflection in S128 (S121 k30). Scene f0-40 (0.00-1.67 s). Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc05/pic/verify/v_S121_face.png, v_S121_all.png, v_join_S119_S121.png.",
+     "fix": "In s121.py only:\n- expr='grief' for kp<8, then 'sc05_listen' (ring eyes, already registered in sc05_lib) from the first buzz at k8.\n- head=(0.0, 2.0, 0.0, 0.03*look) instead of the 3+13*look roll, so the head gives a small chin drop with no sideways cock.\n- gaze=(0.0, 2.2*look). The ring pupils then travel 0.044 inside a 0.085 ring, so the look down reads.\n- Keep BUZZ (8,17),(25,34) and K_LIT unchanged so the mix still matches.\n- Optional: blend the phone hand 'chest' -> 'look' over K_EYES (he lifts it to read it; S122 already starts in 'look').\nAfterwards, redraw S128 (its reflection is S121 k30). Not checked: a still of the new pose."
+    },
+    {
+     "shot": "S122",
+     "problem": "(a) 'Three heads turn to it' plays as three people turning their backs to us. At k0, Praew, James and Tos are already in profile facing screen-right, which in the picture already means toward Kong. The eased turn flips them to back views (Praew k14-15, James k19, Tos k21) and holds them there to the end (f55-101).\n(b) The brightest thing in frame is not the phone but its light's reflection on the wet ground under Kong: 250 px above luma 150, mean RGB (214,213,226), at x 0.63, y 0.77 (just under the caption band). The screen on his chest is 130 px at RGB (68,88,158). The blob shrinks with the cup (k46+), so it is the phone point light, which key_light creates visible to glossy rays. Evidence: .../verify/v_S122_group.png, v_S122_turn.png, v_S122_ruler_k0.png.",
+     "fix": "In s122.py:\n(a) Cheat the eyelines toward the camera. Start the three facing about (0.75,-0.66,0) (3/4 front, screen-left) instead of NORTH. End on (to+Vector((0.9,0,0))).normalized() for Praew and James, about 74-76° off the camera axis: profile facing right with the face visible. End Tos on (to+Vector((1.2,-0.2,0))).normalized(), about 3/4 front right. The turn then passes through the front drawing.\n(b) Give this shot its own light: ph=L.phone_light(..., name='sc05_phone122'); ph.visible_glossy=False. prep() hides every sc05_* object at each shot's setup, so nothing leaks. Setting visible_glossy on the shared 'sc05_phone' inside S122 would carry into later shots rendered by the same worker.\n- Raise that light moderately (26 -> about 50 W) and check one still for a light pool on the pier.\n- Do not use the 42 mm framing (see downgraded). If a tighter frame is wanted, F.pick(38,...) at the current aim keeps Tos at x≈0.10 and makes Kong about 19 % tall."
+    },
+    {
+     "shot": "S125",
+     "problem": "For all 94 frames (f156-249) the OTS shows no phone call. In the back drawing, the 'ear' hand target (0.22,-0.50) sits inside the head silhouette, so there is no raised elbow, no phone and no glow. S124, the cut before, has the arm up and a lit phone at his ear, and the plan asks for 'past Kong's ear and the glowing edge of the phone'. Kong's hair tip also touches Praew's right cheek (about 5 px at x 0.58-0.59, y 0.46). His ear is at the height of her face (y 0.45-0.55), right beside it. Evidence: .../verify/v_S125_right.png, v_S125_ruler_k40.png, v_S124_S125_join.png.",
+     "fix": "In s125.py:\n- First move the camera further to Kong's left: left*0.95 -> about 1.25-1.4. He is the near object, so he slides about 0.1 of frame width to the right (his centre goes from 18° to 22° off axis; the half-width is 16°), which opens space beside Praew's face.\n- Then show a raised elbow on the camera side at shoulder height, and keep the hand and phone behind his head: either v='qb' with his left side toward the camera, or the elbow pushed out.\n- Do not push the hand or phone itself out from the head (the finding's x 0.22->0.45). At ear height it would land on Praew's face.\n- phone_light 5 -> about 20 W, so his hair and ear edge and her near cheek pick up the cool glow.\n- Check one still: the elbow should sit on her shoulder, not her face.\nNote: the camera move does not enlarge Praew (camera-to-Praew distance goes from 4.34 to 4.41 m)."
+    },
+    {
+     "shot": "S127",
+     "problem": "The framing is off-centre and shows half a face. One 'down' eye with its lid bar (it reads as a T) sits at x 0.24-0.60; the mouth is at x 0.51-0.93; the other eye is off the right edge (only its brow tip shows at x 0.94-1.0). The face centre is at about 0.73 of frame width. Cause: the 16° orbit at 0.78 D shifts the face card about 0.07 m sideways against the body-axis aim, about 0.23 of the 0.32 m frame. The automatic blink also lands on the fully open 'o' mouth (k23-26, eyes shut k24-25 = f339-340), so the moment reads as a yawn. Scene f315-349. Evidence: .../verify/v_S127_all.png.",
+     "fix": "In s127.py:\n- Orbit 16° -> about 4°, distance 0.78 -> about 1.0 D, keep F.pick(50,38), aim z≈2.33. The eyes (z 2.44) land near y 0.35 and the mouth (z 2.255) near y 0.60, above the caption band. Both eyes (0.21 m apart) fit the 0.405 m frame. This is the framing S131 settles on at k42-53.\n- Use expr 'sc05_hold' (oval eyes, as in S131) instead of 'grief', whose 'down' eye draws the T at this scale.\n- blink=0 for the whole shot.\n- Leave the phone out of frame; S126 and S128 carry it. The finding's 1.5 D frame would not hold the phone either: that frame is ±0.30 m, and S124 shows the phone about 0.40 m from the face centre.\nNot checked: a still."
+    },
+    {
+     "shot": "S128",
+     "problem": "(1) On the call drop, at k4-6 (f354-356, film 6503-6505), '00:10' prints over 'สายหลุด', and 'ไม่มีสัญญาณ' prints over the bars and 'สัญญาณอ่อน', all at full strength. Cause, verified: call2d.py draws RGBA fills on an RGBA image. PIL does not blend in that case; it writes the alpha into the alpha channel, and convert('RGB') then drops it. A test fill with alpha 40 came out full red.\n(2) In the draft mp4 the dead screen reflects S121 k30's scowl: the wrong emotion for the line going dead.\n(3) The reflection depends on render order:\n- The raw S128 draft frames (rendered 12:05) are older than S121's (12:18-12:23) and contain the silhouette fallback.\n- The draft mp4 shows the face only because finish_ep.py redraws C1 frames when --base-size differs from the output size.\n- run_ep.py renders C1 shots first ('Order: C1 first'), and a final conform at 720x1280 does not redraw them, so the final S128 will carry the silhouette (or a stale S121).\n- S121 is not in S128's DEPS or signature.\nEvidence: .../verify/v_S128_lost.png, v_S128_refl_x4.png, mp4_S128_raw_3.png.",
+     "fix": "- s128.py: a hard switch on the beat, lost = 0.0 if k < 5 else 1.0, with no cross-fade. Even a correct 4-frame fade would overlap two text states at phone size.\n- Optional root fix in call2d.py (scene-05-only): draw partial-alpha text onto its own RGBA layer and alpha_composite it. The same bug makes S123's 46-alpha slider solid and S126's 'สัญญาณอ่อน' pop on; re-check both if you change it.\n- After the S121 fix, keep REFL_K on a look-down / listening frame (k30 works once S121 changes).\n- Final run: render S128 only after S121's final frames exist, with --force on S128 alone (seconds). Check that its last frame shows a face, not the silhouette, before the conform.\n- Add s121.py to S128's DEPS so a changed S121 purges S128."
+    },
+    {
+     "shot": "S131",
+     "problem": "For k0-26 only one eye is in frame (x 0.51-0.65), but the plan says 'eyes'. Then, on 'ไปไม่ถึงลูก', the face slides 119 px of 360 to the left in about 20 px steps every second frame (k27-43 = f526-542). Measured eye x: 209, 205, 194, 177, 156, 135, 116, 100, 91, 90. It reads as a head swing or re-frame, and the face ends rolled about 6°. Cause: lean=6*(1-land) on the FRONT drawing rotates the upper body in the picture plane about the hip (draw8: 'upper body pivots about the hip centre by lean'), plus the head tilt ramp from 1° to 6°. Scene f499-552. Evidence: .../verify/v_S131_all.png.",
+     "fix": "In s131.py:\n- lean=0 for the whole shot. The current camera already holds both eyes (x 0.25 and 0.82, y≈0.33-0.36) with the mouth at y 0.60, as measured at k42-53, so no reframe to 1.5 D is needed.\n- Land the beat inside the face: head=(0, 2.0, 0, 0.03*land) (a small chin drop, no roll ramp) and gaze=(0.45*(1-land), 2.0*land).\n- Hold half lids from the land (blink=1) rather than switching to 'grief', whose 'down' eye draws a lid bar that reads as a T at this scale (see S127).\n- A tear bead is optional polish."
+    }
+   ],
+   "downgraded": [
+    {
+     "shot": "S121",
+     "problem": "The light-up is weak and not blue on the face (fix (c): soft_key 45->20 W, phone light 4->70 W).",
+     "reason": "Measured, the light-up reads. Between k8 and k11 the whole face rises from luma 159 to 188 (+18 %) and the lower face from 168 to 198. Frame mean goes from 55 to 76, and the blue chest spill from 5.2k to 23.3k px. Only the colour stays neutral: a (0.78,0.88,1.0) light on a cream face cannot look cool. A cooler tint is optional polish, not a must."
+    },
+    {
+     "shot": "S121",
+     "problem": "The phone reads as a badge, there is no dark-to-lit flash, no 'putting away' motion, the buzz is too small (0.012->0.025), and the screen should show an incoming-call image.",
+     "reason": "It is the same plain blue prop as in S119 and S124, so it is consistent. The screen does step from RGB (6,40,118) to (3,83,189) at k9-11, and a dimmed rather than black start matches S120's dimmed end. The buzz jitters ±3.25 px in x and ±2.5 px in y on alternate frames at 360 wide (about 1.8 % of width peak to peak), which is visible. A screen image in S121 alone would clash with S124's plain screen. All optional."
+    },
+    {
+     "shot": "S122",
+     "problem": "Fixes (c) dim the practicals in this shot only and (d) tighten to F.pick(42,34) aimed between Praew and Kong so he is at least 22 % tall; also the invisible cup beat and the length (61 vs 49 frames).",
+     "reason": "Dimming the lamps in one shot breaks continuity with S121/S124/S125, and it is not needed once the floor reflection is removed.\nThe 42 mm framing is wrong. I modelled the lens as 32 mm with a 36 mm vertical sensor fit; it predicts Kong at x 0.668 (measured 0.665) and Tos at 0.163 (measured about 0.16). At 42 mm aimed between Praew and Kong, Tos's centre falls at x≈-0.05, so one of the 'three heads' leaves frame, and Kong reaches only about 21 %.\nThe cup is a detail at a 16 % figure height; the glow dimming still reads.\nThe length comes from the narration ('กลางความมืด' ends at 4.248 s = f102), not from the shot."
+    },
+    {
+     "shot": "S125",
+     "problem": "Praew's head is only ~11 %; Tos is glued to James; a red light point sits at Tos's ear; the hook and pack clutter cross Praew; optional James glance.",
+     "reason": "Praew's head runs from hair top y 0.405 to chin 0.552: 14.7 % of frame height. Only her face disc is 11.6 %, so she passes the 12 % gate. Tos and James are about 0.05 of frame width apart, not overlapping. The red point is a few pixels in the gap between them. The crowbar hook crosses her coat at chest height and the red block crosses her legs; that is normal OTS foreground, and her face is clear. The one contact (Kong's hair tip on her cheek) is fixed by the camera move in the confirmed fix."
+    },
+    {
+     "shot": "S127",
+     "problem": "The phone, the reason for the shot, is out of frame, and the shot adds little over S124.",
+     "reason": "The plan's beat is the mouth opening with no sound. The phone is carried by S124, S126 and S128. At about 1.0 D (the corrected fix) S127 is clearly tighter than S124's 2.05 D, so it stays a distinct shot."
+    },
+    {
+     "shot": "S129",
+     "problem": "The whole finding: small dark figures, Kong's blank profile face, little travel, the strap catch is a blur, lamp reflections are the brightest points, the phone switches to the flag-arm hand. Proposed: a 40 mm lens or a camera at (12.5,205.5), and soft_key 200 W.",
+     "reason": "At phone size (mp4 frames at 270x480) the beat reads: Kong turns and walks right, Praew follows, and from k38 her white sleeve and blue glove are clearly on his pack, not a blur.\n- Figures are about 24 % of frame height (head top 0.40, feet 0.635), larger than S122's 16 %.\n- Frame mean luma is 29-32, the same as S122 and the scene's UND level, and the white coat and orange vest separate from the street.\n- Kong's blank face in profile is the side drawing at this size (the look is being tested separately); the emotion is carried by S130 and S131.\n- The phone does not change hands: at k6 it is in his screen-right (left) hand, and at k9-24 it hangs at the far hand while the flag arm holds the cutter.\n- The lamp reflections at y 0.75-0.76 sit below the caption glyphs, not on them.\n- The proposed camera is untested (background and geometry unknown), and it would make him walk toward the camera (0.83 m closer over his 1.45 m), which weakens the 'leaving' this same finding asks for.\nOptional only: F.pick(28,22) -> about (35,28) with the existing pan, for figures about 30 % tall."
+    },
+    {
+     "shot": "S131",
+     "problem": "Reframe to a CU at ~1.5 D, and add a wet eye / tear drawing.",
+     "reason": "lean=0 alone centres both eyes at the current 0.94 D (measured at k42-53), so a 1.5 D reframe is unnecessary; it would also turn the planned 'eyes only' ECU into a CU like S124 and S130. The tear is optional polish the builder already listed. Not checked anywhere in this review: stills of any proposed fix (no Blender allowed), the audio (not listened to), and the final-size look of the profile faces."
+    }
+   ]
+  }
+ },
+ {
+  "lens": "sound-timing",
+  "review": {
+   "shots": [
+    {
+     "shot": "JOIN sc04>sc05",
+     "verdict": "must_fix",
+     "problem": "The Unsent_Letter cue really does continue across the seam: the source lines up at 3.1667 s with 0 ms error, and the gains on each side are within 0.6 dB. But both scenes fade it at the cut. sc04 fades it out over its last 0.3 s (mix_sc04.py line 225, music_seg(..., fin=1.2, fout=0.3)) and sc05 fades it in over its first 0.30 s (mix_sc05.py line 162). The result is a V-shaped hole in the music, about 20 dB deep and about 0.35 s wide, exactly on the scene cut. After it the bed swells from -49.8 to -32.9 dB over sc05's first 0.45 s, and the narration ducks it again at 0.50 s. The piano drops out and comes back on the join. The builder already knew about this.",
+     "when": "film frame 6149: sc04's last 0.3 s plus sc05 0.00-0.45 s (scene f0-11)",
+     "fix": "mix_sc05.py: delete line 162 (k = int(0.30 * SR); y[:k] *= np.linspace(0, 1, k)[:, None]). mix_sc04.py line 225: change fout=0.3 to fout=0.0 for the Unsent_Letter segment, because it carries on in sc05. Re-run both mixes and finish_ep. If sc04's mix must not be touched, at least cut sc05's fade-in to 0.02 s, which halves the hole. Pass check: 50 ms music levels across the seam stay within +-1.5 dB.",
+     "evidence": "a3_join.py: FFT cross-correlation of each music stem against Unsent_Letter.mp3, plus 50 ms levels across the seam for music, amb, fx, hits, voice, bed and mix."
+    },
+    {
+     "shot": "S121",
+     "verdict": "minor",
+     "problem": "Picture and sync are clean. Buzz 1 starts at f8 and buzz 2 at f25, both on the phone shake (BUZZ (8,17)/(25,34)). The first caption แล้วโทรศัพท์ก็สั่น shows from f12 to f40. The blink at k3-6 is clean. The frame-difference spikes at k9-18 are the intended light and shake. The one problem: buzz 1 runs 0.333-0.708 s and its tail sits under the first syllables แล้วโทร..., which start at 0.50 s. That makes 0.3-0.7 s the only 0.4 s window in the scene where the voice is less than 12 dB over bed+hits (10.3-10.6 dB; the report's with_hits.window_min_db is 10.6). Buzz 2 (1.04-1.42 s) passes the gate, but in 50 ms slices its 0.5-4 kHz harmonics are only 2.4-9 dB under ...ศัพท์ก็สั่น.",
+     "when": "f8-17 (0.33-0.71 s), and to a lesser degree f25-34",
+     "fix": "mix_sc05.py line 171: put(hits, V.buzz((f1_ - f0_) / 24.0, seed=10 + k_), tz, -6.0, pan=0.0, fout=0.20). The attacks stay on picture at k8/k25 and the tails fall away under the words. Alternatively set buzz 1 to -9 dB. Re-run and confirm with_hits.window_min_db >= 12.",
+     "evidence": "a9_withhits.py: the only window under 12 dB is at 0.3 s. a6_audible.py: buzz 1 is +7.6 dB over the rest in 100-1500 Hz. a2_events.json for sync."
+    },
+    {
+     "shot": "S122",
+     "verdict": "ok",
+     "problem": "Nothing blocking. The three head turns (praew k4-18, james k7-21, tos k11-26) finish in 3/4-back views. That is correct, because KM (x 4.6) is deeper than PM/JM/TM, so they turn to look back at him. The 3/4-front to back switches at k19/k21 are on small figures and are acceptable. The cup cloth (K_CUP 38-50) lands at f79 in sync. The cloth and the breath sit about 11 dB under the rest, which is fine as texture. The plan's shadow up the pier was dropped (builder knew; THROW_W 0). Side note, look/set only and not reviewed: an orange lamp head burns at the upper left (about x 0.25, y 0.37) for the whole shot, while the plan reads 'one light in total darkness'.",
+     "when": "f41-101",
+     "fix": "None needed. If the lamp is the work-lamp leak being fixed elsewhere, re-check this shot after that fix.",
+     "evidence": "v_s122_full.png, v_s122_k18_24.png, p1_motion.json, a6_audible.py (cup -11.3 dB, breath -11.8 dB)"
+    },
+    {
+     "shot": "S123",
+     "verdict": "ok",
+     "problem": "None. The buzz at f102-106 is clearly audible (+14.2 dB over the rest in its band). The answer tick is at f108.5 and the screen switch at f109, within one frame. The caption พ่อ! (f109-120) stays clear of the insert's own text. The motion spikes are the intended screen switch K_SW 2-7.",
+     "when": "f102-120",
+     "fix": "None.",
+     "evidence": "v_s123.png, a2_events.json, a6_audible.py (buzz +14.2 dB, tick +3.1 dB)"
+    },
+    {
+     "shot": "S124",
+     "verdict": "minor",
+     "problem": "The phone raise K_UP (0,8) runs off the twos clock kp. So the phone reaches the ear in only three large drawings (k3, k5, k7), each about a third of the travel. The 9 W phone light moves with it, so the light on the face also jumps three times; at phone size this reads as an arm snap. The phone also passes through the caption band at k3-6 under พ่ออยู่ไหน! (builder knew). Kong's mouth stays shut as planned, and the cloth sound at f122 is in sync (+2.1 dB).",
+     "when": "f124-128 (k3-7); band crossing f124-127",
+     "fix": "s124.py line 19: K_UP = (0, 12). That gives six drawings on twos and keeps the ease soft at both ends; the phone is still at the ear by k12 (5.54 s), well inside พ่ออยู่ไหน!. Check stills k0-14.",
+     "evidence": "v_s124_k0_11.png, p1_motion.json (spikes at k3/5/7/9)"
+    },
+    {
+     "shot": "S125",
+     "verdict": "ok",
+     "problem": "None found. This is the three-shot under the daughter's s79. The faces are above the caption band, there are no motion spikes, and there are no sound events apart from the phone voice, which sits 25.8 dB over the bed.",
+     "when": "f156-249",
+     "fix": "None.",
+     "evidence": "c_s125_s129_s132.png (f160/f200/f240), p1_motion.json, mix report sentences"
+    },
+    {
+     "shot": "S126",
+     "verdict": "ok",
+     "problem": "None blocking. The bars and weak-signal UI (BAR_1 16-22, K_WEAK 20-28, BAR_0 40-46) stay clear of the captions. The dead-line crackle at f308 (k58) is audible (+7.8 dB) and ends the break-up, while the UI still reads สัญญาณอ่อน. สายหลุด only appears 45 frames later, in S128. That works as 'the audio dies first'. The heavy break-up deliberately takes the last ~0.45 s of s80 (...ญานะ); the caption carries the words.",
+     "when": "f250-314; crackle f308",
+     "fix": "None.",
+     "evidence": "v_s126_end.png, a2_events.json, a6_audible.py"
+    },
+    {
+     "shot": "S127",
+     "verdict": "ok",
+     "problem": "The silent 'o' (K_OPEN 10-16, held, K_SHUT 26-34) plays under the narration as planned ('พ่อ' formed, no sound). The mouth is above the caption band and does not flap. Only one eye shows, which is fine for a mouth ECU (builder knew it is a flat ECU). The breath-in at f324 is in sync but sits 23.7 dB under the rest, so nobody will hear it. The plan asks for no sound here, so this is harmless.",
+     "when": "f315-349",
+     "fix": "None required. If the breath should be heard, raise it from -12 dB to -4 dB at line 183, or put it on the hits bus.",
+     "evidence": "c_s127_s128.png, a6_audible.py"
+    },
+    {
+     "shot": "S128",
+     "verdict": "minor",
+     "problem": "(a) The call-ended beeps start from the caption end: t_beep = caption end + 0.04 = 15.859 s. The narrator's voice actually stops at 15.52 s. So the beeps play at f380.6-387.8: 24-28 frames after สายหลุด (K_LOST f353-357) and after the screen has finished dimming at f379. Beep 2 overlaps the onset of 'ก้อง' (16.12 s) by about 30 ms and crosses the cut into S129 by 0.8 frames. (b) The caption ก้องยังไม่ทันรับปาก stays on for one frame into this shot (f350, white text over the UI). The UI and caption text never overlap.",
+     "when": "beeps f380.6-387.8; caption linger f350",
+     "fix": "mix_sc05.py line 186: t_beep = W(\"สัญญาณก็ขาด\", end=True) - 0.20. The beeps move to 15.62-15.92 s (f374.9-382.1): they play while the screen dims and are 0.2 s clear of both 'ก้อง' and the cut. If they come out too soft under the duck's release, raise them from -9 dB to -6 dB. Caption: end the s81 phrase ก้องยังไม่ทันรับปาก at film frame 6499 (270.7917 s) in captions_ep1.ass.",
+     "evidence": "a8_gaps.py (voice silent 15.525-16.10 s), a2_events.json, c_s127_s128.png (f350, f381, f386)"
+    },
+    {
+     "shot": "S129",
+     "verdict": "minor",
+     "problem": "The turn cloth at f388 is in sync. The steps follow the code's gait cadence (Kong every 0.46 s from k12, Praew every 0.31 s from k6), within about 2 frames. However, 8 of the 10 steps sit 4-19 dB under the narration even in their own 60-300 Hz band. Only f408 and f410 fall in a voice gap (+10.7 dB). The strap snatch at f428 is in sync with the reach at f427, but it is -28 dB in 1-6 kHz and -7 dB in its low thump. So the shot's key action, Praew stopping him, has almost no sound. Small: at k12 Kong's feet snap into the stride in one drawing (gait8 start); it is a small figure, so leave it. The figures and the grab read at phone size.",
+     "when": "f387-450; strap f428",
+     "fix": "mix_sc05.py: add hits_nc = np.zeros((N, 2)) at line 150. Put the strap there instead of in hits (line 196, same -2 dB), and after line 216 add hits += hits_nc * db(-13.0). The strap then skips the 300-8000 Hz carve (worth +15 dB). Re-check that with_hits.window_min_db stays >= 12. Leave the steps alone.",
+     "evidence": "a6b_low.py, a6_audible.py, v_s129_grab.png, v_s129_k8_30_figs.png"
+    },
+    {
+     "shot": "S130",
+     "verdict": "ok",
+     "problem": "None. Lip-sync is on frame: the open-mouth pixel count follows the mouth track (r 0.99) and the voice (r 0.91 at lag 0, at most 0.54 at +-1 frame). The mouth stays closed through the pause at f478-484 and is above the caption band. The brows stay steady across mouth changes, so there is no expression snap. The blink at k9-13 is fine. Note: the limiter's worst click is in this shot (19.27 s, f462); see MIX.",
+     "when": "f451-498",
+     "fix": "None.",
+     "evidence": "p3_lips.py output, v_s130_overview.png, v_s130_brows.png, v_s130_brows2.png, c_s130_s131.png"
+    },
+    {
+     "shot": "S131",
+     "verdict": "must_fix",
+     "problem": "(1) Hard voice cut-off. The narration master ends s83 ...ไปไม่ถึงลูก with a hard cut at scene 22.330 s. The word itself ends naturally at about 22.25 s (-42.6 dB). After that the master rises again (-41 to -25 dB), the last 5 ms is a burst at -17.7 dB with a stem peak of 0.437, and then it drops to zero within 2 samples. That is a loud click on the climactic line, over a bed at about -39 LUFS. (2) Framing. The plan asks for Kong's eyes only at 100 mm; the code uses 50 mm. From k0 to about k33 only one eye is in frame, because the other is cut by the right edge. Then lean = 6.0*(1-land) slides the face sideways about 1/3 of the frame width (left eye from 0.57 to 0.25 of the width, k24 to k44). The 'words land' beat reads as a pan, not a small head drop. The mouth is above the band and the caption is fine.",
+     "when": "click: 22.330 s = f535.9 (k37, film 6685); framing k0-33, slide k25-42 (f524-541)",
+     "fix": "(1) mix_sc05.py, after line 135: e0, e1 = I(F0 + 22.245), I(F0 + 22.265); v[e0:e1] *= np.linspace(1.0, 0.0, e1 - e0); v[e1:I(F0 + 22.90)] = 0.0. This fades at the natural end of ลูก and drops the cut-off tail. If listening shows the tail belongs to ลูก, use a 20 ms fade at 22.310-22.330 instead. (2) s131.py line 42: set lean=0.0 for the whole shot and keep the head pitch 1+5*land and the gaze drop. The framing from k44 (both eyes, brows, mouth at about 0.61, above the 0.64 band line) then holds for the whole shot. Optionally add the plan's 2 % creep. Check stills k0, k30 and k53.",
+     "evidence": "a5c_tail.py (5 ms levels 22.10-22.345 s), a5_limiter.py (sentence edges), v_s131_k0_22.png, v_s131_k24_44.png, v_s131_k44_53.png, c_s130_s131.png"
+    },
+    {
+     "shot": "S132",
+     "verdict": "minor",
+     "problem": "The insert reads: the fingers close (K_CLOSE 2-13) and squeeze (13-19) above the band, and the caption only covers the wrist and cuff. The hand looks mechanical (builder knew). The two creaks (f555, f567) are in sync but 38-44 dB under the rest in their 700-3500 Hz band. ก้องกำโทรศัพท์แน่น runs without a break over the whole shot (only 25 ms dips at 23.40 and 23.63 s), and the creaks are cut three times: -6/-8 dB, then -13 dB on the hits bus, then the -15 dB carve. The plan lists no sound for S132, so leaving it silent is allowed.",
+     "when": "f553-583",
+     "fix": "Either accept no creak, or put both creaks on the no-carve hits_nc buffer (see S129), at 0 dB and -2 dB. Then check with_hits.window_min_db >= 12.",
+     "evidence": "a6_audible.py (creak -38.4/-43.6 dB), a8_gaps.py, c_s125_s129_s132.png (f556-583)"
+    },
+    {
+     "shot": "S133",
+     "verdict": "minor",
+     "problem": "The file of four (James leading, Kong last) walks with knees and feet inside the caption band for the whole shot under แล้วเดินตามเจมส์ไป. The walk still reads from the bodies and the track (builder knew it is wide-ish with small figures). At f584-590 Kong is cut by the left edge, although the code comment says he is fully in frame from the first frame. The previous caption stays on for one frame (f584). The added far steps are -38 dB under the narration and -4.4 dB in the last 0.25 s; the plan asks only for drips and far sirens, and those are present.",
+     "when": "f584-628; caption linger f584",
+     "fix": "s133.py line 34: lower the look-at z from L.ZG + 1.7 to about L.ZG + 0.6 (roughly 5 degrees more tilt) so the feet sit at or above 0.62. Bring Kong fully in at k0, for example by starting tr 0.5 m earlier or using 32 mm. Check one still each at k0 and k44. Caption: end ก้องกำโทรศัพท์แน่น at film frame 6733 (280.5417 s).",
+     "evidence": "c_s133.png, v_s133_floor.png (no stray light pools, only small orange glints), a6_audible.py"
+    },
+    {
+     "shot": "MIX (whole scene)",
+     "verdict": "minor",
+     "problem": "(a) Limiter, line 252: it is a +-4 ms sliding minimum with no smoothing. It acts on 12.1 % of samples, by up to -5.17 dB, with 628 one-sample gain jumps above 0.5 dB (largest 2.7 dB at 14.93-15.02 s). At the worst point the jumps add 5-16 kHz ticks 14 dB above the programme's own HF (19.27 s, f462, about -48 dBFS), and +7 to +8 dB at 1.81 s and 8.82 s. Expect a faint crackle on loud syllables on headphones. (b) Ducking pump: in pauses the bed rises by a median 2.6 dB, p95 8.6 dB, max 9.9 dB. Worst cases: music +8.2 dB in the dead-line gap 12.52-13.12 s (f300-315), then pushed down with a 30 ms attack when ก้องยังไม่ทันรับปาก starts; +5.2 dB at 3.94-4.54 s (f94-109); +5.0 dB at 15.52-16.11 s (f372-387). The cause is the 0.5 s release at line 151 (builder knew).",
+     "when": "limiter: 1.8, 8.8, 12.4, 14.9-15.0, 17.3, 19.27, 23.8 and 24.7 s; pumping at f94-109, f300-315 and f372-387",
+     "fix": "(a) After line 252 add: g = np.convolve(np.pad(g, (k, k), mode=\"edge\"), np.ones(2 * k + 1) / (2 * k + 1), \"valid\"). Taking the minimum first and then averaging keeps the -1.5 dB ceiling exactly (checked: max |pre*g| = 0.8414 = the ceiling). (b) Line 151: envs = follower(v2, 0.03, 1.2), then re-check that bed_rise_in_word_gaps p95 is 4 dB or less (sc04 is 4.3). If the +8 dB swell at the dead line is wanted, keep it but give the re-duck at 13.12 s about a 0.3 s attack.",
+     "evidence": "a5_limiter.py, a5b_click.py, a4_pump.py, mix_sc05_report.json (limiter_max_db -5.17, pump p95 7.3)"
+    }
+   ],
+   "global_notes": [
+    "Must-fix before the final render or delivery: S131 (the click at 22.33 s on the last word of s83, plus the one-eye framing and sideways slide) and the music hole at the sc04>sc05 join. Every audio fix is mix-only: re-run mix_sc05.py, then finish_ep.py scene. The picture fixes (S124, S131, S133) change only shot code, so they add no render cost if made before the final render (estimated 8.49 CPU-h).",
+    "Evidence files (scripts a1-a9 and p1-p3, sheets v_*.png and c_*.png) are all in /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc05/snd/. Nothing outside that folder was written. All runs used nice -n 15 with single-threaded BLAS.",
+    "Clip audio matches the mix: lag 0, static gain -1.11 dB to -14 LUFS, residual -39 dB.",
+    "Picture: no black, frozen, duplicate or flash frames. The clip is frame-aligned with the raw renders at every cut. The large brightness jumps S126>S127>S128 and S130>S131>S132 are the cuts between the bright 2D phone inserts and the dark ECUs, as edited.",
+    "Sound timing: buzzes f8/f25 exact, S123 buzz f102, answer tick f108.5 against the screen switch at f109, cloth f122, dead-line crackle f308, breath f324, turn cloth f388, steps within about 2 f of the code's heel strikes, strap f428 against the reach at f427, S131 breath f541, creaks f555/f567. Nothing is off picture by more than 2 frames. The only placement problem is the call-ended tone, 24-28 frames after สายหลุด (see S128).",
+    "Captions: all 19 phrases are present and on their voice. The first line แล้วโทรศัพท์ก็สั่น shows f12-f40. No caption sits on an insert's own UI text. The only timing slips are one-frame lingers over the cuts at f350 and f584.",
+    "The house gate (voice at least 12 dB over the bed every second) passes against the bed alone: minimum 15.2 dB, average 29.3 dB. With hits included it fails only at 0.3-0.7 s, from S121's buzz 1 (10.6 dB).",
+    "Voices: all are Ohm, which is a locked decision. The daughter is the narration through a 340-3400 Hz band-pass with a soft clip, so she is clearly 'on a phone' (spectral centroid 813-916 Hz against the narrator's 539-624 Hz) and sits 25.8-30.1 dB over the bed. She is still an adult male voice: dry F0 113-126 Hz on s79/s80, against the narrator's 101-109 Hz. Praew's s83 is the unprocessed narrator at F0 109 Hz. A formant or pitch shift (ffmpeg's rubberband filter is available here) would be the user's call; no new TTS has been proposed.",
+    "Optional balance note: the bed averages 29.3 dB under the voice (house target about 20, sc04 23.7) and sits at -39 LUFS (sc04 -33.3). The Unsent_Letter piano is barely there during the call. If it should be more present, ramp the music up about 3 dB from the seam over 2 s using the curve() at line 165; a sudden step would break the join match. The 14 dB guarantee still clamps.",
+    "Lip-sync: S130 measured on frame. S124 and S131 have Kong's mouth shut throughout, as planned. S127 holds a silent 'o' under the narration, as planned. No hand or phone covers a speaking mouth, and no caption covers a mouth."
+   ],
+   "not_checked": [
+    "Nobody listened. Every audio verdict comes from measurements (band levels, sample steps, envelopes, correlation). The s83 click, the limiter ticks, the pumping and the s80 break-up should each be confirmed by ear once after the fixes.",
+    "The join from scene 05 to scene 06: there is no sc06 mix or picture yet.",
+    "The episode master join and level (finish_ep.py master) were not run.",
+    "The final-tier look: only the 360x640 draft frames were inspected, and the look recipe is out of scope. The source of the orange lamp in S122 was not traced.",
+    "Footsteps against foot contacts frame by frame: the feet are small and dark, so steps were checked against the code's gait clock to about 2 frames, and the walk-halt easing at the end of S129 was not measured.",
+    "How well the Thai tones and words survive in the phone voice (340 Hz high-pass, soft clip) and the heavy break-up on s80's last words; this needs a listener.",
+    "Legibility of the 2D inserts' UI text at phone size, beyond checking that captions do not overlap it.",
+    "The S131 and S133 framing fixes are proposals; their exact framing was not rendered or verified."
+   ]
+  },
+  "verify": {
+   "confirmed": [
+    {
+     "shot": "JOIN sc04>sc05 (film 6149: sc04's last 0.3 s and sc05 frames 0-13)",
+     "problem": "The problem is real, and slightly worse than reported. I measured both scenes' stems and rebuilt the seam in a simulation that matches them to 0.00 dB (evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc05/snd/verify/v6_join_measure.py and v7_join_sim.py, with .json).\n\nWhat happens now:\n- Up to -0.3 s, Unsent_Letter runs at a gain of -21.8 dB: g_let is -13.75 dB, and sc04's duck adds -8 dB, held on by its 0.7 s hold after s76.\n- sc04's fout=0.3 and sc05's 0.30 s fade-in pull the 50 ms music level from about -43 dB down to -63.1 dB (sc04's last 50 ms) and -55.2 dB (sc05's first 50 ms).\n- sc05's duck follower starts from zero, with no history and no hold. So from 0.25 to 0.50 s the piano plays UN-ducked: gain -13.8 dB, level about -37.6 dB, which is 5-6 dB louder than before the cut. The rain bed jumps the same way, from about -51 to -44 dB.\n- s77 then ducks both again at 0.50-0.55 s.\n\nAll of this falls in the voice gap between the end of s76 (-0.30 s) and the start of s77 (+0.50 s), so nothing covers it. The piano drops out on the cut, comes back louder, then drops again.\n\nThe proposed fix does not work:\n(a) fout=0.0 makes mix_sc04.music_seg crash. Line 98 has no guard; with k=0, y[-0:] is the whole array, and I reproduced the ValueError.\n(b) If the fades are removed but the ducks are left as they are, the music gain steps from -8.0 to 0.0 dB exactly on the cut (-42.8 to -34.9 dB within one 50 ms window), holds for 0.5 s, then ducks 8 dB again. That fails the fix's own +-1.5 dB pass check.\n(c) The fallback (sc05 fade-in of 0.02 s, sc04 untouched) makes the piano pop back 27.7 dB within 20 ms after sc04's fade to silence. That is worse than now.\n\nNot heard: I cannot listen. The per-scene loudness gains in the master join differ by only 0.1 dB (-1.0 vs -1.1 dB), so the join itself does not hide or add a step.",
+     "fix": "Audio only; no frames are re-rendered.\n\nmix_sc05.py:\n1. Delete line 162 (the 0.30 s fade-in).\n2. After line 212, add `duck[:I(F0 + 0.55)] = db(-8.0)`. This starts the music and rain bed ducked, the way scene 04 ends (its duck is held on through its last sample). s77's own duck is fully on (-8 dB) from 0.55 s, so the gain joins with no step. Leave fxduck alone so the S121 cloth press keeps its level.\n\nmix_sc04.py:\n3. Line 98: `k = int(fout * SR)`, then `if k: y[-k:] *= np.linspace(1, 0, k)[:, None]`.\n4. Line 225: change fout=0.3 to fout=0.0. I checked that the segment reaches the last sample (n = 152000, i + n = N).\n\nThen re-run mix_sc04.py and mix_sc05.py and re-conform both scene clips.\n\nSimulated result: the music gain stays at -8.0 dB from -1 s to +1 s (largest 50 ms step 0.0 dB), and the music level runs -41 to -45 dB, following only the score itself.\n\nPass check: re-run verify/v6_join_measure.py. music_gain_vs_source must stay within +-1.5 dB over +-1 s, and amb must have no 50 ms step over 3 dB at the seam. Then listen to sc04's tail and sc05's head together.\n\nIf scene 04's mix must stay frozen: do only step 2 and keep sc05's 0.3 s fade-in. The V stays, but the +8 dB swell after it goes. A shorter fade-in does not halve the hole; it turns it into a pop.\n\nOptional, minor: sc05's loop_bed starts rain_heavy_road.wav on its soft first 50 ms (-27 vs -20 dB). Start the loop 0.2 s into the file so the rain does not dip on the cut either."
+    },
+    {
+     "shot": "S131 sound: end of s83 'ไปไม่ถึงลูก' at scene 22.329 s (f535.9, S131 k36-37, film 6684-6685); same defect at s79, S125 9.772 s (f234, film 6383)",
+     "problem": "The click is real.\n\nIn narr_ep1.wav the take rises over 1.5 ms to +0.195, then drops to -0.010 within two samples (scene 22.32896-22.32900 s). The TTS take file itself ends this way, at 3.5447 s; its trim_tail is 0.0. mix_sc05.py, unlike mix_sc04.py v2, applies no take-end fades.\n\nIn mix_sc05.wav and in the clip's AAC, the 3-16 kHz 2 ms level jumps +20.5 dB over the 60 ms before (-32.1 vs -52.6 dBFS). The limiter is idle there (0.00 dB), so nothing softens it.\n\nBefore the cut, ลูก has already decayed to -47 dB by 22.245 s. The part from 22.265 to 22.329 s is a separate, rising, low-frequency sound (-46 to -33 dB, mostly below 300 Hz, weakly periodic: creak or an aborted breath), chopped at its peak.\n\nNot in the finding: s79's take is chopped mid-vowel on ท่าเรือ (the amber fact word) at 9.7724 s. The master goes from 0.161 to -0.008 in 2 samples while the voice is still at -22 dB, and even after the phone filter there is a +15.7 dB burst in 3-16 kHz. s82 has a mild one (+3.5 dB).\n\nNot heard; measured only. Evidence: verify/v2_s83_tail.py, v3b_samples.py, v4_take_ends.py, v5_s79_end.py, all in /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc05/snd/",
+     "fix": "The reviewer's line works for s83 (simulated: burst +20.6 -> -3.8 dB) but leaves s79 chopped.\n\nBetter: one block after mix_sc05.py line 135 that fades every scene-05 take. It follows scene 04's take_fades, with a threshold that ignores the decoder noise after a hard cut:\n\n```python\nTIM = json.load(open(os.path.join(EP1, \"audio\", \"narr_ep1_timing.json\"), encoding=\"utf-8\"))\nS5 = [s for s in TIM[\"sentences\"] if s.get(\"scene\") == \"05\"]\nfor j, s in enumerate(S5):\n    e = I(s[\"voice_end\"])\n    lo_, hi_ = max(0, e - int(0.15 * SR)), min(N, e + int(0.15 * SR))\n    nz = np.nonzero(np.abs(v[lo_:hi_]) > 0.01)[0]\n    if len(nz):\n        e2 = lo_ + int(nz[-1]) + 1\n        k = int(0.04 * SR)\n        v[e2 - k:e2] *= 0.5 * (1 + np.cos(np.pi * np.arange(k) / k))\n        v[e2:(I(S5[j + 1][\"start\"]) if j + 1 < len(S5) else N)] = 0.0\n```\n\nIt runs before the phone segment is built, so s79 is faded before the phone filter.\n\nSimulated with the scene's own code (verify/v8_tail_fix_sim.py; the rebuilt voice matches the stem to -152 dB):\n- s79: +15.7 -> -16.1 dB\n- s83: +20.6 -> -31.3 dB\n- s82: +3.5 -> +1.7 dB\n- Fade ends: 3.941 / 5.958 / 9.772 / 12.504 / 15.515 / 18.288 / 22.329 / 25.904 s.\n\nIf listening finds the faded 22.265-22.33 s tail odd, also cut s83 at the reviewer's point: a 20 ms fade at 22.245-22.265, zero after.\n\nAudio only: re-run mix_sc05.py, re-conform, and listen to s79 and s83."
+    },
+    {
+     "shot": "S131 picture (k0-43, scene f499-542)",
+     "problem": "Real, as reported. I measured the eye positions on all 54 raw frames (verify/v1_s131_eyes.py; full-size stills in verify/s131_full_a.png and s131_full_b.png).\n\n- k0-k30: only Kong's screen-left eye is in frame, at x 0.581 of the width. The other eye enters at the right edge from k31 and is fully in frame from k37.\n- Between k27 and k43 the face slides left by 0.331 of the width (that eye goes from 0.581 to 0.250), on twos. The largest pose step is 0.058 of the width, about 42 px per step at 720 wide. On an ECU this reads as a quick pan or lurch, not as the words landing.\n\nCause: in the front view, `lean` rotates the upper body about the hip within the picture plane (draw8: 'upper body pivots about the hip centre by lean'). So lean going from 6 to 0 swings the head sideways.\n\nCorrections to the finding:\n- head=(0, 1+5*land, 0, 0) means (yaw_extra, TILT, dx, dy). The tilt is a roll in the picture plane about a point below the head centre, not a pitch. The face's roll is lean+tilt: 7 deg at k0 and 6 deg at k44 (measured eye-line slope 6.1 deg).\n- The camera already has the plan's 2 % creep (cam y 0.94 - 0.02 u), so nothing needs adding.\n- 50 mm vs the plan's 100 mm is not a defect by itself, since framing on flat cards is set by distance.",
+     "fix": "s131.py line 42: set lean=0.0 for the whole shot and keep head and gaze as they are. Nothing else in the pose or camera depends on land, so every frame gets roughly the k44 framing: eyes at 0.25 / 0.82 of the width, mouth at about y 0.58-0.64, just touching the top of the caption band. Kong does not speak in this shot, so that is fine.\n\nThe 'words land' beat then becomes a 5 deg head roll toward screen-right plus the gaze change. If a visible drop is wanted instead, use a small head dy, e.g. head=(0.0, 1.0 + 3.0 * land, 0.0, 0.03 * land), and check the head does not ride over the collar.\n\nNot checked: I cannot render here (no Blender). Check stills at k0, k30 and k53 with wk4/vtest.py (look2) before the final render. The final has not started, so the change costs no extra render time."
+    }
+   ],
+   "downgraded": [
+    {
+     "shot": "JOIN sc04>sc05: the proposed fix only (the problem itself is confirmed above)",
+     "problem": "Proposed: mix_sc04.py line 225 fout=0.3 -> 0.0, and delete mix_sc05.py line 162. Fallback: sc05 fade-in of 0.02 s. Pass check: music within +-1.5 dB across the seam.",
+     "reason": "Rejected as a fix, not as a problem:\n- fout=0.0 crashes music_seg (no k=0 guard on line 98; ValueError reproduced).\n- Removing both fades leaves an 8.0 dB music step exactly on the cut, because sc04 ends with its duck held on and sc05 starts un-ducked until s77 at 0.50 s. The rain bed has the same +7 dB jump. Simulated in verify/v7_join_sim.py, validated against the real stems to 0.00 dB.\n- The 0.02 s fallback gives a 27.7 dB pop-in.\n\nUse the fix in the confirmed JOIN entry: no fades on either side, sc05's bed duck starts at -8 dB, and music_seg gets a guard."
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,904 @@
+[
+ {
+  "lens": "picture-a",
+  "review": {
+   "shots": [
+    {
+     "shot": "S062",
+     "verdict": "must_fix",
+     "problem": "The first caption 'ไม่ไกลกัน' never appears, in v1 or v2. The scene conform drops it: the episode ASS event starts at 2:07.33, 3 ms before the scene start (film_f0 3056 = 127.333 s), and finish_ep.py ext_lines() keeps only events with t0 >= a - 1e-3. The sc02 window also excludes it (t0 < b - 0.5/FPS), so today it is in no scene. Narration and picture are fine; only the burned-in caption is missing.",
+     "when": "f0-f20 (0.00-0.84 s); the first caption shown is 'รถเก๋งคันหนึ่ง' at f21",
+     "fix": "Conform only, no re-render. In finish_ep.py ext_lines(), change the lower bound to `a - 0.5 / FPS <= t0` (ts() already clamps the shifted start to 0:00:00.00), then re-conform sc03 and re-check the sc02 tail.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/cap/sc03_draft_v2_head.png (frames 0,4,8,12,16,19,20,21: no caption until 21), same for cap/sc03_draft_head.png (v1); /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out_sc03v2/draft_from360x640_720x1280/sc03/captions_sc03.ass starts with รถเก๋งคันหนึ่ง at 0:00:00.84"
+    },
+    {
+     "shot": "S062",
+     "verdict": "minor",
+     "problem": "Kong's turn pops in one frame. He is in the side drawing (face, sweat drop) at f21 and the full back drawing at f22. He is the largest figure in frame, so the 90-degree swap reads as a jump. From f22 his head is a black disk over a white jaw, which reads like a masked face on a phone. For phone readability, the brightest things in frame are the two headlight pools on the road (bottom-left) and the out-of-focus red bonnet (bottom-right, about 8 % of the frame). The sedan on its side reads as a dark pillar with two lights.",
+     "when": "f21->f22 (0.88->0.92 s); back view to f43",
+     "fix": "In s062.py, let kong_cut use the 3/4-back drawing for about 4 frames between side and back (spread the face ramp over 8 or more frames), or stop the turn at 3/4-back so an ear or cheek edge stays. Optionally take the road headlight pools down about 1 stop in this shot and rim the sedan's roof edge from the hazards so the car shape reads.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/z_S062_turn.png (f20-f25), z_S062_back.png, z_S062_a.png, S062_v2.png"
+    },
+    {
+     "shot": "S063",
+     "verdict": "minor",
+     "problem": "Praew stands upright in the back drawing with one gloved hand raised near the headlight. There is no brace, no heave and no navy sleeve in her hand, so the hauling the narration and plan describe is not in the picture. The tipped car reads only from the sideways plate; the stacked headlights read like a lamp post.",
+     "when": "whole shot f44-f78 (1.83-3.25 s)",
+     "fix": "In s063.py, pose her braced (lean back 12-18 degrees, feet wide, both hands on the opening edge right of the nose, a navy sleeve card in her grip) with the 0.75 s heave cycle used in S065. If possible, pull the camera back or up about 1 m so the long roof line of the car on its side is in frame (the underside stays unseen).",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/z_S063_a.png, S063_v2.png"
+    },
+    {
+     "shot": "S064",
+     "verdict": "must_fix",
+     "problem": "Praew's introduction reads as hands on hips or flexing: both elbows out and both blue fists resting at her belly, holding nothing. There is no lean (s064.py passes lean=0.0), and her eyes look ahead, not down at the man. The only heave is a 2-6 degree head nod. The shot shows a calm pose in the middle of a rescue under a horde.",
+     "when": "whole shot f79-f133 (3.29-5.54 s)",
+     "fix": "In s064.py, give L.haul explicit arm targets (as S065 does): both hands low at bottom-centre toward the lens gripping a navy sleeve card that enters from the bottom edge, elbows bent back past the ribs. Use lean -12 to -18, drive the heave into the torso and shoulders (not only the head) and set the gaze down toward the lens.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/z_S064_a.png (f79, f101, f122 at 360x640), S064_v2.png"
+    },
+    {
+     "shot": "S065",
+     "verdict": "must_fix",
+     "problem": "The v1 defect is fixed: Tos's head is now inside the frame and Praew's gloves are on his wrist and forearm. A new problem: the windscreen opening is dark on dark and invisible, so Tos's upper body lies horizontally in front of the lit road and barrier. He reads as floating in mid-air beside Praew, not stuck half out of a wreck. His free 'bracing' hand presses on nothing visible. His head is about 75 px of 640, about 12 % of the frame height, the gate minimum.",
+     "when": "whole shot f134-f195 (5.58-8.12 s)",
+     "fix": "In s065.py, make the frame read: rim-light the A-pillar and roof edge of the opening (a hazard or headlight rim, or glass crumbs catching light along it). Move the camera about 0.3-0.4 m lower and right so the dark cabin hole sits behind his chest with the frame edge crossing at his waist, and put his free hand on that edge. Push in about 10 % so his head is at least 14 % of the frame height.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/z_S065_tos.png (f146, f183 at 1.5x), z_S065_a.png, S065_v2_over_v1.png"
+    },
+    {
+     "shot": "S066",
+     "verdict": "minor",
+     "problem": "(1) The shove is not in picture: the near-hand target (0.40+, 0.66) is outside the close-up, so only the head bob and the angry/panicked swap show it. The 'door edge' is a dark rust band at the bottom that does not read as a door. (2) Across the cut from S065 his head flips: in S065 his head is rolled about 50-70 degrees clockwise (crown toward screen-right, toward the barrier). In S066 the crown points up-left (camera roll -26 degrees), so he no longer lies the same way.",
+     "when": "whole shot f196-f260 (8.17-10.83 s); cut f195->f196",
+     "fix": "In s066.py, bring the near hand into the lower third (palm on the door edge, in frame) and rim the door edge so it reads as metal. Flip the camera roll sign and increase it so the crown points screen-right as in S065.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/z_S066_a.png, z_S065_S066_cut.png, S066_v2.png"
+    },
+    {
+     "shot": "S067",
+     "verdict": "minor",
+     "problem": "The v1 defect (too dark, too small) is improved: mean luma 30 -> 43 on my 6 samples, and the near runners pass large from f305. Still, for the first ~1.8 s the horde is a band of heads only 2-4 % of the frame height across the upper middle, with about 45 % of the frame empty road below. None of the runners reads as infected (red eyes, snarl) until about f325. The road has no cars or bonnets: the builder chose an empty road, not the plan's 'between the cars'. The wet-road reflections of the heads show as floating yellow ovals.",
+     "when": "f261-f304 (10.88-12.67 s)",
+     "fix": "Optional, in s067.py: start the rows 3-4 D nearer (DY -5 -> about -1) or use a 50 mm lens so the front rank is at least 8 % tall from the first frame, and light one or two near faces so the red eyes read.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/S067_v2_over_v1.png, z_S067_a.png, z_S067_b.png, z_S067_c.png"
+    },
+    {
+     "shot": "S068",
+     "verdict": "ok",
+     "problem": "Readable close-up: alarmed front, profile turn right, set jaw. The flag patch stays on his right arm through the view change. The caption covers only his chest.",
+     "when": "f342-f421",
+     "fix": "none",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/S068_v2.png"
+    },
+    {
+     "shot": "S069",
+     "verdict": "minor",
+     "problem": "(1) The shot opens on a soft, out-of-focus rust-red foreground car wiping across: about 55 % of the frame at f422, 45 % at f424, 30 % at f426 and 15 % at f428, gone by f430. That is over the quarter-frame gate right on the cut and the caption 'แต่เขา'. (2) Kong runs alone: the plan's counter-flow of extras fleeing left to right is missing, which loses the 'he goes back while everyone flees' read.",
+     "when": "f422-f429 (17.58-17.92 s); the whole shot for the extras",
+     "fix": "In s069.py, offset the track start about 6 frames (or raise the camera about 0.3 m) so the parked car has passed or only clips a corner at the cut. If budget allows, add 2-3 extras crossing left to right behind him.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/z_S069_head.png, z_S069_mid.png, S069_v2.png"
+    },
+    {
+     "shot": "S070",
+     "verdict": "ok",
+     "problem": "The insert reads as cutter on red metal with three flashes. The door bending is not visible, but the caption carries it.",
+     "when": "f480-f523",
+     "fix": "none",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/z_S070_a.png, S070_v2.png"
+    },
+    {
+     "shot": "S071",
+     "verdict": "minor",
+     "problem": "Praew's face is cut in half by the left frame edge (one eye at x≈34 of 360 at f536). She is drawn in a 3/4-front view, not 'her back to us' as the s071.py docstring intends. Tos's hands and wristwatch look fine.",
+     "when": "f524-f545 (21.83-22.71 s)",
+     "fix": "In s071.py, force her back drawing, or pan about 0.25 m left so her whole head is in frame, or move her out so only her arm and glove remain.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/z_S071_a.png (f527, f536, f553), S071_v2.png"
+    },
+    {
+     "shot": "S072",
+     "verdict": "must_fix",
+     "problem": "The v1 darkness is fixed (luma 31 -> 39; face cast B-R +59 -> -17). But the wave never happens: his gloved fist stays on top of the helmet for the whole shot (it moves less than 10 px of 360), so he reads as saluting or shading his eyes. His mouth shapes are an open 'D' and a closed smile, and the helmet hides his brows, so from f580 to f604 James looks cheerful while yelling 'รอผมด้วย!' with the horde behind him. He never runs on. The background is a flat blue sky.",
+     "when": "whole shot f574-f620 (23.92-25.83 s)",
+     "fix": "In s072.py, animate the raised arm (shoulder swing ±25-30 degrees at about 2 Hz, open hand held clear above and outside the helmet). Use a scared or terrified expression with the talk mouth (wide eyes, small pupils, oval mouth) instead of the grin shapes. Turn him into the run in the last ~8 frames.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/z_S072_arm.png (f574-f604), z_S072_face.png, S072_v2_over_v1.png"
+    },
+    {
+     "shot": "S073",
+     "verdict": "must_fix",
+     "problem": "The v1 blackout from the foreground car (f626-f640) is gone and the shot is brighter (luma 37 -> 60). But his face now sits on the caption line: 'เจมส์' touches his chin next to the open mouth, and 'ไรเดอร์ส่งอาหาร' runs across his jaw directly under the mouth. He also faces his direction of travel (screen-right) instead of looking back over his shoulder, and his expression reads as mild surprise, not terror.",
+     "when": "f622-f645 (25.92-26.88 s)",
+     "fix": "In s073.py, aim the camera lower or raise his head about 70 px of 640 (head centre at about y 300/640) so the face clears the caption band at y 860-940 of 1280. Turn his head back over his shoulder (screen-left) while his body runs right, with the terrified expression.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/mp4f/S073_cap.png (f628, f637, f643 from the captioned mp4), S073_v2_over_v1.png"
+    },
+    {
+     "shot": "S074",
+     "verdict": "minor",
+     "problem": "The v1 defect (dark, small) is improved: luma 34 -> 45 and James is about 2x larger. Still, the shot opens with his helmet cut by the left and top frame edges (his body is out of frame to about f656), so the anticipation crouch is not seen. The landing at f665-f672 happens with the caption over his knees, and no puddle burst is visible.",
+     "when": "f646-f656 (26.92-27.33 s); landing f665-f672",
+     "fix": "In s074.py, pull the camera back about 0.5 m or start him about 0.4 m further right on the boot so he is whole at f646. Make the puddle burst visible beside his feet below the caption band.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/mp4f/S074_cap.png, S074_v2_over_v1.png"
+    },
+    {
+     "shot": "S075",
+     "verdict": "ok",
+     "problem": "The junior reads as infected and frightening: snarl, fangs, red-rimmed eyes, profile to full-face turn. The flag patch is on the correct arm in both views. Nit: a small magenta glow sits on the bottom-left edge in every frame (x≈40-80, y≈605-640 of 640).",
+     "when": "f685-f746",
+     "fix": "none (optionally hide the magenta practical)",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/z_S075_a.png, S075_v2.png"
+    },
+    {
+     "shot": "S076",
+     "verdict": "must_fix",
+     "problem": "Tos and Praew are on almost the same card position. From about f756 to f775, Tos is hidden behind Praew: only an extra pair of khaki legs and a dark ghost of his head show. The pair reads as one figure with four legs, and 'Praew with Tos's arm' is lost. Also, no infected enters at the left at the end (the frame is empty f780-f791, although the docstring says the first of the horde sprints in), so the shot has no threat. Kong faces forward instead of looking back.",
+     "when": "f756-f775 (31.50-32.29 s); end f780-f791",
+     "fix": "In s076.py, offset Tos about 0.5-0.6 m toward the lens (or put him about 0.6 m ahead of her) so the two silhouettes separate, with her arm reaching to his. Bring one infected in from the left edge at about f778. Give Kong a 6-8 frame look back.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/z_S076_b.png (f749-f772 crops following Praew), z_S076_end.png, S076_v2.png"
+    },
+    {
+     "shot": "S077",
+     "verdict": "minor",
+     "problem": "The v1 defect is fixed: the junior is in the back drawing with both claws up and out on the glass, and his sides are anatomically consistent (flag patch on his right arm, screen-right). Remaining: the 'door shuts in time' beat is only the door swinging in f792-f795. Nobody is seen getting in and Kong's pull is not seen, so on a phone the door barely registers before the junior arrives at f798.",
+     "when": "f792-f797 (33.00-33.21 s)",
+     "fix": "In s077.py, start the door about 50 degrees open and close it over about 10 frames (f792-f802) with Kong's arm or sleeve pulling it. Have the junior arrive about f804 and hit about f808.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/z_S077_head.png (f792-f804), z_S077_b.png, S077_v2_over_v1.png"
+    },
+    {
+     "shot": "S078",
+     "verdict": "must_fix",
+     "problem": "The v1 defect is fixed: the face is lit (luma of the brightest 10 % of face pixels about 45 -> 210 on the raw frame) with no cast (B-R -14). But the junior's mouth is hidden twice. On the raw render, his own orange forearms rise and cross under his face, covering nose, mouth and teeth. Then the caption 'หน้าที่แนบกระจก' sits on what is left (the builder admitted the caption part). The near dark shape on the right (Kong) takes about 1/3 of the frame width and clips his right eye. The arms-under-chin pose also does not match S077, where his claws are up and out beside his head.",
+     "when": "whole shot f866-f887 (36.08-36.96 s)",
+     "fix": "In s078.py, raise the face about 90 px of 640 (eyes at about y 250-280, mouth at about y 330 of 640). Put the palms flat on the glass at cheek height out to each side, forearms down and outward, matching S077. Move the camera about 0.15 m so the near edge is at most about 12 % of the frame width.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/z_S078_raw.png (no caption: arms over mouth), mp4f/S078_cap.png (caption on top), S078_v2_over_v1.png"
+    },
+    {
+     "shot": "S079",
+     "verdict": "minor",
+     "problem": "(1) Kong's face keeps a cool cast. The brightest 10 % of his face pixels are about (163,178,189), B-R about +26 to +28, while the fixed cab shots S083/S090/S092/S095 were taken to about +3 (v1 here was +52). (2) In the 9 frames I looked at I did not see the clawing-hand shadow cross his face or the reach for the ignition. (3) Mild line cross from S078: there the near edge (Kong) is on the right, and here the near edge (the junior's claw) is also on the right, so the two swap screen sides across the cut.",
+     "when": "whole shot f888-f980 (37.00-40.83 s)",
+     "fix": "Apply the same cab skin-tint correction used for S083/S090 to S079. Animate the near arm down toward the ignition in the last ~12 frames. Optionally mirror the camera so the junior's claw is the left near edge.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/z_S079_a.png, S079_v2.png, mp4f/S079_S080.png; face numbers from the raw frames f906 and f962 (box x110-250, y200-400)"
+    }
+   ],
+   "v1_fixes_confirmed": [
+    "S065: Tos's head is fully inside the frame (in v1 the right edge cut it), and Praew's two gloves are on his wrist and forearm.",
+    "S067: brighter (mean luma 30 -> 43 on 6 samples). The near runners now pass large from f305; the first ~1.8 s is still small (see S067).",
+    "S072: brighter (luma 31 -> 39), and the blue cast on the face is gone (B-R of the brightest face pixels +59 -> -17).",
+    "S073: the foreground-car blackout at f626-f640 is gone, and the shot is brighter (luma 37 -> 60).",
+    "S074: brighter (luma 34 -> 45), and James is about 2x larger.",
+    "S077: the junior is in the back drawing with both claws up and out on the glass; no arm crosses the body.",
+    "S078: the face is lit (luma 36 -> 53 on the sampled frames; brightest face pixels about 45 -> 210 on the raw frame), with no blue cast."
+   ],
+   "v1_fixes_not_done": [
+    "S078: the junior's mouth is still hidden, by the caption (builder admitted) and also by his own forearms crossing under his face on the raw render.",
+    "S067: only partly fixed. The horde is still tiny and unreadable as infected for f261-f304.",
+    "S065: the edge and hands are fixed, but Tos now reads as floating, because the windscreen frame around him is invisible."
+   ],
+   "global_notes": [
+    "All my files are in /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a: one 6-frame strip per shot (Sxxx_v2.png), v1 strips and v2-over-v1 strips for the weak-point shots, z_*.png close-ups from the raw 360x640 frames, mp4f/*.png frames taken from the captioned mp4, and the scripts strips.py and look.py.",
+    "Caption conform (finish_ep.py): (a) the S062 caption 'ไม่ไกลกัน' is dropped by the 1 ms lower bound in ext_lines(); any scene whose first caption's centisecond start falls just before film_f0 loses it the same way, so check sc04-sc06. (b) ts() rounds the shifted times to centiseconds, so a caption that starts exactly on a cut appears 1 frame late and the previous caption shows 1 frame into the new shot (f196 and f574 have no caption; f646 still shows 'ไรเดอร์ส่งอาหาร' over S074). That is within the 3-frame gate; flooring the shifted start and end times (e.g. int(t*100 + 1e-6)) would make the swaps land exactly on the cut.",
+    "Pattern in S062-S079: many plan actions are not in the picture: S063/S064 hauling, S066 shove, S069 fleeing extras, S072 wave, S073 look-back, S076 horde and Kong's look-back, S077 boarding, S079 ignition and claw shadow. The shots play as near-static portraits with the caption carrying the story. The must-fix ones above are the ones where the picture contradicts the beat.",
+    "Re-render size for the must_fix shots in this range (estimate): S064 55 + S065 62 + S072 47 + S073 25 + S076 45 + S078 23 = 257 frames, about 40 CPU minutes at the measured 9.2 CPU s per draft frame. The S062 caption needs only a re-conform.",
+    "Outside my range, a continuity note for whoever reviews S080: its first frames (f981-f1010) show the white rescue truck from outside (beacon bar, front wheel) with the junior running beside it. The cut table says it is shot from the rear bench through the side window and the truck's exterior and wheels are not seen.",
+    "Screen direction across S062-S079 is consistent: the threat and the sedan are screen-left; Kong runs right to left into the wreck (S069); James, the group and the junior move left to right to the truck (S073-S077). Character sides are anatomically consistent in every view switch I checked (flag patch on the right arm: S068, S075, S077)."
+   ],
+   "not_checked": [
+    "Real-time playback: I looked only at stills (6 per shot, plus runs of 3-11 frames at S062 f20-25, S069 f421-476, S072, S076, S077 f792-804 and the cut boundaries). Motion pops, run cycles, foot drift and whether the red hazard pulses on the sedan (S065/S070/S071, about a quarter of the frame on and off) strobe badly in motion were not judged.",
+    "Audio of any kind (not part of this task; I cannot hear).",
+    "Frames between my samples: an action could happen there, e.g. S068's left look, S070's jaw opening and frame bending, S079's claw shadow.",
+    "Final-tier look (sharpness, noise, depth of field at 720x1280 final). Only the 360x640 draft, upscaled to 720x1280 in the mp4, was seen.",
+    "Whether the 'RESCUE' text on the junior's back in S077 is the intended back print or a front detail leaking into the back drawing.",
+    "Tos's wristwatch time (S071) against scene 02, and whether his khaki trousers match the cast sheet (the cut table says 'navy suit').",
+    "Head heights are estimated by eye on 360x640 frames, not measured with masks.",
+    "Shots S080-S097 (only the first frames of S080, for continuity)."
+   ]
+  },
+  "verify": {
+   "confirmed": [
+    {
+     "shot": "S062",
+     "problem": "Confirmed. The first caption 'ไม่ไกลกัน' is missing in both v1 and v2 for f0-f20 (0.00-0.84 s), even though the narrator says it. The narration stem measures -20 dB RMS over film time 127.333-128.171 s, and the clip audio measures -18.9 dB RMS over 0-0.84 s. The first caption on screen is 'รถเก๋งคันหนึ่ง' at f21. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s062_cap_v2.png and /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s062_cap_v1.png. Cause checked: line 118 of ep1/audio/captions_ep1.ass starts the caption at 0:02:07.33 = 127.33 s, which is 3.3 ms before film_f0 3056/24 = 127.3333 s. finish_ep.py line 206 keeps only events with a-1e-3 <= t0 < b-0.5/FPS, so sc03 drops it. The sc02 window's upper bound (127.3125 s) excludes it as well. master() burns its captions through the same ext_lines(), so the episode master would lose this caption too.",
+     "fix": "This is a conform fix only; nothing needs re-rendering, because finish_ep.py is not part of any shot's render signature. Change finish_ep.py line 206 to `if not (a - 0.5 / FPS <= t0 < b - 0.5 / FPS): continue`. I checked this against the episode ASS: sc03 gains exactly this one event (59 -> 60), while sc02 (55 events) and sc04 (41 events) are unchanged. Neighbouring scene windows now meet exactly at b - 0.5/FPS, so no event can land in two scenes. ts() clamps the start to 0:00:00.00, and the event ends at 0:00:00.84. Re-conform the sc03 draft and final, and the master, with this change."
+    },
+    {
+     "shot": "S064",
+     "problem": "Confirmed. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s064_raw.png, where f79, f97, f115 and f133 show the same pose. For all 55 frames Praew holds a 'flexing' silhouette: two empty blue fists at her belly, the screen-right elbow flared out, and her face straight to the lens. The only motion is a head bob of about 14 px (run log); this is slightly more than the 'head nod only' the finding describes, but the shot still reads as a pose, not a haul. Root cause in the code: draw8._arm_target treats hand x as an OUTWARD offset from each shoulder (hand = shoulder + hx*outward). sc03_lib.haul passes the front-view arms as arm_r x=-0.20 and arm_l x=+0.20, so one hand goes inward and the other goes outward. A pure-python D9.build('praew_wet', front view) confirms it: hand_R lands at the centre (+0.03, 1.28 below the head centre), hand_L at (+0.41, 1.35), and elbow_L sticks out at (+0.82, 0.90). That is the lopsided 'chicken-wing' seen on screen. S064 is the shot where these front-view arms show; S063 uses the 3/4 drawing and reads fine.",
+     "fix": "Make the change in s064.py only. sc03_lib.py is in the DEPS of every sc03 and sc04 shot, so editing it would purge both scenes' frames. 1) Pass arm_r = arm_l = dict(hand=(-0.16, 0.95 - 0.08*hv), elbow=None, hand_shape='grip') to L.haul. This puts both fists together at the bottom centre (about y 560-576 of 640) with the elbows only slightly out (±0.42); I checked this in pure python. 2) If possible, add Tos's forearm (navy sleeve, white cuff, hand) rising from the bottom edge into her fists. 3) Pitch her head 10-14 degrees down; her oval eyes cannot show a downward gaze. 4) Give her a clenched-teeth mouth, for example focused brows with the draw9 'grit' mouth. 5) Keep lean at 0. draw8 applies lean as a rotation in the picture plane, so the finding's lean of -12 to -18 would tip her sideways in this front drawing instead of leaning her back."
+    },
+    {
+     "shot": "S065",
+     "problem": "Confirmed in part, but for a different reason than the finding gives. Tos's face is below the 12 % head-height gate. The run log's head metric gives 0.093 for Tos and 0.100 for Praew in every frame. This metric agrees with a direct measurement on S064 (0.271 logged against 173/640 px measured). My skin-blob measurement of Tos's face at f146 and f183 is 55 px, or 0.086 of the frame height. It is the smallest face of any M, MCU or CU shot in sc03; for comparison S071 is 0.208, S072 0.151, S075 0.120, S077 0.153 and Tos in S095 0.119. The finding's '75 px = 12 %' overstates the size, and its 10 % push-in would only reach about 0.10. The pair also sits off-centre: together they span only x 20-245 of 360, and the right third of the frame is empty road. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s065_raw.png and /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s065_zoom.png.",
+     "fix": "In s065.py, tighten the framing about 1.3x and re-centre it, without moving the camera to a new position. Change LENS from 30 to 39 in F.pick(LENS, 28), or move CAM about 23 % closer along the same line. Move LOOK about 0.45 m toward screen-left, which is +x in world coordinates here: LOOK (-0.75, 0.0, 0.30) -> (-0.30, 0.0, 0.30). Tos's face then reaches about 0.12, and his 22 px outward drift over the shot stays inside the frame. Praew's gloves are pinned to his wrist through world anchors, so the v2 fix is not affected. Confirm with one still that the run log's 'heads' value for d_tos is at least 0.12."
+    },
+    {
+     "shot": "S072",
+     "problem": "Confirmed by checking every frame from f574 to f620. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s072_strip.png. (1) The raised glove sits on the top-right rim of the helmet in all 47 frames. s072.py switches between the arm presets 'wave' and 'raise' every 1/6 s (4 frames), and both land on the helmet: a pure-python D9.build('james_wet', 3/4 view) puts the hand 1.25 and 1.13 head radii from the head centre. On screen this reads as a salute or as shading his eyes, with the glove flickering, not as a wave. (2) The lip sync uses draw8's default open-'D' talk mouth, which reads as a grin from f576 to f608. The blink at f601-f602 with that mouth looks like laughing. Only f609-f620, where the talk level is low and the 'scream' expression mouth shows, look scared, and the visor band hides his brows. The result is that James looks cheerful while shouting 'รอผมด้วย!'.",
+     "fix": "In s072.py: 1) Use m = talk('james', g, 'o') for a round lip-sync mouth; s113, s039 and s038 already use it to show dismay instead of a smile. 2) Replace the preset toggle with an explicit open hand held clear of the helmet and swung at about 2 Hz: arm_n = arm_r = dict(hand=(0.85 + 0.20*math.sin(2*math.pi*2.0*tau), -0.95), elbow=None, hand_shape='open'). This keeps the hand 1.9-2.2 head radii from the head centre; I checked this in pure python. The puppet's arm is too short to reach above the helmet, so aim for beside it at brow height rather than 'above' as the finding suggests."
+    },
+    {
+     "shot": "S073",
+     "problem": "Confirmed, but the severity is low. Evidence: frames f628 and f640 taken from the captioned clip at full size, /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s073_full.png, and /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s073_mp4.png. The caption glyphs (about y 875-925 of 1280) sit on his chin and jaw line and touch the lower edge of the open mouth (about y 880). This lasts from f622 to f645. His eye and most of his mouth stay readable. The run log puts the head centre at 0.566-0.591 of the frame height, so his eyes sit 57 % of the way down the frame with empty sky above them.",
+     "fix": "In s073.py, lower the camera's look target by about 0.2 m: change Vector((JX, y - 0.30, z + 2.18)) to use z + 1.98. With the 55 mm lens at 3.3 m, this lifts the head about 60 px of 640. The chin then sits about 100 px (of 1280) above the caption band even with the 0.15 hand-camera shake, and the eyes move toward the upper third. Check with one still at f637."
+    },
+    {
+     "shot": "S076",
+     "problem": "Confirmed. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s076_raw_a.png, /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s076_raw_b.png and the run log. (1) Tos is lost behind Praew. Their head centres are within 0.8 head widths of each other from f750 to f781 (32 of 45 frames) and within 10 px from f759 to f771 (heads are about 31 px wide). At f764 only Praew is visible. The cause is that the two run cycles are independent: Praew gains about 0.56 m/s on him while he runs 0.5 m further from the lens. Tos leads by 29 px at f747, she passes him at f765, and she leads by 28 px at f789, at about 58 px per metre at that depth. (2) There is no pursuer at all. d_inf0, d_inf2 and d_inf4 are never posed in any S076 frame; they are missing from the run log's head list, while S067's infected are logged. Their ROWS start 13-18 m south, 70-81 degrees off the lens axis, while the 24 mm frame only covers ±22.8 degrees, so they could never enter. The docstring's 'first of the horde sprints in at the left' and the plan's horde above the car roofs are both missing, and the shot plays as a calm jog. One correction to the finding: the frame is not empty from f780 to f791. Kong stays in until about f789; only f790-f791 are empty.",
+     "fix": "In s076.py: (a) Give Praew the same ground speed as Tos by scaling her run clock by k = v_tos*sc_tos / (v_praew*sc_praew), about 0.8 from the measured drift. Start her about 0.6 m behind him and about 0.3 m nearer the lens (x about -19.3), with arm_n reaching forward to his arm. Their heads then stay about 35 px apart for the whole shot. (b) Add d_jun to CAST and have the junior sprint in from the left edge at about f778-f782, along the group's lane. On x about -18.6, the left frame edge is at about y -0.5 at that moment. The junior fits better than the generic rows: S075 sets him up as the pursuer, and S077 brings him in from the left at f792. Check path_clear and one still at f784."
+    },
+    {
+     "shot": "S078",
+     "problem": "Confirmed. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s078_raw.png, /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s078_zoom.png and /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s078_mp4.png. In all 23 frames the junior's own orange arms cover his nose and mouth; only a sliver of teeth shows at f865-f866. From f866 the caption 'หน้าที่แนบกระจก' sits on the same spot. Cause in the code: with hand=(0.30, -0.34/-0.16) and elbow=None, the solver folds the arms so the elbows land at (±0.08, -3.41), right on the mouth point (0, -3.38). I checked this with a pure-python D9.build('crew_infected'). The claws themselves end up ±0.68 out at chin height, hidden behind the dark shapes at the frame sides. The dark slab on the right (x 235-360 of 360, 35 % of the width) is not Kong, as the finding says. It is the driver's seat back (cab.py _seat: a dark back with the orange 'cab_seat_side' stripe), and it clips his screen-right eye. Kong's head is logged at x -0.68, off frame to the left; the dark spikes at the left edge are his hair. The pose also contradicts S077, where the claws are up and out beside the head (f845-f864, /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s077_raw.png).",
+     "fix": "In s078.py: 1) Set arm_r = arm_l = dict(hand=(0.45, -0.55 ±0.05 flicker), elbow=1, hand_shape='claw_glove'). The elbows then flip down and out to (±0.84, -2.91), below the chin, and the claws sit beside the cheeks at (±0.67, -3.54), which matches S077; I checked this in pure python. 2) Lift the face about 60 px of 640 by lowering LOOK z from 2.50 to about 2.33. His mouth, now at about y 420-430 of 640, then clears the caption band at about 430-470. 3) Slide the junior about 0.2 m forward along the window: change the cab-local y of od and LOOK from 0.18/0.20 to about 0.40 (the window spans -0.44 to 1.52). At y 0.18 he stands just behind the seat back's edge as seen from this camera, so moving him forward puts the line of sight in front of it. These numbers come from the set and cast code and were not rendered. Check with one still at f876 that both eyes, the mouth and the claws are clear; if the claws touch the frame sides, widen the lens from 50 to 45 mm."
+    }
+   ],
+   "downgraded": [
+    {
+     "shot": "S065",
+     "problem": "The finding says Tos floats in mid-air in front of the lit road because the windscreen opening is invisible, and proposes moving the camera 0.3-0.4 m lower and to the right with his free hand on the frame edge.",
+     "reason": "The frames do not show that (/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/a/verify/s065_zoom.png, f146 and f183). His navy torso lies over the dark mass of the sedan; only his head crosses its edge onto the lit road. The hazard light, Praew bracing beside the car with her gloves on his wrist, and the narration 'กำลังดึงคุณทศ ออกจากซากรถ' make the situation clear, and S066's close-up then shows the door pinning him. Moving the camera would re-stage a shot whose v1 defect was just fixed. An optional cheap extra that needs no camera change is a hazard or headlight rim along the edge of the opening. The real issue in this shot, the face size, is in the confirmed list."
+    },
+    {
+     "shot": "S072",
+     "problem": "The finding says James never runs on, the background is a flat blue sky, and he should turn into the run in the last 8 frames.",
+     "reason": "The plan frames this shot 'M low' from below the car roof, so a sky background is intended. S073 picks him up already running on the roof and S074 has the jump, so the run-on happens across the cut. Turning him in the last frames would be polish, not a defect fix."
+    },
+    {
+     "shot": "S073",
+     "problem": "The finding says James faces his direction of travel instead of looking back over his shoulder, and his expression reads as mild surprise, not terror.",
+     "reason": "The code already sets the 'terrified' expression with gaze (-0.8, 0), and at 720x1280 the ring eye and open red mouth read as alarm. A real look back would need a head drawing turned against a side-view body, which is a bigger change than this 25-frame introduction shot ('เจมส์ / ไรเดอร์ส่งอาหาร') needs, and not worth the risk before the final render."
+    },
+    {
+     "shot": "S076",
+     "problem": "The finding says Kong faces forward instead of looking back, and the frame is empty from f780 to f791.",
+     "reason": "The run log keeps Kong in frame until about f789 (his x moves from 275 to 356 px over f780-f789), so only f790-f791 show the empty set, which is a normal clean exit. A 6-8 frame look back would be nice but is not a defect. The real missing-threat problem is in the confirmed S076 entry."
+    }
+   ]
+  }
+ },
+ {
+  "lens": "picture-b",
+  "review": {
+   "shots": [
+    {
+     "shot": "S080",
+     "verdict": "must_fix",
+     "problem": "In the last ~0.7 s a hard-edged, saturated magenta rectangle fills the middle of the frame behind the junior. A soft amber disc sits on his hands and a yellow ring shows at his feet. From f1020 his navy legs disappear into the dark road, so at the end he reads as a floating torso in front of a pink carpet. The patch stays fixed on the road while the truck drives over it. v1 has the same thing, so this is not a v2 regression, but it sits on the emotional subject of the shot (the junior left behind).",
+     "when": "f1020-1046 (42.50-43.58 s); magenta and amber worst f1033-1046 (43.04-43.58 s)",
+     "fix": "Find the two objects with one still at f1046 (wk4/vtest.py). Likely suspects: a puddle or light-pool plane reflecting the magenta neon plus an amber lamp glow card, or lamps of the hidden hatchback that hide_car() misses (it hides only parentless roots whose names contain 'l3_a'). Hide or dim them in setup(). Alternatively, stop the pan at the fall (clamp the camera target where(tc) at tc≈1.4 s) so the shot ends on the truck pulling away, not on the patch. Raise the junior's rim (shade9.set_light for that actor, rim_amt up) so his legs read. The docstring says the hatchback hides his legs, but setup() hides that hatchback; pick one.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S080_v2.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S080_v2_vs_v1_end.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S080_zoom_junior.png (raw f40/f60/f66)"
+    },
+    {
+     "shot": "S081",
+     "verdict": "minor",
+     "problem": "The reveal 'แต่ข้างหน้า รถบรรทุกขวาง' does not land. The windscreen is a band only about 35 % of the frame high (y≈0.25-0.59), with dark roof above and the busy console below. Inside that band the brightest object is a white sedan with tail lights ahead. The lorry is only a slanted white and red strip in the top-right corner of the glass and does not read as a wall across every lane.",
+     "when": "f1069-1102 (44.54-45.92 s)",
+     "fix": "Hide the white sedan ahead for this shot (L.hide_car with its tag), or lower or tilt the POV so the lorry's side spans the whole windscreen by about f1090, with the headlights making it the brightest shape. Aim a little lower to trade roof for glass.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S081_v2.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S081_raw.png"
+    },
+    {
+     "shot": "S082",
+     "verdict": "minor",
+     "problem": "The rescue truck is out of frame: only a dark mass and a red reflection show at the left edge, so 'behind the truck, brake lamps flaring' is lost. The gate and dim stair lamp at the barrier are not visible, and S097's line depends on them. The white jam SUV with blazing headlights becomes the main subject, and about a third of the frame is empty sky. The lorry across the lanes does read.",
+     "when": "whole shot f1103-1136 (45.96-47.33 s)",
+     "fix": "Bring the camera in from r*4.3 to about r*2.2, or yaw about 15° left, so the truck's rear quarter with the flaring brake lamps fills the left third. Tilt down so the sky is under about 25 %. Frame the lorry's cab end at the left barrier with the gate and its lamp.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S082_v2.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S082_raw.png"
+    },
+    {
+     "shot": "S083",
+     "verdict": "minor",
+     "problem": "The blue cast is fixed and the face reads white. The beat of the line 'มือเขาไปเอง ตามความเคยชิน' is still invisible: the left hand travels toward the dash lens and becomes a blurred teal bar in front of his chest, right under the caption. No hand is ever seen reaching the console.",
+     "when": "f1158-1189 (48.25-49.54 s)",
+     "fix": "Move arm_l's target sideways and up in the focal plane (screen right, above the wheel rim, above y≈0.62), not toward the camera, and let the hand leave frame right by about f1180 so S084's finger picks it up.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S083_v2_vs_v1.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S083_raw.png"
+    },
+    {
+     "shot": "S084",
+     "verdict": "minor",
+     "problem": "The 'black glove' is a dark grey ellipsoid finger plus an egg-shaped dark blob for the hand, so it reads as a stick and a stone rather than a gloved finger. S089, the 'off' insert 8 s later, now uses the drawn glove card, so the matching pair no longer match. The switch, the LED and the label ไซเรน read fine.",
+     "when": "f1204-1225 (50.17-51.04 s)",
+     "fix": "Use L.glove_card here as in S089, with a pointing-finger card and the red LED lighting the fingertip before the press at T_ON (about f1207).",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S084_v2.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S084_raw.png"
+    },
+    {
+     "shot": "S085",
+     "verdict": "ok",
+     "problem": "Nothing blocking: it reads as the light bar firing. The siren horn and the rain off it are not visible, which is acceptable for a 1.2 s beat with no caption.",
+     "when": "-",
+     "fix": "none needed",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S085_v2.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S085_raw.png"
+    },
+    {
+     "shot": "S086",
+     "verdict": "must_fix",
+     "problem": "It is brighter than v1 (mean luma 46→62), but the key beat 'ทุกตัวบนทางด่วน หยุดวิ่ง' still cannot be seen. Three parked cars (green, cyan-glowing white, blue) fill about 60 % of the frame. Only about 5 infected are visible, with heads about 2-3 % of frame height, mostly hidden between cars, so the freeze does not read. The frame has a heavy cyan cast (whole-frame B−R 61, the highest in S080-S097), and the clipped cyan box at top left is the brightest thing in it. The clearest standing figure sits on the caption line.",
+     "when": "whole shot f1254-1303 (52.25-54.29 s); figure under the caption f1283-1303",
+     "fix": "Re-stage as planned and as in S067. Use a long lens (85-100 mm) from lower (z≈3.5 m) and further back down the lanes, so the infected stack in rows from the waist up over the roofs: 10 or more in frame, heads at least 3.5-4 % of frame height, and the freeze at T_STOP (≈f1283) readable. Push the cars back: hide the two nearest, or lower flat AMB/GLOW for the set while keeping the actor halo. Keep figures out of y 0.64-0.76 at the freeze.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S086_v2_vs_v1.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S086_raw.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/cap_S097_S086.png"
+    },
+    {
+     "shot": "S087",
+     "verdict": "ok",
+     "problem": "Reads well: the three heads turn to the lens one, two, three, the views switch side → 3/4 → front correctly, and the red pupils show. Small nit: the left edge cuts the front-left woman's hair and the side of her face in the first ~10 frames.",
+     "when": "nit: f1304-1313 (54.33-54.71 s)",
+     "fix": "Optional: pan about 0.1 m right.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S087_v2.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S087_raw.png"
+    },
+    {
+     "shot": "S088",
+     "verdict": "must_fix",
+     "problem": "Praew's near arm in the 'shout' preset (arm_n='shout') puts her blue glove across her mouth for the whole shot. During her only shouted line 'ปิดเสียง! เร็ว!' the mouth and lip sync are hidden, and it reads as her covering her mouth or coughing into her sleeve. This breaks the 'faces never covered' quality gate.",
+     "when": "whole shot f1350-1387 (56.25-57.79 s), checked at f1365 and f1380",
+     "fix": "Replace arm_n='shout' with a pose that keeps the glove below the chin: a dict hand target pointing forward and down at the console or siren switch (hand_shape 'point'), or a hand gripping the seat back. Recheck stills at f1365 and f1380.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S088_v2.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/cap_S088_S090.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S088_raw.png"
+    },
+    {
+     "shot": "S089",
+     "verdict": "ok",
+     "problem": "The v1 blob is fixed: a drawn black glove with orange cuff and reflective band slaps the red rocker and the LED dies, readable in one glance. The red tint on the entering glove is the LED light, as intended. Nit: the caption sits on the orange cuff.",
+     "when": "nit: f1397-1410 (58.21-58.75 s)",
+     "fix": "None needed. Optionally bring the glove in about 10 % higher.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S089_v2_vs_v1.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S089_entry.png"
+    },
+    {
+     "shot": "S090",
+     "verdict": "minor",
+     "problem": "The blue cast is fixed and the face reads white. The red caption 'แต่สายไปแล้ว' rides on his chin line: the top of the text touches the jaw stubble. The shot's last frame (f1445) is mid-blink. No wiper crosses his face in my 6 samples, although the plan calls for one.",
+     "when": "f1411-1445 (58.79-60.21 s); blink at f1445",
+     "fix": "Aim lower (hd + Z(-0.05) → hd + Z(-0.15)) to lift the head about 10 % so the chin clears y≈0.64. Move his blink off the last 4 frames. Check the wiper pass timing (the cab.wipers offset) so it crosses once mid-shot.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S090_v2_vs_v1.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/cap_S088_S090.png"
+    },
+    {
+     "shot": "S091",
+     "verdict": "minor",
+     "problem": "Partly fixed: brighter (mean luma 31→47) and a little closer. The horde is still tiny (heads about 2-3 % of frame height), and the empty white pickup in the foreground takes the bottom ~45 % of the frame. Nobody converges on the lens. It also looks like a repeat of S086, with the same side, the same angle and the same cyan car at top left.",
+     "when": "whole shot f1446-1514 (60.25-63.08 s)",
+     "fix": "Tilt up or reframe so the foreground pickup takes 25 % of the frame or less (or hide it). Push CAM closer so the leading 2-3 runners reach the lower third with heads at least 5 % of frame height in the last ~20 frames (f1495-1514). Or use the plan's view from the truck roof, for variety against S086.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S091_v2_vs_v1.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S091_raw.png"
+    },
+    {
+     "shot": "S092",
+     "verdict": "minor",
+     "problem": "The face is white now, but the beat 'the sweeping light on his face stops' is invisible. There is no red or blue on his face before the beacons die and nothing changes after, only a faint purple-to-teal shift on the roof lining. The reach to the console is a blurred teal shape at lower left. The story is carried by narration and S093 instead.",
+     "when": "f1515-1559 (63.12-64.96 s); beacons off at T_OFF, f1539 (64.12 s)",
+     "fix": "The cab skin lift (sc03_lib LIFT['c']: dir ×0.3, amb ×2.4, warm tint) flattens coloured light on faces. For this shot, pulse a red/blue rim on Kong until T_OFF and then clear it (shade9.set_light with rim_col alternating red and blue, rim_amt about 0.6), or pass skin=dict(dir=1.0) for this shot only. Keep the reaching hand in the focal plane.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S092_v2_vs_v1.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S092_raw.png"
+    },
+    {
+     "shot": "S093",
+     "verdict": "must_fix",
+     "problem": "The v1 'too dark' point is fixed (mean luma 29→39, p95 53→91) and both runners read. The hit itself does not read. The second infected lunges into the first one's back, so it looks like a zombie grabbing the schoolgirl. At the end both stand in back view with arms raised, and the man's right hand meets the girl's left hand between their heads, which looks like holding hands or a high-five. Their feet sit well below the truck's wheel line, so they stand clear of the flank with their hands in the air instead of slamming into it. The girl's 3/4-back head (around f1577) is a featureless skin disc.",
+     "when": "f1577-1596 (65.71-66.50 s): lunge about f1582-1588, hands meet f1589-1596",
+     "fix": "Spread the HITS at least 2 m apart along the flank (e.g. y 193.4 and 191.0) so the second runner does not run into the first. Move JX from −14.62 toward the flank (the camera aims at x −15.4) until their feet line up with the wheel bottoms. In the stand branch, press the claws on the panel at head or shoulder height with the inner hands apart (no shared point), with alternating pushes. Check the 3/4-back drawing of the bob-haired infected: the back of the head should be hair, not skin.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S093_v2_vs_v1.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S093_raw.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S093_girl_seq.png"
+    },
+    {
+     "shot": "S094",
+     "verdict": "minor",
+     "problem": "Tos's mouth sits at y≈0.66, so the captions ride on his chin and touch the corner of his mouth during the shouted lines. The top ~40 % of the frame is empty roof. The 'jab at the windscreen' reads as a finger raised at his collar. The face is otherwise readable, and the left seat-back cuts only his cheek, which matches the 'between the seats' framing.",
+     "when": "f1608-1653 (67.00-68.88 s), e.g. f1619 and f1642",
+     "fix": "Aim about 0.12 m lower (target z G.FL+2.42 → G.FL+2.30) so the mouth sits above y≈0.60 and the empty roof shrinks. Make the jab point screen left toward Kong at shoulder height with a bigger amplitude, not up at the collar.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S094_v2.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/cap_S094_S095.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S094_raw.png"
+    },
+    {
+     "shot": "S095",
+     "verdict": "minor",
+     "problem": "The blue cast is fixed and the face reads white. The planned two-shot is not a two-shot: James is cut off at the right edge (a sliver of helmet), so his flinch and the two palms slapping his side glass are missing. Kong shouts straight into the lens although he is answering Tos behind him; S094's Tos looks screen left, so for the reverse Kong should look screen right. The caption overlaps his raised glove at f1665. The white forearm, watch and bloody glove match the costume spec; they are not broken.",
+     "when": "whole shot f1654-1711 (68.92-71.29 s)",
+     "fix": "Widen to 30 mm and move the aim offset from −cdir(x)*0.28 to about −cdir(x)*0.55, so Kong sits at x≈0.25 and James at x≈0.75. While he talks, turn Kong 3/4 to screen right (view='q', s=+1). Add the palms on James's window. Keep the gesture hand above y≈0.62.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S095_v2_vs_v1.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S095_raw.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/kong_arm_zoom.png"
+    },
+    {
+     "shot": "S096",
+     "verdict": "minor",
+     "problem": "Face, view and caption are fine: he faces forward-left, 3/4 to screen right, which is correct for this camera. The pointing arm runs off the right edge, so the hand and finger are never in frame and the point at the exit is lost.",
+     "when": "f1724-1752 (71.83-73.00 s)",
+     "fix": "Shorten the 'point' reach, or pan about 0.1 m right, so the index finger stays inside x≤0.9.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S096_v2.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S096_raw.png"
+    },
+    {
+     "shot": "S097",
+     "verdict": "must_fix",
+     "problem": "The pale dash-helmet shape is gone, but the reframe lost the scene's payoff. The mesh gate, stair landing, handrail and green running-man sign are all out of frame; v1 showed the sign at top left. The frame now shows the lorry's cab with a big round headlight, a car's tail lights, a dark left edge and the wiper, so 'มีทางลง ข้างรถคันนั้น!' has nothing to point at, and the escape route is not shown anywhere in S080-S097. The crossing infected also passes exactly on the caption line, with the text running through his torso.",
+     "when": "whole shot f1753-1808 (73.04-75.33 s); caption over the infected f1780-1792 (74.17-74.67 s)",
+     "fix": "Aim back toward A['gate'] so the gate, lamp and green sign sit in the upper middle (x≈0.3-0.5, y≈0.3-0.5) for at least the last 30 frames, or pan left onto them after the infected has crossed. Raise his crossing (Y_X / CAM_DZ) so his torso passes at y≈0.40-0.58, clear of the caption band. Keep cab_dash_helmet hidden.",
+     "evidence": "/tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/S097_v2_vs_v1.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/S097_raw.png ; /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/look/cap_S097_S086.png"
+    }
+   ],
+   "v1_fixes_confirmed": [
+    "S083 blue face: fixed. The face reads white in all 6 samples; whole-frame B−R went from 39 to 32.",
+    "S090 blue face: fixed. The face reads white; whole-frame B−R went from 36 to 25.",
+    "S092 blue face: fixed. The face reads white; whole-frame B−R went from 41 to 36.",
+    "S095 blue face: fixed. The face reads white; whole-frame B−R went from 42 to 38.",
+    "S089 hand blob: fixed. A drawn black glove card with orange cuff and reflective band slaps the rocker and the LED dies.",
+    "S097 pale shape on the bonnet: gone (cab_dash_helmet is hidden). The reframe that came with it is a regression; see not done.",
+    "S091 too dark: brighter. Mean luma went from 31 to 47 and p95 from 89 to 134.",
+    "S093 too dark: brighter. Mean luma went from 29 to 39 and p95 from 53 to 91; both infected are readable.",
+    "S086 too dark: brighter. Mean luma went from 46 to 62."
+   ],
+   "v1_fixes_not_done": [
+    "S086 small figures: not fixed, as the builder admits. The infected are still about 2-3 % of frame height, parked cars fill about 60 % of the frame, and the freeze cannot be seen.",
+    "S091 small figures: only partly fixed. Heads are still about 2-3 % of frame height and the foreground white pickup takes the bottom ~45 % of the frame.",
+    "S097: removing the pale shape came with a reframe that lost the gate and the green running-man sign (v1 showed the sign). This is a regression on the shot's only story job.",
+    "S093: the brightness fix worked, but the shot still fails on the hit (second runner lunges into the first, hands meet, no contact with the flank). This was not a v1 weak point, but it is the same shot."
+   ],
+   "global_notes": [
+    "Must-fix shots, most important first: S097 (the escape route is not on screen for the last line), S088 (her glove covers her mouth for her whole line), S086 (the freeze cannot be seen), S080 (magenta rectangle and amber disc on the junior), S093 (the hit misreads). The rest are minor or ok.",
+    "Files: per-shot strips are in /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/strips/ (Sxxx_v2.png: 6 frames at 240x427 from sc03_draft_v2.mp4, first and last frame included; Sxxx_v2_vs_v1.png for the weak-list shots; S080_v2_vs_v1_end.png). 360x640 raw crops and caption checks are in .../b/look/ and the scripts are in .../b/tools/. All work ran under nice -n 15 with ffmpeg -threads 1. No Blender, and no render processes were touched.",
+    "Whole-range scan of S080-S097 (every frame at 36x64 grey): no black, frozen or flash frames, and every cut is clean. The only big jumps inside a shot are the glove entering in S089 (f1393-1394) and the wiper in S097 (f1761).",
+    "Caption band (centre y 900/1280, about y 0.64-0.76): it collides with faces framed low (S090 chin, S094 mouth) and with the key action in wides (S086 standing figure, S097 crossing infected, S083 hand path). Rule for the final: mouths above y≈0.62 and no key action inside the band.",
+    "The cab skin lift in sc03_lib (LIFT['c']: dir ×0.3, amb ×2.4, warm tint) fixed the blue faces but flattens any coloured light on faces. Any beat that depends on light on a face, like S092's beacons dying, needs a per-shot exception or a rim pulse.",
+    "In the cab CUs, hands that move toward the dash camera go out of focus and become teal blobs (S083, S092). Gestures should move across the focal plane.",
+    "The gate, stair lamp and green sign of the way down are never clearly shown in S082 or S097. Scene 04 presumably starts from them, so establish them in at least one of these two shots.",
+    "S086 and S091 use nearly the same camera side and the same cyan-lit car at top left, so the two shots look alike. The X2 exteriors carry a strong cyan cast: whole-frame B−R is 61 in S086, against 31-48 elsewhere in this range."
+   ],
+   "not_checked": [
+    "Sound: I did not listen to anything. This was a picture review only, so the synthesised siren, door, engine, tyres, wipers, brakes, clicks and voice-over-bed levels are unchecked.",
+    "Real-time playback: nobody has watched the clip play, including me. Motion between my samples is unchecked: lip sync, run cycles and foot planting, the twitch on twos in S086, wiper timing in S090/S095/S097, the beacon flash rhythm in S085, the truck rock in S093, the brake dip in S081/S082, camera shake amounts and the 3-frame caption emphasis pop.",
+    "I looked at only 6 frames per shot plus targeted extra frames, so a problem that lasts only a few frames between samples could be missed.",
+    "I looked only at 240x427 and 360x640, not full 720x1280 detail.",
+    "What the magenta patch and amber disc in S080 actually are is unknown; identifying them needs Blender, which was not allowed. How far the S093 runners stand from the flank is my estimate from the picture and from JX versus the camera aim point.",
+    "v1 comparison was done only for the weak-list shots and the last frames of S080.",
+    "S062-S079 are outside my range.",
+    "Final-tier look: everything I saw is the 360x640 draft render (upscaled to 720x1280 in the clip)."
+   ]
+  },
+  "verify": {
+   "confirmed": [
+    {
+     "shot": "S097",
+     "problem": "Regression from v1: the way out is no longer in the picture. v1 showed the green running-man sign at about x 0.42-0.52, y 0.24-0.32 (~600 green pixels at 240x427). In v2 I count 0 green-sign pixels at f1764, f1786 and f1808. From the code geometry (camera about (-17.5, 194.3, 3.2), 50 mm, half-width about 11.4 deg), the new AIM (-19.5, 208, 2.6) leaves the gate (-22.64, 208.1) about 12 deg left of centre, so it sits just off the left edge. What is in frame now: the lorry cab with its round headlight, a car's tail light, the wiper and a billboard. James's line 'มีทางลง / ข้างรถคันนั้น!' points at nothing. S080-S096 never show the gate, and scene 04 opens on the infected beating the truck (S098), so the exit is never set up before it is used. Secondary: the crossing infected's torso is under the caption 'ข้างรถคันนั้น!' at f1785-1789 (74.38-74.54 s); torso centre about y 0.65, caption centre 0.703. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/verify/S097_raw_a.png and /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/verify/S097_v2_caption.png",
+     "fix": "Change s097.py only. Turn back toward the gate and lower the aim: AIM about (-21.4, 208.0, 1.5) and X_C about -20.0; keep Y_X 207 and T_C 1.40. My estimates for this setting: sign and lamp at about (x 0.28, y 0.26), gate at x about 0.3, y 0.40-0.62. At T_C the infected's torso centre lands at about (0.70, 0.55), above the caption band, and he then runs left toward the gate, which is the exit the line names. Keep cab_dash_helmet hidden, keep the slow push, no pan. These numbers assume truck_nose z 1.2 (so camera z 3.2) and a 36 mm vertical sensor, so confirm with stills at f1764, f1786 and f1805. Check that the sign is fully in frame (the wiper may cross it), that the torso stays above y 0.64 while the caption is up, and that the dash does not rise over his feet. A pan left after he crosses also works, but a static frame is simpler."
+    },
+    {
+     "shot": "S086",
+     "problem": "The beat 'ทุกตัวบนทางด่วน / หยุดวิ่ง' still does not read (the builder agrees). At the freeze, f1283-1303 (53.46-54.29 s), I count 3 figures in frame: one clear frozen infected at lower left (head about 4 % of frame height), one 1-2 % tall behind the white car, and one cut by the right edge. The blue hatch, the glowing white car and the green sedan fill most of the frame. The clipped cyan-white box at top left is the brightest object (0.7-1.1 % of pixels have 2 channels at 250 or more). Likely reason for the thin crowd: path_clear() ray-casts the deck and hides any infected whose lane is blocked by a car, so the jam lanes empty themselves. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/verify/S086_raw_a.png and /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/verify/S086_zoom_bottom.png",
+     "fix": "Restage in s086.py only; editing sc03_lib.py would change the signature of every sc03 and sc04 shot. Hide the three foreground cars with hide_car on their roots. Do the lane check locally with a copy of deck_clear that also skips objects with hide_render set. As far as I know, scene.ray_cast still hits a car hidden only with hide_render, so L.path_clear would keep hiding those runners; check this. Then use the reviewer's long-lens framing: about 85 mm from z 3.5-4 m, further north down the lanes, so that 8 or more infected stack in rows from the waist up, the nearest heads are at least 3.5-4 % of frame height, the 3 living runners pass in the near lanes, and the freeze at T_STOP (about f1283) is held for at least 0.8 s. Hide or dim the clipped cyan box. Keep the nearest heads out of y 0.64-0.76 while captions are up. Stills at f1270 (running) and f1295 (frozen)."
+    },
+    {
+     "shot": "S093",
+     "problem": "Confirmed in raw f1575-1596. The second infected (the man, inf11) reaches the girl (inf5) mid-stride with his 'reach' arms on her back at f1582-1586 (65.92-66.08 s). This reads as a zombie grabbing a schoolgirl. From f1587 to the end both stand in back view, and his raised right claw touches her raised left claw between their heads, which reads as holding hands or a high-five. The v2 'x outward' change on arm_r made the inner hands meet. Their feet land about 115 px (about 18 % of frame height) below the truck's wheel contact line, so at JX -14.62 they stand about a metre off the panel instead of slamming into it. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/verify/S093_raw_a.png and /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/verify/S093_raw_b.png",
+     "fix": "Change s093.py. (1) Set JX to about -15.3, roughly 0.5 m off the flank; check door-mirror clearance with a collision still. (2) Put the hits 1.7-1.8 m apart, e.g. inf11 at y about 191.5 and inf5 at y about 193.2. Do not use the proposed 191.0 / 193.4: at the runners' current depth the frame spans only y about 190.8-193.3 (I measured 1.2 m = 170 of 360 px), so those values put both bodies half out of frame. At JX -15.3, my estimate puts the pair near x 0.2 and 0.75. (3) Drop the 'reach' arms, or switch the man to back view, for the last ~0.25 s before his hit, so his arms go into the panel and not along it toward her. (4) In the stand branch, set the inner arms (the man's arm_r, the girl's arm_l) to hand x about 0.05-0.10 so they go straight up onto the panel. Keep the outer arms outward and the alternating pushes. Stills at f1584, f1590 and f1596: both bodies inside x 0.08-0.92, hands not touching, feet on the wheel line."
+    },
+    {
+     "shot": "S088",
+     "problem": "Confirmed in raw f1352-1376. v1 has the same pose, so this is not a regression. The 'shout' preset for arm_n/arm_r puts the hand at (-0.12, -0.42), which is in front of the mouth. Her near forearm and blue glove lie across her lower face for the whole shot, f1350-1387 (56.25-57.79 s). On her only line, 'ปิดเสียง! / เร็ว!', only a sliver of the red mouth shows beside the glove, so the lip sync is lost. With the squeezed eyes the pose reads as coughing or sneezing into her elbow. It is her own arm, so the letter of the 'props/foreground/geometry' gate does not apply, but the read fails. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/verify/S088_raw.png and /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/verify/S088_v1.png",
+     "fix": "Copy the pose from S094, which uses the same cab and camera type and keeps Tos's mouth clear: arm_r=dict(hand=(-0.20, 0.05), elbow=None, hand_shape='point') and arm_n=dict(hand=(0.70, 0.05), elbow=None, hand_shape='point'), so her finger jabs at the console and Kong. Optionally add S094's jab on her words: hand y minus 0.08 on alternate twos while talk() is on. Stills at f1358 and f1380: the whole mouth must be visible."
+    },
+    {
+     "shot": "S080",
+     "problem": "Confirmed in raw frames; v1 is the same, so this is not a regression. Both shapes are light pools on the road surface: the road's debris specks show inside both. (a) A round, soft amber pool about 54x50 px of 360x640 (about 15 % of frame width), with a smoky orange shaft rising to the upper right. It blinks with a period of about 30 frames. It is on at f1009-1015 near the truck's front wheel, then from f1038 to the last frame it sits directly behind the junior's hands (centre about (212, 367), 1,100-1,650 amber px per frame), so his hands read as holding a glowing ball. (b) A hard-edged, flat magenta band (mean RGB about 156, 22, 152; x 0.18-0.94, y 0.52-0.64 at f1046) with rail-like stripes. It is fixed on the road at the junior's end mark: it stays put while the truck moves about 7 m (f1033-1046). It brightens as the truck clears it, from 1.1k magenta px at f1032 to 8.8k at f1046. The end beat, the junior left behind (f1033-1046, 43.04-43.58 s), is therefore framed on a pink rectangle. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/verify/S080_raw_c.png and /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/b/verify/S080_hands.png",
+     "fix": "Change setup() in s080.py, not sc03_lib. Before hide_car('l3_a'), take the hatchback root's world bounding box and hide every light inside it (plus 0.3 m) together with its post 'cone_*' shaft empty, via F.hide_roots([...]) so that begin() restores them. hide_car only takes parentless roots with 'l3_a' in the name, and this blinking amber light and its shaft survive it. Then find the magenta source with one wk4/vtest.py still at f1046: toggle the lights within about 8 m of the end mark that are not truck followers (names not starting with 'beacon_', 'flood_' or 'cone_beacon_'), and hide or dim the culprit for this shot. Do not use the proposed fallback of clamping the pan at tc about 1.4. The camera position is fixed and the patch lies under his end position (it is already at the right edge from f1007), so a clamp only slides it about a third of the frame. Stills at f1041 (amber on) and f1046. I could not identify either source myself, because running Blender is not allowed here."
+    }
+   ],
+   "downgraded": [
+    {
+     "shot": "S080",
+     "problem": "The navy legs disappear into the road from f1020, so he reads as a floating torso; there is a yellow ring at his feet.",
+     "reason": "At f1020 the legs still read, dark with the rim halo. They go faint only from about f1030 and keep a halo outline. The yellow-green oval below his feet has the colour of his face and is most likely his reflection in the wet road, which is plausible. Both are secondary to the amber and magenta pools. Optional: raise his rim in late() (L.fin glow from 0.22 to about 0.32)."
+    },
+    {
+     "shot": "S086",
+     "problem": "Heavy cyan cast (whole-frame B-R 61).",
+     "reason": "Measured (mean RGB 23, 71, 85; G-R 48, against 13 in S087 and 27 in S091). But the cast is motivated: x2.py puts the gantry's green sign light on the road the horde comes down, and coloured practical light is part of the approved look. Not a blocker by itself. Fix the composition and the clipped box. Trim the green only if the S086 to S087 cut visibly jumps when someone watches it play."
+    },
+    {
+     "shot": "S086",
+     "problem": "The clearest standing figure sits on the caption line.",
+     "reason": "At f1293-1303 the frozen figure stands beside the short caption 'หยุดวิ่ง' (x about 0.37-0.63), not under it. Only at f1283 does the left end of 'ทุกตัวบนทางด่วน' cross a runner. Minor, and moot once the shot is restaged."
+    },
+    {
+     "shot": "S093",
+     "problem": "The girl's 3/4-back head (around f1577) is a featureless skin disc.",
+     "reason": "It lasts only 2 frames (f1576-1577) during the turn. In back view (f1578-1596) the bob shows a skin-coloured crescent under the hair, odd but readable. A fix in the cast drawing code (views9) would touch every shot that uses this extra in back view, so it is not worth holding the final render for. Do it only if it is cheap."
+    }
+   ]
+  }
+ },
+ {
+  "lens": "sound-timing",
+  "review": {
+   "shots": [
+    {
+     "shot": "S062",
+     "verdict": "must_fix",
+     "problem": "The first narration line 'ไม่ไกลกัน' (voice 0.01–0.82 s) has no burned caption. Frames 0–20 carry no text (burned fraction 0.0), so the scene opens on 0.84 s of uncaptioned narration. The conform causes it, not the shot: finish_ep.py ext_lines keeps events with a-1e-3 <= t0, and the episode .ass start 0:02:07.33 is stored in centiseconds, so 127.33 < scene start 127.3333 and the event is dropped. Picture, motion and audio head are fine: the f23 side-to-back switch is the designed beat (MAD 7.3, 2.5x the median) and the first 10 ms sit at -43 dB with no click.",
+     "when": "sc0–20, 0.00–0.84 s",
+     "fix": "In ep1/pipe/finish_ep.py ext_lines, use a half-frame tolerance: if not (a - 0.5/FPS <= t0 < b - 0.5/FPS): continue, and clamp t0 to a. Re-run only the conform; no re-render is needed. Check the first caption of every other scene for the same loss.",
+     "evidence": "s/data/caps.txt (ไม่ไกลกัน burned 0.0). out_sc03v2/draft_from360x640_720x1280/sc03/captions_sc03.ass starts with รถเก๋งคันหนึ่ง at 0.84. audio/captions_ep1.ass line 118 starts at 0:02:07.33."
+    },
+    {
+     "shot": "S063",
+     "verdict": "ok",
+     "problem": "None. The hazard-light flashes give luma steps (max MAD 9.0 at f27); these are intended. Caption พลิกตะแคง comes on at 1.82 s with the voice and holds 0.32 s after it ends.",
+     "when": "sc44–78, 1.833–3.250 s",
+     "fix": "none",
+     "evidence": "s/data/motion_flags.txt, s/data/caps.txt"
+    },
+    {
+     "shot": "S064",
+     "verdict": "minor",
+     "problem": "In the 0.45 s pause before the cut the bed swells to M -21.7 LUFS (at 3.2 s). It then drops 9.8 dB exactly on the cut, where 'หมอแพรว' starts. This is the fast duck (see global notes). Praew's pull at f52 (MAD 13.8, 3.9x) is intended. Captions are in sync (lead 0.02 s).",
+     "when": "cut at sc79, 3.29 s",
+     "fix": "Mix only: give the duck in mix_sc03.py a 30–50 ms attack and a 400–500 ms release, hold through pauses shorter than 0.5 s, and use about 6 dB of depth (global fix). No shot-code change.",
+     "evidence": "s/data/audio_check2.json cut_bed_fx_60ms S064 bed -22.9 -> -32.7 dB; s/data/audio_check.json loudest_bed_moments t=3.2"
+    },
+    {
+     "shot": "S065",
+     "verdict": "ok",
+     "problem": "No sound, timing or motion problem. The flagged frames f8, f17, f28, f37, f48 and f57 (MAD x4.4–4.8, every 9–11 frames) are the hazard flashes. Captions lead the voice by at most 0.02 s. The v1 note on Tos's hands and the frame edge was not judged here.",
+     "when": "sc134–195, 5.58–8.13 s",
+     "fix": "none",
+     "evidence": "s/data/motion_flags.txt, s/data/caps.txt"
+    },
+    {
+     "shot": "S066",
+     "verdict": "ok",
+     "problem": "None. The local block changes at f3, f5, f9, f23, f29, f43, f47 and f49 (block x5–8, frame MAD at most 3.6x) are Tos's on-twos expression changes as the door is pushed. There are no single-frame pops. Captions are in sync.",
+     "when": "sc196–260, 8.17–10.83 s",
+     "fix": "none",
+     "evidence": "s/data/motion_flags.txt"
+    },
+    {
+     "shot": "S067",
+     "verdict": "ok",
+     "problem": "No sound, timing or motion problem. Motion rises steadily over f48–f78 (MAD x2.6–4.1, a ramp rather than single frames) as the horde approaches. Captions are in sync. The brightness and size of the distant figures (a v1 note) were not judged.",
+     "when": "sc261–341, 10.88–14.21 s",
+     "fix": "none",
+     "evidence": "s/data/motion_flags.txt"
+    },
+    {
+     "shot": "S068",
+     "verdict": "ok",
+     "problem": "None. The stepped head turn at f25, f51 and f55 (MAD up to 24.5, 4.9x) uses the designed 42-degree in-betweens and reads as a cut-out snap turn. Captions are in sync.",
+     "when": "sc342–421, 14.25–17.54 s",
+     "fix": "none",
+     "evidence": "s/data/motion_flags.txt, s/img/motion_m*.png"
+    },
+    {
+     "shot": "S069",
+     "verdict": "minor",
+     "problem": "Footsteps play at 4.4 per second from a_+0.08 (about sc423.9, 429.4, 434.8, 440.3). Kong's gait9 Run cycle (T=0.62) plants a foot every 7.44 frames, which is 3.23 per second. The sound is a full step ahead by the third step and sounds hurried. The shot is also very dark, with the legs barely visible, which only partly hides the mismatch.",
+     "when": "sc422–479, 17.58–19.96 s",
+     "fix": "In mix_sc03.py for S069, set the step rate to 2/0.62 = 3.23 Hz and put the first step on Kong's first ground contact, taken from the gait phase s069 passes to gait9.Run (or generate the times from the gait's contact phases). For the picture, add fill light on Kong's legs (a picture-reviewer item).",
+     "evidence": "s/img/run_s069.png; mix_sc03.py steps_run rate 4.4"
+    },
+    {
+     "shot": "S070",
+     "verdict": "must_fix",
+     "problem": "The three cutter clanks come before the pushes they belong to. The clanks are measured at 20.26, 20.772 and 21.30 s. The camera kick and sparks first appear at f9 sc488 (20.333), f22 sc501 (20.875) and f35 sc514 (21.417). That puts the sound 73, 103 and 117 ms early (2–3 frames); two of the three are past the roughly 90 ms acceptability limit for audio leading picture. The clanks are clearly audible (2.5–12 kHz energy is 2–9 dB above the narration), so the early hits will be heard. The bed also drops 7.7 dB at the cut.",
+     "when": "sc488, sc501, sc514 (20.33 / 20.88 / 21.42 s)",
+     "fix": "Mix only: in mix_sc03.py set clank_t = a_ + ceil(PUSH[k]*24)/24, with PUSH imported from s070 (0.30, 0.85, 1.38). That gives a_+0.333, +0.875 and +1.417. No re-render.",
+     "evidence": "s/data/audio_check.json events (-61/-99/-101 ms against the PUSH time); s/data/motion_flags.txt S070 f9/f22/f35 MAD x4.3/6.2/7.2"
+    },
+    {
+     "shot": "S071",
+     "verdict": "ok",
+     "problem": "None. Tos's exit, animated on twos over f5–f18 (MAD x2.6–5.4), plus the hazard flashes is intended action. The pry sound starts 0.12 s before the cut (21.71 s); that is plausible but was not matched to a picture event. Captions are in sync.",
+     "when": "sc524–573, 21.83–23.88 s",
+     "fix": "none",
+     "evidence": "s/data/motion_flags.txt"
+    },
+    {
+     "shot": "S072",
+     "verdict": "minor",
+     "problem": "Two roof bangs play at 24.22 s (sc581) and 25.12 s (sc603) while James only waves. The shot is static (max MAD 1.38) and the wave is a two-pose toggle, so there is no stomp or landing to cause them. They read as unexplained.",
+     "when": "sc581 (24.22 s), sc603 (25.12 s)",
+     "fix": "Drop both bangs in mix_sc03.py, or give James a weight-shift stomp in s072 at tc 0.30 and 1.20 (knee dip plus roof flex or a splash). Alternatively, move the bangs to the S073 landings.",
+     "evidence": "mix_sc03.py S072 cues +0.3/+1.2; s/data/motion_flags.txt"
+    },
+    {
+     "shot": "S073",
+     "verdict": "minor",
+     "problem": "Four roof bangs play at 4 per second (a_+0.06+0.25k, i.e. 25.94, 26.19, 26.44, 26.69 s). James's Run cycle (T=0.56) plants 3.57 times per second, so by the fourth bang the sound is about 0.1 s ahead of his feet.",
+     "when": "sc621–645, 25.88–26.88 s",
+     "fix": "Space the bangs 0.28 s apart and start them on James's first plant frame in s073.",
+     "evidence": "mix_sc03.py S073 cue; gait9 RUNS james T=0.56"
+    },
+    {
+     "shot": "S074",
+     "verdict": "must_fix",
+     "problem": "The jump sounds do not match the jump. The take-off bang is at 27.04 s (sc649, a_+0.12), but jump_take leaves the roof at about 0.41 s, i.e. 27.33 s (sc656), so the bang is 0.29 s early. The landing 'heavy step' is at 27.97 s (sc671), but the touchdown and puddle burst happen at f13–f17 (sc658–662, about 27.55 s), so it is 0.42 s late. The next step plays at 28.17 s against 28.07 s in the picture. Picture: since the 12-04 reframe (DIST 4.0, 28 mm), the top-left frame edge cuts James's head during the crouch and take-off (f02–f10).",
+     "when": "sc649–676 (27.04–28.17 s); head cut sc647–655",
+     "fix": "Mix: use the jump_take constants. Take-off bang at a_+0.41, landing thud plus splash at a_+0.64, steps at a_+1.15 and a_+1.36. In s074, raise AIM z by about 0.3–0.4 m, or set DIST to 4.6, so the head stays in frame through f10.",
+     "evidence": "s/data/motion_flags.txt S074 f13–f19 MAD x4.3–6.3 (landing); s/img/events_e*.png"
+    },
+    {
+     "shot": "S075",
+     "verdict": "minor",
+     "problem": "A roof bang plays at 28.69 s (sc689) on a static frame; the junior is already crouched. The growl at 29.44 s comes 0.23 s before the snap to full face (f28, sc712, 29.667 s). A 'lunge' sound at 30.24 s (sc726) has no lunge in the picture. The 3/4-to-front face snap with the arm spread at f28 is a one-frame switch (MAD 6.2, 3.3x).",
+     "when": "sc689, sc712, sc726 (28.69 / 29.67 / 30.24 s)",
+     "fix": "Mix: drop the 28.69 bang, move the growl to a_+1.125 (29.667 s), and drop the lunge or move it to the S076 cut. In s075, add one 3/4-to-front in-between at f26–27 (the face turn at tau 1.10).",
+     "evidence": "s/data/motion_flags.txt S075 max f28; mix_sc03.py S075 cues +0.15/+0.9/+1.7"
+    },
+    {
+     "shot": "S076",
+     "verdict": "minor",
+     "problem": "The four boarding runners' footsteps play at 4.2, 4.4, 4.6 and 4.8 Hz, against gait9 rates of 3.2–3.7 steps per second. The steps are busier than the legs and never land on the plants. Captions are fine.",
+     "when": "sc747–791, 31.13–32.96 s",
+     "fix": "Set each actor's rate to 2/T (kong 3.23, james 3.57, praew 3.70, tos 3.33 per second) and take the phase from that actor's gait in s076.",
+     "evidence": "mix_sc03.py S076 runners 4.2+0.2k Hz; gait9 RUNS"
+    },
+    {
+     "shot": "S077",
+     "verdict": "must_fix",
+     "problem": "The slam is timed correctly: 33.20 s against the door shutting at f05 sc796 (-10 ms), and the junior's hit at 33.46 s against contact at f13 sc804 (-38 ms). But the slam lands on the first syllable of 'ประตูปิดทัน' and is buried. Over 33.20–33.30 the fx is 17 dB under the voice even at 40–200 Hz, and 19–39 dB under above 200 Hz (fx 80 ms RMS -26.0 dB against voice -2.9 dB). The 14 dB guarantee also cut the bed by up to -10.2 dB over 32.5–34.3 s. The door closing that the line describes is probably not heard. Picture: the door only swings from 24 degrees to closed over f01–f05 as a dark slab, so the close hardly reads. The junior's steps run at 6.0 per second against a sprint of 4.0.",
+     "when": "sc792–804, 33.00–33.50 s",
+     "fix": "Shift 'ประตูปิดทัน แค่เสี้ยววินาที' (voice and captions) 0.25 s later; there is 0.56 s of slack before S078, so the slam can sit alone at 33.20. Put slams and body hits on a hits bus that bypasses fxduck and the guarantee. In s077, open the door to 60–70 degrees at tc 0, close it over 8–9 frames, and add a rim or specular light on its edge; then move the slam and the narration shift to the new shut frame. Set the junior's steps to 4.0 per second.",
+     "evidence": "fx minus voice per band at 33.20: 40–200 Hz -17 dB, 200–800 -39, 0.8–2.5k -21 (computed from the stems); mix_sc03_report.json guarantee 32.5–34.3 s -10.2 dB"
+    },
+    {
+     "shot": "S078",
+     "verdict": "must_fix",
+     "problem": "The caption 'หน้าที่แนบกระจก' sits at the fixed \\pos(360,900), right over the junior's jaw and teeth pressed on the glass (clip frames sc875 and sc884). It hides the image the line describes; the builder already admitted this. The bed also drops 10 dB at the cut (-31.0 to -41.0) as the line starts. The claw pounding every 4 frames is intended.",
+     "when": "sc865–887, 36.04–36.96 s",
+     "fix": "Give S078 its own caption position, \\pos(360,330), via a per-shot cap_pos in cut/sc03.json that the conform reads. Alternatively, reframe s078 so the face sits at 0.35–0.55 of frame height. Apply the duck-release fix.",
+     "evidence": "s/img/caps_c1.png (S078 f11, f20); s/data/audio_check2.json cut S078"
+    },
+    {
+     "shot": "S079",
+     "verdict": "minor",
+     "problem": "Kong's head and torso switch from the 'q' view to the 'side' view in one frame at f39 (sc926, 38.58 s). The MAD is 10.9, 8.5x the shot median, and the block change is 13x: a visible pop in a calm close-up. The key click and starter at 40.20–40.27 s (sc965–966) land at the end of the reach (tau 3.25) and are in sync, though the reach itself barely shows.",
+     "when": "sc926 (38.58 s); starter sc965 (40.21 s)",
+     "fix": "In s079, add one or two 3/4 in-between frames before the switch (tau 1.47–1.55), as S068 does. Or switch the head first and the torso 2 frames later, ideally under a blink.",
+     "evidence": "s/data/motion_flags.txt S079 f39"
+    },
+    {
+     "shot": "S080",
+     "verdict": "must_fix",
+     "problem": "The body_panel hit and heavy step play at 42.50–42.54 s (sc1020) while the junior is still stumbling beside the truck, with no contact. His fall completes at tau 1.9, i.e. 42.79 s (sc1027), with no sound at all. The growl at 42.58 s comes 0.38 s before the snarl opens (the 'up' pose from 42.96 s). Footsteps run at 5.5 per second against a sprint of 4.0. The diesel catch at 40.87 s on the cut is fine.",
+     "when": "sc1020–1031, 42.50–42.96 s",
+     "fix": "Mix: replace body_panel with a body falling on wet asphalt (thud plus splash) at a_+1.917 (42.79 s). Move the growl to a_+2.083 (42.96 s). Set the steps to 4.0 per second, phased to the sprint.",
+     "evidence": "s080 fall ramp tau 1.4–1.9 and 'up' at 2.05–2.6; mix_sc03.py S080 +1.62/+1.66/+1.7; s/img/events_e*.png"
+    },
+    {
+     "shot": "S081",
+     "verdict": "minor",
+     "problem": "The truck decelerates from the first frame and reaches zero speed at the cut, but the tyres and engine stay at cruise (spd 0.68, rpm 1600–1650) until 45.22 s. The brake squeal starts at 45.62 s and covers the end of 'รถบรรทุกขวาง': at 45.8–46.2 s the fx is -33.4 dB against the voice's -35.7 dB in the 500–4000 Hz band. The wiper sound is phase-locked; the blade is out of view at the reversals (sc1053, 1064, 1075).",
+     "when": "sc1047–1102, 43.63–45.92 s",
+     "fix": "In s081, hold speed until tc of about 1.3 and then brake hard; that matches both the squeal and the line. Alternatively, ramp spd and rpm down from the shot start in the mix. Lower the squeal 6 dB until the voice ends at 45.95 s.",
+     "evidence": "s/data/audio_check.json wiper_reversals; speech-band levels at 45.8 s computed from the stems"
+    },
+    {
+     "shot": "S082",
+     "verdict": "minor",
+     "problem": "The stop thud at 46.60 s against the stop at tc 0.55 (46.51 s) is 90 ms late, which is acceptable. But S081 ends at zero speed and S082 starts rolling again for 0.45 m before stopping, which breaks continuity. The thud is also buried under 'เต็มถนน': the fx is 18–35 dB under the voice in every band.",
+     "when": "sc1103–1117, 45.96–46.55 s",
+     "fix": "End S081's deceleration at about 0.8 m/s so that S082's 0.45 m roll-out continues it, or drop S082's roll. Put the thud at 46.54 s on the hits bus with +8 dB of low end.",
+     "evidence": "s082 roll 0.45 m, stop at tc 0.55; per-band fx minus voice at 46.60 s"
+    },
+    {
+     "shot": "S083",
+     "verdict": "ok",
+     "problem": "None. Static close-up with no pops (max MAD 2.2). The face is no longer blue at 240 px (sc1160). The caption appears 1 frame after the cut (47.38 s against the cut at 47.375 s), which is trivial.",
+     "when": "sc1137–1189, 47.38–49.54 s",
+     "fix": "none",
+     "evidence": "s/img/caps_c1.png; s/data/caps.txt"
+    },
+    {
+     "shot": "S084",
+     "verdict": "minor",
+     "problem": "The click (50.275 s) and siren-on (50.293 s) against the LED coming on at f19 (sc1208, 50.333 s) are fine (+1 frame). But the pressing finger is still the dark ellipsoid 'pen' blob, the same defect that was fixed in S089 with the glove card.",
+     "when": "sc1201–1208, 50.04–50.33 s",
+     "fix": "In s084, use S089's glove card, or a three-segment finger, instead of L.finger's ellipsoid.",
+     "evidence": "s/data/motion_flags.txt S084 f19; s/img/events_e*.png"
+    },
+    {
+     "shot": "S085",
+     "verdict": "ok",
+     "problem": "None. The beacon sweep steps (f6, f12, f24) are intended. The siren solo from 51.06 to 52.25 s (bed M -13.8 LUFS against a narration median of -11.2) works as a clear beat.",
+     "when": "sc1226–1253, 51.08–52.21 s",
+     "fix": "none",
+     "evidence": "s/data/audio_check.json gaps_between_lines"
+    },
+    {
+     "shot": "S086",
+     "verdict": "must_fix",
+     "problem": "The siren masks the key line 'หยุดวิ่ง' (voice 53.57–54.27 s). The speech-band margin for the line is only 6.9 dB, and at 53.9 s the siren is 5.8 dB louder than the voice in the 500–4000 Hz band (-21.9 against -27.7 dB). Sync is fine: the horde-run sound stops at 53.45 s (sc1282.8) and the figures stop at sc1279–1285. Picture (the builder admitted this): the bright teal parked cars dominate, the runners are small and at the edges, and the fixed caption covers one of them (sc1280). Footsteps run at 4.1 and 4.5 per second against 3.3–3.7.",
+     "when": "sc1254–1303, 52.25–54.29 s (worst 53.3–54.3 s)",
+     "fix": "Mix: drop the siren 6 dB under the narration with a 400 ms release, plus a -6 dB dip at 1–4 kHz while the voice is active. Set the caption to \\pos(360,330) for S086. In s086, use a lower, closer camera so the runners are at least twice as tall, and dim the teal fill on the parked cars.",
+     "evidence": "s/data/audio_check2.json per_line (หยุดวิ่ง band 6.9 dB); s/img/caps_c1.png S086 f27; s/img/s097_s086.png"
+    },
+    {
+     "shot": "S087",
+     "verdict": "minor",
+     "problem": "The growls (sc1311, 1322.7, 1334) against the head turns, which start at sc1311, 1319 and 1327 and reach front at 1316, 1324 and 1332, are acceptable. But the siren drops 14 dB exactly on the cut (bed -17.3 to -31.3 dB), because 'แล้วหันมา' starts on the cut and the 120 ms duck slams the siren down. It then swells 7–13 dB in each pause (54.10–54.30 s, 55.10–55.15 s).",
+     "when": "cut sc1304 (54.33 s); 54.1–55.2 s",
+     "fix": "Global mix fix: play the siren as a steady bed, 6 dB down under the whole narration block (52.25–58.08 s), instead of a fast 10 dB duck. Use a release of at least 400 ms.",
+     "evidence": "s/data/audio_check2.json cut_bed_fx_60ms S087 and siren_bed_env_50ms"
+    },
+    {
+     "shot": "S088",
+     "verdict": "must_fix",
+     "problem": "Praew flips between 'shouting' and 'alarmed' on single frames in the middle of her line, and her whole body jumps with the lean each time: f02 sc1351, f16 sc1365, f22 sc1371 and f30 sc1379 (MAD 11.5–14.4, 5.3–6.7x). The cause is in s088: expr = 'shouting' if m else 'alarmed', and lean +3 if m, where m (mouth open) drops for single on-twos frames. 'ปิดเสียง!' also fights the siren: the speech-band margin is 13.6 dB, and at 56.7 s the siren is -28.1 dB against the voice's -29.4. The bed drops 10.3 dB at the cut.",
+     "when": "sc1350–1380, 56.25–57.50 s",
+     "fix": "In s088, latch the shout over her whole line, e.g. speaker(g)=='praew' or the caption window 56.25–57.75 s, for both expr and lean. Ease the lean in and out over 4 frames, and use **m only for the mouth. In the mix, bring the siren down under her line.",
+     "evidence": "s/data/motion_flags.txt S088; s/data/audio_check2.json per_line"
+    },
+    {
+     "shot": "S089",
+     "verdict": "ok",
+     "problem": "None. The glove card replaces the v1 blob. The LED goes off at f07 (sc1394), exactly when the siren stops (58.083 s); the click is at 58.06 s. A small aside: the panel labels 'ไซเรน' and 'ไฟวาบ' sit just above the caption, so two lines of Thai text are stacked for about a second.",
+     "when": "sc1388–1410, 57.83–58.75 s",
+     "fix": "none (optional: raise the caption for this insert)",
+     "evidence": "s/img/caps_c1.png S089 f08; s/data/motion_flags.txt"
+    },
+    {
+     "shot": "S090",
+     "verdict": "ok",
+     "problem": "None. The wiper crossings at f4–f6 and f33–f35 (MAD x2–3.5) are intended. The reversal knock at 59.09 s matches the blade, and the breath at a_+0.3 is fine. The face is not blue at 240 px.",
+     "when": "sc1411–1445, 58.79–60.21 s",
+     "fix": "none",
+     "evidence": "s/data/audio_check.json wiper_reversals; s/img/caps_c1.png"
+    },
+    {
+     "shot": "S091",
+     "verdict": "ok",
+     "problem": "None. No pops (max MAD 4.3) and captions are in sync.",
+     "when": "sc1446–1514, 60.25–63.08 s",
+     "fix": "none",
+     "evidence": "s/data/motion_flags.txt"
+    },
+    {
+     "shot": "S092",
+     "verdict": "minor",
+     "problem": "The beacons-off click at 64.128 s lands exactly on f25 (sc1539), but there is little to see. Frame luma only goes from 52.7 to 49.0; before T_OFF the red/blue sweep on Kong's face varies by just ±0.7 luma; and his hand on the switch is out of frame. The narration 'เสียง กับแสง' has no visible light going off. The bed drops 9.7 dB at the cut (-28.6 to -38.3).",
+     "when": "sc1515–1559; cut-off at sc1539 (64.13 s)",
+     "fix": "In s092, raise the beacon light energy 3–4x on Kong's face and the bonnet so the sweep is obvious before T_OFF 1.0, and frame his hand on the switch (or show a dash LED going dark). Apply the duck-release fix.",
+     "evidence": "s/data/motion.json S092 lum; s/img/events_e*.png"
+    },
+    {
+     "shot": "S093",
+     "verdict": "minor",
+     "problem": "The hits at 65.70 and 66.022 s come before the contact frames f19 (sc1578, 65.75 s) and f27 (sc1586, 66.083 s), by 50 and 61 ms.",
+     "when": "sc1578, sc1586",
+     "fix": "Mix: place the hits at a_+0.75 and a_+1.083, i.e. ceil(HITS*12)/12, because the poses land on twos.",
+     "evidence": "s/data/audio_check.json events; s/data/motion.json S093"
+    },
+    {
+     "shot": "S094",
+     "verdict": "minor",
+     "problem": "Praew's jab is a two-pose toggle every 4 frames, driven by her mouth being open (jab = 1 if (m and int(tau*6)%2==0)). It shows as MAD x5.2–5.5 at sc1598, 1602, 1606, 1610, 1616, 1618, 1622 and so on: a 6 Hz strobe that stops whenever her mouth closes. The wiper swish is also missing, although she is in the moving cab (fx 1.8–3 kHz at -48.7 dB against -42.3 in S095).",
+     "when": "sc1597–1653, 66.54–68.88 s",
+     "fix": "In s094, drive the jab from the line span with an eased three-pose cycle (back, mid, out) at about 3 Hz, independent of m. In the mix, use a continuous wiper track.",
+     "evidence": "s/data/motion_flags.txt S094; s/data/audio_check2.json wiper_band_fx_db"
+    },
+    {
+     "shot": "S095",
+     "verdict": "must_fix",
+     "problem": "Kong's arm snaps between the wheel and an open gesture for one or two frames each time his mouth closes: f5 sc1658, f7 sc1660, f17 sc1670, f27 sc1680 and f47 sc1700 (MAD x5–6). The cause is ges = 1.0 if m else 0.0 in s095. In a close-up it reads as a glitch. The wipers at +0.5 are phase-locked and fine.",
+     "when": "sc1658–1700, 69.08–70.83 s",
+     "fix": "In s095, drive ges from the line span (voice 68.93–70.86 s) with a 4-frame smoothstep in and out, and use m only for the mouth.",
+     "evidence": "s/data/motion_flags.txt S095"
+    },
+    {
+     "shot": "S096",
+     "verdict": "minor",
+     "problem": "James's arm jumps from his lap to a full point in one frame at f13 (sc1724, 71.83 s). The code is arm_n = 'point' if pt > 0.5 else 'lap', even though pt ramps over 0.25–0.6 s. The wiper swish also drops out for this shot (fx 1.8–3 kHz at -51.9 dB against -42.3 and -41.3 in S095 and S097).",
+     "when": "sc1724 (71.83 s)",
+     "fix": "In s096, interpolate the hand position with pt, or add a mid 'raise' pose for 0.3 < pt < 0.7, so the point takes 4–6 frames. Use a continuous wiper track.",
+     "evidence": "s/data/motion_flags.txt S096 f13; s/data/audio_check2.json wiper_band_fx_db"
+    },
+    {
+     "shot": "S097",
+     "verdict": "minor",
+     "problem": "Sound and motion are fine. The wipers at +0.3 are phase-locked (crossings at f2, f8–f9, f23–f24), and the infected crossing at T_C 1.40 reads (f35). The v1 pale dash helmet is gone. But since the 12-04 reframe, the green way-out sign that v1 showed is out of frame, so 'มีทางลง ข้างรถคันนั้น!' has nothing visible to point at. A large white disc (around x 0.45, y 0.62) is the brightest thing in the frame and cannot be identified at draft size. The scene also ends with the bed at full level (last 10 ms at -30.3 dB), so the join into sc04 needs a crossfade.",
+     "when": "sc1753–1808, 73.04–75.33 s",
+     "fix": "In s097, pan AIM about 0.5–0.7 m left (or go to 40 mm) so the exit sign and gate stay in frame while the infected still crosses mid-frame. Lower the disc's emission and bloom, or give it a readable housing. Crossfade the bed 0.5 s into sc04.",
+     "evidence": "s/img/s097_s086.png against s/img/v1_s097.png; s/data/audio_check.json scene_head_tail"
+    }
+   ],
+   "v1_fixes_confirmed": [
+    "The missing sounds are now present and timed to the picture. Siren on at 50.293 s (S084 LED on at f19, sc1208, +1 frame) and off at 58.083 s (S089 LED off at f07, sc1394, 0 frames). Door slam at 33.20 s (S077 door shut at f05, sc796, -10 ms). Key click and starter at 40.20–40.27 s, at the end of the S079 reach. Diesel catch at 40.87 s. Brake squeal from 45.62 s, and stop thud at 46.60 s (S082 stop at 46.51 s, +90 ms). Switch clicks at S084 50.275 s, S089 58.06 s and S092 64.128 s (the last exactly on beacons-off at f25). Wipers phase-locked to cab.wipers on S081, S090, S095 and S097.",
+    "S089: the hand blob is replaced by the glove card (clip frame sc1395).",
+    "S097: the dash helmet is hidden in s097.setup. The large pale-cyan shape at the bottom-left of v1 (s/img/v1_s097.png) is gone in v2 (s/img/s097_s086.png).",
+    "Blue faces in the cab (S083, S090, S092, S095): the faces read pale and neutral in clip frames sc1160, sc1425, sc1530 and sc1670. This is a 240 px glance only. The S078 face reads clearly, not dim.",
+    "Captions: 60 of 61 lines are burned and in sync. They appear 0–90 ms before the voice and clear 0.30–0.34 s after sentence ends; none comes early or lingers.",
+    "No silence gaps, clicks or hard cut-offs at cuts. The mix stays above -50 dB throughout, and there are no isolated sample steps in bed, amb or music."
+   ],
+   "v1_fixes_not_done": [
+    "S078: the caption still covers the junior's mouth and jaw because of the fixed \\pos(360,900); see s/img/caps_c1.png, sc875 and sc884. The builder admitted this.",
+    "S086: the parked cars still dominate. The runners are small and dark at the frame edges, and one sits under the caption band at sc1280. The builder admitted this.",
+    "Several of the synthesised hits are present and in sync but buried under the narration, because fxduck and the 14 dB guarantee also act on transients. The S077 door slam is 17–39 dB under the voice syllable in every band. The S082 stop thud is 18–35 dB under. The S080 hit and the S074 landing are about 13 dB under in the lows.",
+    "Wiper sound is on only 4 shots (S081, S090, S095, S097) with per-shot offsets, so the swish drops out on S094 and S096 inside the moving cab. It is not continuous.",
+    "S084: the finger is still the dark ellipsoid blob, the same defect that was fixed in S089.",
+    "The builder noted that nobody has listened. That is still true: this review measured the audio but did not listen, so the pumping and masking findings need an ear before sign-off."
+   ],
+   "global_notes": [
+    "Evidence is in /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/s: data/caps.txt, data/caps.json, data/audio_check.json, data/audio_check2.json, data/motion_flags.txt, data/motion.json; img/caps_c1.png (captioned clip frames), img/s097_s086.png, img/v1_s097.png, img/run_s069.png, img/events_e1-e4.png, img/motion_m1-m9.png; tools/*.py. Everything outside this folder was only read.",
+    "Before the 30 CPU-hour render, these need shot-code changes and a re-render: S088 shout/lean latch and S095 gesture latch (both must-fix), the S074 head-cut reframe, the S079 view in-between, the S094 jab, the S096 arm, the S075 face in-between, the S077 door swing, S081/S082 deceleration continuity, the S092 beacon light, S086 and S097 framing, and the S084 finger. Everything else (all sound timings and levels, ducking, wipers, captions, and the S062/S078/S086 caption positions) is mix or conform work and can be done in parallel with the render.",
+    "Clip and mix sanity: the clip audio equals the mix (lag 0 ms, correlation 0.9998, -0.43 dB). The mix is -13.6 LUFS (conform -14.1, true peak -1.7). There are no silence gaps (mix above -50 dB and bed above -55 dB throughout) and no clicks or hard cut-offs at cuts. The 6 isolated steps found in the fx stem are impact onsets (28.69, 33.46, 59.09 s).",
+    "Ducking pumps (a must-fix in the mix). The 120 ms centred envelope with -9 dB (amb/music) and -10 dB (fx) ducking makes the bed rise 7–14 dB in every pause between words. Under the siren (50.35–58.05 s) the bed sits at a -29.3 dB median while the voice speaks and -19.1 dB in the pauses, peaking at -14.5. The swells are at 53.40–53.50, 54.10–54.30, 55.10–55.15, 55.80–56.20, 56.95–57.05 and 57.50–57.75 s. Because cuts sit on word onsets, the bed also drops on cuts: S087 14.0 dB, S088 10.3, S078 10.0, S064 9.8, S092 9.7, S070 7.7, S094 7.1, S089 7.0, S086 6.1. Fix in mix_sc03.py: 30–50 ms attack, 400–500 ms release with a hold across pauses shorter than 0.5 s, about 6 dB of depth with the bed base 3–4 dB lower, and the siren as a steady layer with a voice-keyed 1–4 kHz dip instead of a broadband -10 dB.",
+    "Speech-band masking: the broadband guarantee holds (at least 14 dB in every 0.4 s window), but in the 500–4000 Hz band three lines are weak. 'หยุดวิ่ง' has only 6.9 dB, and the siren is 5.8 dB above the voice at 53.9 s. 'ปิดเสียง!' has 13.6 dB. The tail of 'รถบรรทุกขวาง' sits under the brake squeal (45.8 s, voice 2.3 dB below the fx). The median across lines is 24.6 dB. The loudest moments are mix M -8.7 LUFS at 26.3 s and S -12.3 at 58.4 s; the siren solo at 51.06–52.25 s (M -13.8) is intended. Suggest measuring the guarantee in the 500–4000 Hz band.",
+    "Hits under the narration: put hits and clicks (under 150 ms) on a separate bus that skips fxduck and the guarantee, and give slams and thuds low-end body. The metallic clanks in S070 already cut through above 2.5 kHz; the S077 slam and S082 thud do not.",
+    "Footstep cadence: every synthesised run is 12–50% faster than its gait9 cycle. S069 is 4.4 against 3.23 per second, S073 4.0 against 3.57, S076 4.2–4.8 against 3.2–3.7, S077 6.0 against 4.0, S080 5.5 against 4.0, and S086 4.1–4.5 against 3.3–3.7. Fix: a helper in mix_sc03.py that uses rate = 2/RUNS[who]['T'] (kong 0.62, james 0.56, praew 0.54, tos 0.60, sprint 0.50) and takes the first contact from the shot's gait phase.",
+    "Wipers: drive cab.wipers from scene time in every CAB shot instead of per-shot offsets (0.2, 0.15, 0.5, 0.3). Then lay one continuous wiper track from S081 to the end on the same phase, 6 dB down on exterior shots. Today the swish switches on and off at every cut from S094 to S097 (fx 1.8–3 kHz: -48.7, -42.3, -51.9, -41.3 dB).",
+    "Captions: apart from the missing S062 line, the timing is clean. The longest pause inside a caption is 0.24 s ('เสียง กับแสง'), so nothing lingers. Four captions start one frame after their cut (10.88, 25.88, 40.88, 47.38 s against cuts at frames 261, 621, 981, 1137) because of centisecond rounding; snap any start within 2 frames of a cut to the cut frame. The fixed \\pos(360,900) collides with S078 (mouth), S086 (a runner) and S089 (panel labels); add a per-shot caption position.",
+    "Measured sound against picture (negative means the sound is early): door slam -10 ms, junior hit -38, starter within 1 frame, S084 LED +1 frame, siren off 0, beacons off 0, truck stop +90. S093 hits -50/-61, S070 clanks -73/-103/-117, S074 take-off -290 and landing +420, S075 growl -230, S080 hit -280 against the fall and growl -380 against the snarl. The S086 horde stop and S087 growls are within about 2 frames.",
+    "Motion pops: all flagged frames across the 36 shots are explained. They are intended (hazards in S063/S065/S070/S071, cutter kicks in S070, the S074 landing, the S078 claw, the S084 LED, S085 beacons, S086 runners, head turns in S068/S087, the S089 slap, wiper blades in S090/S095/S097, S093 impacts) except two groups: toggles driven by the mouth (S088 and S095 must-fix, S094 minor) and single-frame pose or view switches (S079, S096, S075)."
+   ],
+   "not_checked": [
+    "No listening was done (no audio output here). Every sound judgement comes from stems and measurements. Whether the siren is annoying, whether the synthesised effects sound real, and the voice timbre all need an ear.",
+    "Lip-sync accuracy of the mouth shapes against the Thai syllables; only the on/off toggling was examined.",
+    "Picture items outside sound, timing and motion: darkness and size of the figures in S067, S072–S074, S091 and S093 (v1 notes), S077's back-view arm, S065's Tos hands and frame edge, and face colour beyond a 240 px glance.",
+    "Final-tier render: motion blur and denoising may soften or change the pops and flicker. Judder in the fast-moving shots S069, S070 and S073 (MAD medians 14, 12 and 22) was not judged at draft tier.",
+    "Scene joins: the audio and caption continuity of sc02 into sc03 (the voice starts at 0.01 s) and sc03 into sc04 (bed at -30 dB in the last 10 ms).",
+    "The off-screen hits in S094–S097 (random slaps and bangs every 0.22–0.42 s) and the S071 pry pre-lap were not matched to picture events.",
+    "The S087 growl onsets and the S089 click are masked by the siren, so their times come from the script rather than measured onsets.",
+    "The S074 take-off and touchdown frames come from the jump_take constants and the motion curve, not from a frame-by-frame look at every frame.",
+    "The 720x1280 encode itself; captions were checked on a 360x640 decode of sc03_draft_v2.mp4."
+   ]
+  },
+  "verify": {
+   "confirmed": [
+    {
+     "shot": "S062",
+     "problem": "Confirmed by eye in the clip. Frames sc0–sc20 (0.00–0.84 s) have no caption in v2, and v1 has the same gap, while the narration 'ไม่ไกลกัน' plays (the voice stem is at -7 to -22 dB over 0.1–0.8 s). 'รถเก๋งคันหนึ่ง' first appears at sc21. Cause confirmed in the code: finish_ep.py ext_lines (line 206) keeps an event only if a-1e-3 <= t0, and captions_ep1.ass line 118 starts at 0:02:07.33 = 127.33 s, which is less than film_f0/24 - 0.001 = 127.3323. Only sc03 is hit: sc02 has no caption at its start, sc04's first caption (202.71) is kept, and sc05/sc06 have no film_f0 yet. master() uses the same ext_lines, so the episode master would lose this caption too. This is a conform fix, not a render fix. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/s/verify/img/s062_caps.png",
+     "fix": "In finish_ep.py ext_lines, change the test to `if not (a - 0.5 / FPS <= t0 < b - 0.5 / FPS): continue` and the start to `f[1] = ts(max(t0, a) - a + offset)`. Re-run only the sc03 conform, and later the master; nothing needs re-rendering. When the sc05/sc06 cut tables get film_f0, check their first captions again."
+    },
+    {
+     "shot": "S070",
+     "problem": "I measured the clank onsets in the fx stem at 20.250, 20.770 and 21.290 s (mix_sc03.py line 194: a_+0.25+0.52k). The clip audio lines up exactly with mix_sc03.wav (cross-correlation lag 0 at 5 points), so stem times are clip times. Each push in the picture is a hard event: a spark flash over most of the frame plus a camera kick, first shown at sc488 (20.333), sc501 (20.875) and sc514 (21.417). The frame-to-frame difference jumps to 48.6, 70.2 and 80.0 there, against 1–2 between pushes. So the sound comes before the picture by 83, 105 and 127 ms (2–3 frames). All three are past the roughly 45 ms point where sound-before-picture becomes noticeable, and the second and third are past the roughly 90 ms acceptability limit. A flash is the kind of event where sync errors are easiest to spot. The second clank falls in a narration gap (voice -57 dB at 2.5–12 kHz), so nothing covers it. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/s/verify/img/s070_push.png",
+     "fix": "Mix only, no re-render. In mix_sc03.py, put clank k at a_ + (8, 21, 34)[k] / 24.0, i.e. 0.333, 0.875 and 1.417 s, the first flash frames. Hard-code these frames rather than importing PUSH from s070.py, because s070 imports epbase and therefore bpy. After the move, the first and third clanks also land in narration dips (voice -56 and -46 dB in that band)."
+    },
+    {
+     "shot": "S074",
+     "problem": "(a) Sound, measured. The take-off bang plays at 27.04 s (a_+0.12) while James is still in the anticipation crouch. He leaves the boot at sc656 (27.333): the jump_take root lifts at tau 0.40–0.42, and the pose clock runs on twos. The touchdown at sc662 (27.583, root z = 0 from tau 0.63) has no sound at all; the fx decays to -57 dB there. The 'heavy step' plays at 27.967, 9 frames after touchdown, while he is rising out of the crouch. The next step plays at 28.167, but his feet plant at sc674 (28.083) and sc680 (28.333). (b) Picture, checked in the clip. Since the 12-04 reframe (DIST 4.0, 28 mm), the LEFT edge of the frame, not the top, cuts James's helmet and face over sc646–651. The render log puts his head centre at x = 0.028–0.065 of the frame width, with a head half-width of about 0.085. In v1 he was fully in frame. Through the landing (sc662–668) his feet are also behind the caption. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/s/verify/img/s074_head.png and s074_land.png",
+     "fix": "Mix: roof_bang push-off at a_+0.417 (sc656); landing thud (footstep heavy 1.4, plus a short splash if the synth has one) at a_+0.667 (sc662); steps at a_+1.167 (sc674) and a_+1.417 (sc680). These are the frames where the on-twos pose actually shows each contact. Picture, in s074.py: the proposed 'raise the aim' does not fix a left-edge cut, and it would push the landing feet further under the caption. DIST 4.6 on its own still leaves the head centre at about x 0.09, on the edge. Instead, slide the locked frame back toward the take-off with mid = A0 + DIR * 1.3 (was 1.7; the camera is built from mid) and set DIST 4.5. By my estimate the head then starts near x 0.20, the landing feet sit near y 0.68 (just above the caption), and James is about 11 % smaller than in v2 but still about 37 % larger than in v1. He leaves frame right around k32–34. Check stills at k0, k10 and k16."
+    },
+    {
+     "shot": "S077",
+     "problem": "Measured; I could not listen, so audibility is judged from band levels. The slam is placed correctly (33.198 s against the door shutting at sc797, 33.208), but it lands on the loudest syllable of 'ประตูปิดทัน'. Over 33.18–33.30 the voice is at -2 to -5 dB (40 ms RMS) and the fx at -24 to -29 dB. By band, the slam is 12–24 dB under the voice at 40–200 Hz and 20–40 dB under it above 200 Hz, so it is masked. The chase-music hit lined up with it is about 30 dB under the voice as well. The picture does not carry the beat either: in the clip the door only swings from 24 degrees to shut over 5 frames (sc792–797), dark on dark. So the v1 note 'no door slam' is not really fixed: 'the door shut in time' is neither seen nor heard. The narration has a clean 95 ms gap at 33.325–33.420 s (voice -32 to -42 dB) and an 80 ms gap at 33.52–33.60. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/s/verify/img/s077_door.png",
+     "fix": "Keep the narration and the cut where they are. Shifting the line 0.25 s later puts the cut 6 frames before its word, which breaks the 3-frame cut-on-word gate; moving the cut along with it puts the slam back under the same syllable. Instead, land the shut in the measured gap. In s077.py, open the door to 45–60 degrees at tc 0 and close it with an accelerating curve, e.g. 60 * (1 - ease_in(ramp(tc, 0.0, 0.333), 2)), so it hits shut on k8 (sc800, 33.333). Add the edge rim light as proposed. Check that S076's last frame shows the door that far open, and run a collision check of the open door edge against the junior's lane over k6–k8. In mix_sc03.py, set t_slam = t77 + 8/24; offA follows t_slam, so the chase-music hit moves with it. Raise the slam about 8 dB (put gain -3 to +5). In the gap it should still pass the voice-over-bed guarantee (my estimate is about 16 dB over the 0.4 s window); confirm that the guarantee report shows no new cut at 33.2–33.6. Move the junior's body_panel to 33.52 (the next gap; contact is visible at sc804 = 33.50). Set his steps to 4 per second from 33.02 so that none falls in the 33.33–33.42 gap."
+    },
+    {
+     "shot": "S078",
+     "problem": "Checked in the clip at sc866, sc875 and sc884 against the render without captions. The caption 'หน้าที่แนบกระจก', at the locked y 900/1280, sits on the junior's mouth and teeth for the whole 23-frame CU. The render log puts the head centre at y 0.59, with the head at 0.33 of the frame height, so the lower face falls in the caption band (about 0.66–0.72). The eyes and brows read, but the teeth the plan asks for are hidden. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/s/verify/img/s078_zoom.png",
+     "fix": "Do not move the caption. Centre y 900 is a locked user decision, and one caption jumping to y 330 between hard-swapped phrases breaks the reading line; that would need the user's OK. Re-aim s078 instead: lower LOOK z from 2.50 to about 2.30, which tilts the camera down about 5 degrees at the 2.4 m subject distance. The head centre should move from y 0.59 to about 0.48 and the mouth clear y 0.65. Check one still; a little more door shows at the bottom, which the caption covers anyway."
+    },
+    {
+     "shot": "S086",
+     "problem": "Picture, checked in the clip and the render log; the builder had already flagged it. After the 12-04 reframe (42 mm, CAM (-3, 190, 8)), 8 of the 11 infected are outside the frame at sc1300: head x < 0 for inf4 and inf6, and x > 1 for inf2, inf3, inf5, inf7, inf8 and inf9. The 3 that remain have heads only 15–33 px tall on 640 (0.023–0.051 of the frame height), and one seems to be hidden behind the white car. The teal-lit parked cars fill about two thirds of the frame, so 'every one of them stops' cannot be read. At sc1280 the left runner's head is under the caption. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/s/verify/img/s086_full.png and s086.png",
+     "fix": "Keep the camera high; a lower camera would most likely put more car body in front of the runners. Restage instead: move ROWS into the lanes this camera actually sees (most rows are off the right edge), or turn LOOK toward the rows' centroid. Aim for 6–8 infected inside x 0.1–0.9, staggered in depth, with heads above y 0.64. A lens change alone cannot fit them: their spread is about 2.2 frame widths at 42 mm and still about 1.7 at 32 mm. Dim the siren's teal spill on the white car and box truck in this shot, as long as S085 and S087 still match. Keep the caption at y 900 (locked) and keep the figures out of its band. Check stills at k10, k30 and k46 before the final."
+    },
+    {
+     "shot": "S088",
+     "problem": "s088.py ties Praew's expression and lean to the mouth level of each frame (expr = 'shouting' if m else 'alarmed'; lean 10, plus 3 if m). In mouth_sc03.json her level is 0 at sc1351 (one frame), over sc1365–1370, and from sc1379. So the CU pops: sc1350 is a shout, sc1351 is the wide-eyed 'alarmed' face with the body shifted, and sc1352 is a shout again (frame difference 15.1 and 11.8 against a median of 2.4). It pops again at sc1365, sc1371 and sc1379 (about 12 each). I checked this in the raw frames; the one-frame flash at sc1351 reads as a glitch. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/s/verify/img/s088.png",
+     "fix": "In s088.py, hold expr='shouting' and lean=13.0 for the whole shot, since this is her shouting shot. Alternatively, hold them while speaker(g)=='praew' and ease them out over 4 frames after the line. Use **m only for the mouth. No mix change is needed for this."
+    },
+    {
+     "shot": "S095",
+     "problem": "In s095.py, ges = 1.0 if m else 0.0, so Kong's free arm snaps between the raised open hand and the wheel every time his mouth level hits 0. It drops for 2 frames at sc1658–1659 and comes back at sc1660 (frame difference 8.4 and 5.1 against a median of 1.4). It drops again over sc1670–1679, comes back at sc1680, and drops at sc1700. In the raw frames the forearm goes from vertical to horizontal and back with no in-between drawings; in this M shot centred on Kong it reads as a glitch. Evidence: /tmp/claude-0/-home-user-github-commit-quest-v2/94b8b382-ecfe-5ec4-8832-97f03dd08322/scratchpad/dz09/ep1/pipe/out/review_sc03v2/s/verify/img/s095.png",
+     "fix": "In s095.py, drive the gesture from the line, not the mouth. Set ges = 1 while speaker(g) == 'kong' (sc1654–1708), eased in with smooth over the first 3–4 frames and back to the wheel over sc1709–1711. Use hand_shape 'open' while ges > 0.5, and use m only for the mouth."
+    }
+   ],
+   "downgraded": [
+    {
+     "shot": "S070",
+     "problem": "The bed drops 7.7 dB at the cut.",
+     "reason": "Measured: the bed goes from -19/-22 dB (S069's run, in a narration gap) to -32 dB at 20.0 s. That happens because the line starts on the cut (cuts are placed on words) and the planned 9–10 dB voice duck kicks in, the same duck as in scene 02. This is normal voice-over behaviour, not a defect."
+    },
+    {
+     "shot": "S077",
+     "problem": "The junior's steps run at 6 per second against a sprint of 4.",
+     "reason": "There are only 3 synthesised steps in 0.46 s. The first two happen before he enters frame (around sc798), and all three sit under the narration, so nobody can judge the cadence. It is folded into the S077 fix (4 per second, kept out of the slam gap) but is not a defect on its own."
+    },
+    {
+     "shot": "S078",
+     "problem": "The bed drops 10 dB at the cut, and a duck-release fix is needed.",
+     "reason": "Measured: the bed swells to -25 dB in the 0.57 s narration pause (35.49–36.06) and falls to -36/-40 dB when the line resumes on the cut. The cut also goes inside the cab (S078 is in the INSIDE list, with the outside muffled), and the chase music is taken down 8 dB under S078 on purpose in mix_sc03.py. That is a motivated change of sound perspective plus the normal duck; no fix needed."
+    },
+    {
+     "shot": "S080",
+     "problem": "The panel hit, the fall and the growl are mistimed, and the steps run at 5.5 per second against 4.",
+     "reason": "Not confirmed. (1) In the zoomed raw frames sc1018–1022 (42.42–42.58), the junior's hands are on the truck's side panel as it pulls away, so a panel hit at 42.50 fits 'he loses the door'. (2) The fall is a smooth 0.5 s crouch (fall = smooth(ramp(tau, 1.4, 1.9))) with no impact frame to sync to. (3) All three sounds sit 13–21 dB under 'แทรกไปตามช่องว่าง' (voice -6 to -12 dB against fx -25 to -28 dB, 40 ms windows), so moving them would not be heard. The growl only becomes audible in the 43.23–43.65 narration gap, which is just when his mouth opens (z_snarl_o from 43.25). (4) His leg cycle follows the distance he covers at V_J 5.5 m/s, not the sprint's 4 steps per second, and he is only about 0.07 of the frame height tall. Optional polish at most."
+    },
+    {
+     "shot": "S086",
+     "problem": "Audio: the siren masks 'หยุดวิ่ง'; the runners' footsteps run at 4.1/4.5 per second against 3.3–3.7.",
+     "reason": "I could not listen; this is from measurements. The siren does not mask the line. At 0.5–4 kHz the voice is 8.2 dB over the bed on voiced 50 ms blocks (my measurement; the other reviewer got 6.9). The syllable cores are +6.6 and +8.8 dB for 'หยุด' and +5.3, +14.5 and +8.5 dB for 'วิ่ง'. Only the fading tail of 'วิ่ง' (53.95–54.05) dips under, and the word is on screen as a caption. Broadband, the line passes the 12 dB rule (the mix report's minimum is 14 dB). At most, an optional mix touch: a 4 dB dip at 1–4 kHz on the siren for 53.50–54.10 only. The proposed blanket 6 dB duck under all narration would flatten the siren that S087–S088 are built on. Runner footsteps: the runners are 15–35 px tall and mostly out of frame, so their cadence cannot be perceived."
+    },
+    {
+     "shot": "S088",
+     "problem": "Audio: 'ปิดเสียง!' fights the siren, and the bed drops 10.3 dB at the cut.",
+     "reason": "I measured 13.8 dB of voice over bed at 0.5–4 kHz on voiced blocks (the other reviewer got 13.6), which is above 12 dB. The moment where the siren equals the voice falls in a gap between syllables. Praew is shouting over the siren, which is the point of the line; pulling the siren down under her would weaken it. The drop at the cut is the move inside the cab (the muffled inside siren -4 dB, amb -3 dB) plus the normal duck."
+    }
+   ]
+  }
+ }
+]

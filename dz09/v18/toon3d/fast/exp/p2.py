@@ -1,0 +1,11 @@
+exec(open(os.path.join(HERE, "exp", "common.py")).read())
+g = 134
+base(g); save("p2")
+kong_variant(g, "k32", samples=32); save("p2")
+kong_variant(g, "k16", samples=16); save("p2")
+kong_variant(g, "k32t05", samples=32, adaptive_threshold=0.05); save("p2")
+kong_variant(g, "k64t05", samples=64, adaptive_threshold=0.05); save("p2")
+kong_variant(g, "k16na", samples=16, use_adaptive_sampling=False); save("p2")
+set_variant(g, "s75", pct=75); save("p2")
+set_variant(g, "s4", samples=4, adaptive_min_samples=4); save("p2")
+set_variant(g, "s3", samples=3, adaptive_min_samples=3); save("p2")
