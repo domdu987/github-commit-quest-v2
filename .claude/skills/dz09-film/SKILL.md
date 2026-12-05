@@ -313,6 +313,13 @@ face decal; inputs in `dz09/v17/kong_ai/in/`) needs a new user decision and his 
 
 ## 10. Resume here (2026-12-04 22:30 UTC)
 
+**2026-12-05 update (read first):**
+- The user asked how the parked true-3D toon test (`v18/toon3d/toon3d_test_10s_v2_H.mp4`) moves so smoothly, then said "ผมแค่ถามเฉยๆ" and "ไม่ต้องเทียบ ทำแบบที่ทำอยู่ตอนนี้ให้เสร็จ". The film stays 2.5D puppets on twos, and EP.1 is to be finished. A smooth-motion overlay test (`wk8/smooth`) was started and then cancelled; no file changed.
+- The user approved deleting the old hook v4 frames: 20,145 PNG files under `v10/film/out` are deleted. Logs and json files are kept, and `DZ09_EP1_hook_916_v4.mp4` stays.
+- Standing approval, 06:45 UTC: when a finals render task hits the 2-hour background limit, restart it with the same command until the EP.1 finals are done. Its frames resume.
+- The container restarts on its own sometimes. Files survive, but processes die. After a restart, run `run_final.py check ... --verify` and relaunch.
+- Hook v6 final: 683 of 1,280 frames at 06:43 UTC. The reset-validation workflow `wf_188d8b2b-0c3` was resumed with an addendum (the S04 pin, at most 1 render process per agent, and a restart note).
+
 Code is committed through `2508585`. Review lists and briefs are in `ep1/pipe/reviews/`. The scratchpad (frames, mixes, clips) is lost if
 the container is reclaimed. Everything there can be rebuilt from code by re-rendering, except the audio: the narration takes, `narr_ep1`
 and the Suno music were sent to the user as `DZ09_AUDIO_BACKUP_2026-12-04.tar` (FLAC).
