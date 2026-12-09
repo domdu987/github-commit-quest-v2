@@ -26,3 +26,9 @@ def frame(F, g, t, u):
                head=(0, 8, 0, 0))
     driver_seated(F, t)
     return {"exposure": 1.2}
+
+
+def late(F, g, t, u):
+    if once(F):                                            # D1 (wk7): S08's lamp and shadows, inherited in the approved film order
+        F.lamp(F.P(DM0(F), -6.0, 5.0), F.K + Z(1.0), 4000.0, heads=[F.kong.head()])
+        F.shadows(F.K + Z(1.5))

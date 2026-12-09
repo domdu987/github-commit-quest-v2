@@ -46,4 +46,6 @@ def frame(F, g, t, u):
 
 
 def late(F, g, t, u):
-    if once(F): B.no_lamp(F)
+    if once(F):
+        B.no_lamp(F)
+        sys.modules['stage'].S8.shadow_link([F.d_inf3.a], bpy.data.objects['moon_key'])   # D1 (wk7): the approved shadow link

@@ -62,4 +62,7 @@ def late(F, g, t, u):
         F.lamp(F.P(DM0(F), 6.5, 6.0), F.K + Z(1.0), 8000.0, heads=[F.kong.head()])
         F.shadows(F.K + Z(1.5))
         F.kong.a.set_glow(WARM, 0.3)
-        F.fill('fill_a', tuple(F._rp + Vector((1.2, -1.6, 1.4))), 60.0, (0.75, 0.85, 1.0), 0.4)
+        fa = F.fill('fill_a', tuple(F._rp + Vector((1.2, -1.6, 1.4))), 60.0, (0.75, 0.85, 1.0), 0.4)
+        fa.light_linking.blocker_collection = None          # D1-style (wk7 order test): as the fresh fill_a of the approved film order (S01 first).
+        # When S20 ran earlier in the same process its fill_a is re-used here, and it carries the CAST8_proxies blocker that stage8.shadow_link
+        # gives every existing light (also S01's own F.shadows above): the proxies then cast no fill_a shadow (reverse order, rev S01 g40).

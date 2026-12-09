@@ -39,11 +39,28 @@ Also, with DZ09_STATE_RESET=1 only:
                 a process that posed the actor before does not.  With the reset an invisible actor is hidden posed or not.
   lazy dressing    sets.dress() of a set first dressed inside a shot's setup() (X1 in sc02): what that call changes and
                 makes is folded into the snapshot, so later begin() calls keep it (the cached dress is not called again).
-Not restored (reported in the log where seen): objects / materials / lights created after the snapshot (render-visible
-ones listed as new_visible), mesh geometry, modifiers, constraints, drivers, parenting, node groups, attributes shots
-add to the Stage object, nested set state.
+Also, with DZ09_STATE_RESET=1 only (wk7, workflow dz09-reset-finals-ready):
+  new objects      every object a shot made after the snapshot (not the cast, not the work lamp, not the camera) is
+                   hidden for rendering at every later begin() (log: new_hidden), so a shot renders -- and ray-casts
+                   against -- only what it shows itself; every get-or-create helper sets hide_render when it reuses an
+                   object.  ep1/sets/sets.py is caught at import (_DressHook): the first lazy sets.dress() of a process
+                   (scene 02 imports sets inside setup()) is folded into the snapshot, not hidden.
+  shadows          Stage.shadows() links only the actors on stage in the current shot (shown by Act.apply() since
+                   this begin()); a set_shadow_light() that fails for an actor that is not on stage (its layers are
+                   another shot's) is logged and skipped, so S8.shadow_link() does not stop halfway.
+  ray casts        the staging ray casts -- Stage.free / Stage.top, sc03_lib.top / deck_clear (path_clear),
+                   s086._clear (_lane), s050.roof_profile / deck_clear (also as sc02c_lib), core.top -- pass through
+                   objects hidden for rendering (the object, or every collection it is in) and cast objects (at setup()
+                   an actor's cards still stand where the previous shot left them).  A result that differs from what
+                   the helper itself gives is logged (kind "ray") and printed as "STATE_RESET ray ...".
+  logs             "{proc}" in DZ09_STATE_RESET_LOG / DZ09_LOOK3_LOG becomes <scene>_w<i>of<n>_<loc>_p<pid> at the
+                   process's first begin(): one log per render process (ep1/pipe/run_final.py).
+  (DZ09_STATE_RESET=dry: the ray casts are computed both ways and only reported; nothing is hidden.)
+Not restored (reported in the log where seen): materials / lights' datablocks created after the snapshot (their objects
+are hidden, see above), mesh geometry, modifiers, constraints, drivers, parenting, node groups, attributes shots add to
+the Stage object, nested set state.
 """
-import os, sys, json, time, copy
+import os, sys, json, time, copy, re
 import bpy
 from mathutils import Matrix, Vector, Color, Euler, Quaternion
 
@@ -551,6 +568,19 @@ def _restore(F, shot):
         if do: F.lamp_info = None
     added = sorted(k for k in set(F.__dict__) - S["attrs"] - STAGE_OWN if not k.startswith("_sr"))
     if added: R["stage_attrs_not_restored"] = added
+    if do:                                                   # wk7 B3: what earlier shots made is hidden for rendering
+        newo = _new_objects(S) + _sil_cards(S, F)
+        nh = sorted(o.name for o in newo if not o.hide_render)
+        for o in newo:
+            if not o.hide_render: o.hide_render = True
+        if nh: R["new_hidden"] = nh[:12] + (["... %d in all" % len(nh)] if len(nh) > 12 else [])
+        if hasattr(F, "_hid"):                               # begin() would show them again
+            gone = set(o.name for o in newo)
+            F._hid = [o for o in F._hid if _alive(o) and o.name not in gone]
+        _N["b3_hidden"] = set(o.name for o in newo)
+        GR = _mod("gear")                                    # gear.take() would show them again (a child of an item)
+        if GR is not None and callable(getattr(GR, "take", None)) and not getattr(GR.take, "_sr_b3", False):
+            GR.take = _gear_take_wrap(GR.take)
     nv = _new_visible(S)
     if nv: R["new_visible"] = nv
     if do and R: bpy.context.view_layer.update()
@@ -651,11 +681,13 @@ def _alive(o):
 def _reset(F, shot):
     global SNAP
     _N["begin"] += 1
+    _expand_logs()
     sid = getattr(shot, "ID", getattr(shot, "__name__", "?"))
     _N["shot"] = sid; _F["F"] = F
     t0 = time.time()
     if SNAP is False: return
     _wrap_lazy()
+    _patch_rays()
     if SNAP is None:
         try:
             SNAP = snapshot(F)
@@ -700,6 +732,311 @@ def _before_render(F):
         _log(rec)
 
 
+# ================================================================================================ wk7: B1 shadows, B2 ray casts, B3 new objects, logs
+def _expand_logs():
+    """'{proc}' in DZ09_STATE_RESET_LOG / DZ09_LOOK3_LOG -> <scene>_w<i>of<n>_<loc>_p<pid>, so every render process
+    (run_ep.py's spawned workers and their per-location children, every hook worker) writes its own file.  At the first
+    begin(), not at import: run_ep.py's parent process imports this module too, and its children inherit os.environ."""
+    global LOG
+    if "proc" in _N: return
+    av = sys.argv
+
+    def opt(k, d):
+        for i, x in enumerate(av):
+            if x == k and i + 1 < len(av): return av[i + 1]
+            if x.startswith(k + "="): return x.split("=", 1)[1]
+        return d
+    tag = "%s_w%s_%s_p%d" % (opt("--scene", "hook"), opt("--worker", "0/1").replace("/", "of"), opt("--loc", "all"), os.getpid())
+    tag = re.sub(r"[^A-Za-z0-9_.-]", "_", tag)
+    _N["proc"] = tag
+    if "{proc}" in LOG: LOG = LOG.replace("{proc}", tag)
+    lp = os.environ.get("DZ09_LOOK3_LOG") or ""
+    if "{proc}" in lp: os.environ["DZ09_LOOK3_LOG"] = lp.replace("{proc}", tag)
+
+
+# ---- B1: shadows only for the actors of the current shot
+def _on_stage(act):
+    """the actor is in the current shot: Act.apply() showed it since the process's latest begin()."""
+    return bool(act.visible and act.posed and getattr(act, "_sr_shot", None) == _N["begin"])
+
+
+def _shadows_wrap(shadows0):
+    """Stage.shadows(point, actors=None) with the reset on: only actors on stage are linked (a posed actor of an earlier
+    shot keeps the layers of that shot; shade9.refresh() then fails on it and S8.shadow_link() stops halfway)."""
+    def shadows(self, point, actors=None):
+        if MODE != "1" or not isinstance(SNAP, dict):
+            return shadows0(self, point, actors)
+        pool = list(actors or self.cast + self.extras)
+        keep = [a for a in pool if _on_stage(a)]
+        drop = sorted(a.name for a in pool if a.posed and not any(a is k for k in keep))
+        if drop and _N.get("shadow_drop") != (_N["begin"], tuple(drop)):
+            _N["shadow_drop"] = (_N["begin"], tuple(drop))
+            _log(dict(kind="shadows", shot=_N["shot"], g=getattr(self, "g", None), linked=[a.name for a in keep], not_on_stage=drop))
+            print("STATE_RESET shadows (%s): not on stage, not linked: %s" % (_N["shot"], drop), flush=True)
+        if keep:
+            return shadows0(self, point, keep)
+        bpy.context.view_layer.update()                      # = shadows() with no posed actor: the light, no link
+        return ST.dominant_light(point)
+    shadows._sr = True
+    return shadows
+
+
+def _ssl_wrap(ssl0):
+    """Actor8.set_shadow_light with the reset on: when it fails for an actor that is not on stage (a direct
+    S8.shadow_link() call of a shot naming an actor this shot does not show), log and go on to the next actor."""
+    def set_shadow_light(self, light):
+        if MODE != "1" or not isinstance(SNAP, dict):
+            return ssl0(self, light)
+        try:
+            return ssl0(self, light)
+        except Exception as ex:
+            act = getattr(self, "_sr_act", None)
+            if act is None or _on_stage(act): raise
+            _log(dict(kind="shadow_light_skip", shot=_N["shot"], actor=act.name, err=repr(ex)[:200]))
+            print("STATE_RESET note (%s): set_shadow_light of %s, not on stage, skipped: %r" % (_N["shot"], act.name, ex), flush=True)
+            return None
+    set_shadow_light._sr = True
+    return set_shadow_light
+
+
+# ---- B2: staging ray casts pass through what is hidden for rendering and through the cast
+_B2 = {"hc": set(), "n": 0}
+
+
+def _render_hidden_colls():
+    """names of the scene's collections that are disabled for rendering, themselves or through a parent."""
+    out = set()
+
+    def walk(c, hid):
+        hid = hid or c.hide_render
+        if hid: out.add(c.name)
+        for ch in c.children: walk(ch, hid)
+    for c in bpy.context.scene.collection.children: walk(c, False)
+    return out
+
+
+def _ray_skip(ob):
+    """an object a staging ray passes through: hidden for rendering (the object, or every collection it is in), or a
+    cast object (CAST8*: at setup() and before apply() an actor's cards / proxy stand where the previous shot left them)."""
+    if ob is None: return False
+    try:
+        o = getattr(ob, "original", None) or ob
+        if o.hide_render: return True
+        cs = o.users_collection
+        if any(c.name.startswith("CAST8") for c in cs): return True
+        return bool(cs) and all(c.name in _B2["hc"] for c in cs)
+    except ReferenceError:
+        return False
+
+
+class _ScProxy:
+    """stands in for F.sc while a staging helper runs: ray_cast() goes on through _ray_skip() objects as if they were
+    not there; every other attribute is the scene's.  The first ray is the helper's own ray, so a helper whose rays
+    meet no such object gets exactly its own result."""
+    __slots__ = ("_sc", "_seen")
+
+    def __init__(self, sc, seen):
+        object.__setattr__(self, "_sc", sc); object.__setattr__(self, "_seen", seen)
+
+    def __getattr__(self, k):
+        return getattr(object.__getattribute__(self, "_sc"), k)
+
+    def __setattr__(self, k, v):
+        setattr(object.__getattribute__(self, "_sc"), k, v)
+
+    def ray_cast(self, depsgraph, origin, direction, distance=1.70141e38):
+        sc = object.__getattribute__(self, "_sc"); seen = object.__getattribute__(self, "_seen")
+        o = Vector(origin); d = Vector(direction); dn = d.normalized() if d.length else d
+        left = float(distance)
+        for _ in range(256):
+            r = sc.ray_cast(depsgraph, o, d, distance=left)
+            hit, loc, nrm, idx, ob, mtx = r
+            if not hit or not _ray_skip(ob): return r
+            seen.append(ob.name)
+            left -= (loc - o).length + 1e-3
+            if left <= 0: break
+            o = loc + dn * 1e-3
+        return (False, Vector((0.0, 0.0, 0.0)), Vector((0.0, 0.0, 0.0)), -1, None, Matrix.Identity(4))
+
+
+def _b2_on():
+    return MODE in ("1", "dry") and isinstance(SNAP, dict)
+
+
+def _b2_short(v):
+    if isinstance(v, tuple) and v and callable(v[0]): return "profile(L=%.3f)" % v[1]
+    if isinstance(v, float): return round(v, 4)
+    if isinstance(v, tuple): return tuple(_b2_short(x) for x in v)
+    return v
+
+
+def _b2_same(a, b):
+    if isinstance(a, tuple) and isinstance(b, tuple) and a and b and callable(a[0]) and callable(b[0]):   # roof_profile
+        L = max(float(a[1]), float(b[1]), 1e-6)
+        return _same(float(a[1]), float(b[1])) and all(abs(a[0](L * k / 96.0) - b[0](L * k / 96.0)) <= 1e-6 for k in range(97))
+    return _same(a, b)
+
+
+def _b2_report(label, args, old, new, seen):
+    _B2["n"] += 1
+    if _b2_same(old, new): return
+    args = [round(x, 3) if isinstance(x, float) else x for x in args][:4]
+    rec = dict(kind="ray", shot=_N["shot"], helper=label, args=args, old=_b2_short(old), new=_b2_short(new), mode=MODE,
+               through=sorted(set(seen))[:8])
+    _log(rec)
+    print("STATE_RESET ray %s %s%s: %s -> %s%s (through %s)" % (_N["shot"], label, tuple(args), rec["old"], rec["new"],
+          "" if MODE == "1" else " [dry: not used]", rec["through"]), flush=True)
+
+
+def _b2_wrap(fn, label):
+    """fn(F, ...) -- a Stage method or a shot-library helper that ray-casts with F.sc -- run with F.sc = _ScProxy."""
+    if getattr(fn, "_sr_b2", False): return fn
+
+    def w(F, *a, **k):
+        sc = getattr(F, "sc", None)
+        if not _b2_on() or sc is None or isinstance(sc, _ScProxy):
+            return fn(F, *a, **k)
+        seen = []
+        _B2["hc"] = _render_hidden_colls()
+        F.sc = _ScProxy(sc, seen)
+        try:
+            new = fn(F, *a, **k)
+        finally:
+            F.sc = sc
+        if not seen: return new                              # its own rays met nothing to pass: its own result
+        old = fn(F, *a, **k)
+        _b2_report(label, a, old, new, seen)
+        return new if MODE == "1" else old
+    w._sr_b2 = True; w.__wrapped__ = fn
+    w.__name__ = getattr(fn, "__name__", label); w.__doc__ = getattr(fn, "__doc__", None)
+    return w
+
+
+def _core_top_wrap(top0):
+    """ep1/sets/core.py top(x, y, z0=6.4) (bpy.context.scene.ray_cast; x1.roof_route at a lazy X1 dressing)."""
+    if getattr(top0, "_sr_b2", False): return top0
+
+    def top(x, y, z0=6.4):
+        if not _b2_on(): return top0(x, y, z0)
+        seen = []
+        _B2["hc"] = _render_hidden_colls()
+        dg = bpy.context.evaluated_depsgraph_get()
+        hit, loc, n, i, ob, m = _ScProxy(bpy.context.scene, seen).ray_cast(dg, Vector((x, y, z0)), Vector((0, 0, -1)))
+        new = (loc.z, ob.name) if hit else (0.0, None)
+        if not seen: return new
+        old = top0(x, y, z0)
+        _b2_report("core.top", (x, y, z0), old, new, seen)
+        return new if MODE == "1" else old
+    top._sr_b2 = True; top.__wrapped__ = top0; top.__doc__ = top0.__doc__
+    return top
+
+
+_B2_FILES = (("/ep1/shots/sc03/sc03_lib.py", ("top", "deck_clear")), ("/ep1/shots/sc03/s086.py", ("_clear",)),
+             ("/ep1/shots/sc02/s050.py", ("roof_profile", "deck_clear")))
+
+
+def _patch_rays():
+    """wrap the ray-cast helpers of every shot library loaded so far (idempotent; at every begin() and when sets is
+    imported).  Callers reach them through the module (L.top, B.roof_profile, a module's own globals), so the
+    module attribute is what is replaced.  Stage.free / Stage.top are wrapped once in install()."""
+    for m in list(sys.modules.values()):
+        try:
+            f = (getattr(m, "__file__", None) or "").replace("\\", "/")
+        except Exception:
+            continue
+        if not f.endswith(".py"): continue
+        for tail, names in _B2_FILES:
+            if f.endswith(tail):
+                for nm in names:
+                    fn = getattr(m, nm, None)
+                    if callable(fn) and not getattr(fn, "_sr_b2", False):
+                        setattr(m, nm, _b2_wrap(fn, "%s.%s" % (tail.rsplit("/", 1)[1][:-3], nm)))
+        if f.endswith("/ep1/sets/core.py"):
+            fn = getattr(m, "top", None)
+            if callable(fn) and not getattr(fn, "_sr_b2", False): m.top = _core_top_wrap(fn)
+
+
+# ---- B3: objects made by earlier shots
+def _new_objects(S):
+    """objects of the scene made since the snapshot that B3 hides: not cast (CAST8*), not the work lamp (rebuilt above
+    with the snapshot's arguments), not the camera; an empty only when it instances a collection."""
+    cast = _cast_objects()
+    B = _mod("beauty")
+    wl = set(getattr(B, "_WL", ()) or ()) if B is not None else set()
+    out = []
+    for ob in bpy.context.scene.objects:
+        nm = ob.name
+        if nm in S["objects"] or nm in cast or nm in wl or ob.type == "CAMERA": continue
+        if ob.type == "EMPTY" and getattr(ob, "instance_type", "NONE") != "COLLECTION": continue
+        out.append(ob)
+    return out
+
+
+def _sil_cards(S, F):
+    """wk7 B3: the far crowd cards (stage9.Sil, built once per process by s050.sils() for S059 / S067 and kept in
+    F._c_sils) live in CAST8, so _new_objects leaves them out, and between shots they were only parked 300 BU under the
+    deck, still render-visible.  They are hidden like any other made object; Sil.frame() -- which each shot that shows
+    them calls on every card, every frame -- shows its card again."""
+    out = []
+    for sl in (F.__dict__.get("_c_sils") or []):
+        ob = getattr(sl, "ob", None)
+        if ob is None or not _alive(ob) or ob.name in S["objects"]: continue
+        out.append(ob)
+    S9 = _mod("stage9")
+    if out and S9 is not None and hasattr(S9, "Sil") and not getattr(S9.Sil.frame, "_sr_b3", False):
+        fr0 = S9.Sil.frame
+
+        def frame(self, *a, **k):
+            try:
+                if self.ob.hide_render: self.ob.hide_render = False
+            except ReferenceError:
+                pass
+            return fr0(self, *a, **k)
+        frame._sr_b3 = True
+        S9.Sil.frame = frame
+    return out
+
+
+def _gear_take_wrap(f0):
+    """wk7 B3: gear.take(name, False) shows an equipment item's whole tree (core.tree), children made by an earlier shot
+    included: S102's sc04_knob_index (on the radio's knob) came back in S105-S110 through prep_cab4 -> gear_reset.  What
+    B3 hid at this shot's start stays hidden; a shot that wants such an object shows it itself afterwards (s102._index)."""
+    def take(name, taken=True):
+        r = f0(name, taken)
+        hid = _N.get("b3_hidden")
+        if not taken and hid:
+            try:
+                it = _mod("gear")._S["G"]["items"][name]
+                for o in [it] + list(it.children_recursive):
+                    if o.name in hid and not o.hide_render: o.hide_render = True
+            except Exception as ex:
+                print("STATE_RESET ERROR: gear.take wrapper: %r" % ex, flush=True)
+        return r
+    take._sr_b3 = True
+    return take
+
+
+class _DressHook:
+    """sys.meta_path entry: when ep1/sets/sets.py is imported -- scene 02 imports it inside a shot's setup() -- wrap
+    sets.dress() at once, so the process's first lazy dressing is folded into the snapshot (otherwise B3 would hide
+    that dressing from the next shot on), and give core.top its B2 wrapper."""
+    def find_spec(self, name, path=None, target=None):
+        if name != "sets" or name in sys.modules: return None
+        import importlib.machinery as IM
+        sp = IM.PathFinder.find_spec(name, path)
+        if sp is None or sp.loader is None or not (sp.origin or "").replace("\\", "/").endswith("/ep1/sets/sets.py"): return None
+        ex0 = sp.loader.exec_module
+
+        def exec_module(module):
+            ex0(module)
+            try:
+                _wrap_lazy(); _patch_rays()
+            except Exception as ex:
+                print("STATE_RESET ERROR: sets import hook: %r" % ex, flush=True)
+        sp.loader.exec_module = exec_module
+        return sp
+
+
 # ================================================================================================ install
 def install(st):
     """called by stage.py (DZ09_STATE_RESET set): wrap Stage.begin (restore) and Stage.render (object order), record the
@@ -719,6 +1056,7 @@ def install(st):
     def init(self, *a, **k):
         init0(self, *a, **k)
         self._sr_pitch0 = self.a.pitch_override
+        self.a._sr_act = self                                # wk7: Actor8 -> its Act (set_shadow_light guard)
     st.Act.__init__ = init
     apply0 = st.Act.apply
 
@@ -730,7 +1068,9 @@ def install(st):
                 for o in self.a.objects:
                     if not o.hide_render: o.hide_render = True
                 return
-        return apply0(self, cam)
+        r = apply0(self, cam)
+        if self.visible: self._sr_shot = _N["begin"]         # wk7: on stage in this shot (Stage.shadows, _on_stage)
+        return r
     st.Act.apply = apply
     render0 = st.Stage.render
 
@@ -745,5 +1085,11 @@ def install(st):
         _LAMP["last"] = (args, dict(kw))
         return pwl0(A, *args, **kw)
     B.place_work_lamp = place_work_lamp
+    st.Stage.shadows = _shadows_wrap(st.Stage.shadows)       # wk7 B1
+    st.Stage.free = _b2_wrap(st.Stage.free, "Stage.free")   # wk7 B2 (the build's extras use them before the snapshot:
+    st.Stage.top = _b2_wrap(st.Stage.top, "Stage.top")      # unchanged there)
+    S8 = getattr(st, "S8", None)
+    if S8 is not None: S8.Actor8.set_shadow_light = _ssl_wrap(S8.Actor8.set_shadow_light)
+    if not any(isinstance(f, _DressHook) for f in sys.meta_path): sys.meta_path.insert(0, _DressHook())
     st.Stage._sr_installed = True
     print("STATE_RESET installed (mode %s)" % MODE, flush=True)

@@ -1,0 +1,170 @@
+[
+ {
+  "shot": "S01",
+  "g": 40,
+  "mad": 1.8,
+  "edges_A_not_B": 0.019,
+  "edges_B_not_A": 0.045
+ },
+ {
+  "shot": "S02",
+  "g": 109,
+  "mad": 1.0,
+  "edges_A_not_B": 0.017,
+  "edges_B_not_A": 0.017
+ },
+ {
+  "shot": "S03",
+  "g": 159,
+  "mad": 1.5,
+  "edges_A_not_B": 0.013,
+  "edges_B_not_A": 0.02
+ },
+ {
+  "shot": "S04",
+  "g": 201,
+  "mad": 1.1,
+  "edges_A_not_B": 0.022,
+  "edges_B_not_A": 0.036
+ },
+ {
+  "shot": "S05",
+  "g": 244,
+  "mad": 1.6,
+  "edges_A_not_B": 0.028,
+  "edges_B_not_A": 0.024
+ },
+ {
+  "shot": "S06",
+  "g": 284,
+  "mad": 3.8,
+  "edges_A_not_B": 0.081,
+  "edges_B_not_A": 0.089
+ },
+ {
+  "shot": "S07",
+  "g": 324,
+  "mad": 3.5,
+  "edges_A_not_B": 0.056,
+  "edges_B_not_A": 0.067
+ },
+ {
+  "shot": "S08",
+  "g": 367,
+  "mad": 2.2,
+  "edges_A_not_B": 0.023,
+  "edges_B_not_A": 0.022
+ },
+ {
+  "shot": "S09",
+  "g": 405,
+  "mad": 1.6,
+  "edges_A_not_B": 0.031,
+  "edges_B_not_A": 0.022
+ },
+ {
+  "shot": "S10",
+  "g": 439,
+  "mad": 3.7,
+  "edges_A_not_B": 0.04,
+  "edges_B_not_A": 0.069
+ },
+ {
+  "shot": "S11",
+  "g": 494,
+  "mad": 1.1,
+  "edges_A_not_B": 0.08,
+  "edges_B_not_A": 0.01
+ },
+ {
+  "shot": "S12",
+  "g": 565,
+  "mad": 3.9,
+  "edges_A_not_B": 0.076,
+  "edges_B_not_A": 0.075
+ },
+ {
+  "shot": "S13",
+  "g": 627,
+  "mad": 3.8,
+  "edges_A_not_B": 0.039,
+  "edges_B_not_A": 0.065
+ },
+ {
+  "shot": "S14",
+  "g": 675,
+  "mad": 3.2,
+  "edges_A_not_B": 0.092,
+  "edges_B_not_A": 0.063
+ },
+ {
+  "shot": "S15",
+  "g": 711,
+  "mad": 3.0,
+  "edges_A_not_B": 0.054,
+  "edges_B_not_A": 0.049
+ },
+ {
+  "shot": "S16",
+  "g": 764,
+  "mad": 1.5,
+  "edges_A_not_B": 0.032,
+  "edges_B_not_A": 0.028
+ },
+ {
+  "shot": "S17",
+  "g": 816,
+  "mad": 3.2,
+  "edges_A_not_B": 0.067,
+  "edges_B_not_A": 0.051
+ },
+ {
+  "shot": "S18",
+  "g": 867,
+  "mad": 2.5,
+  "edges_A_not_B": 0.034,
+  "edges_B_not_A": 0.025
+ },
+ {
+  "shot": "S19",
+  "g": 935,
+  "mad": 2.9,
+  "edges_A_not_B": 0.067,
+  "edges_B_not_A": 0.067
+ },
+ {
+  "shot": "S20",
+  "g": 1005,
+  "mad": 11.9,
+  "edges_A_not_B": 0.089,
+  "edges_B_not_A": 0.156
+ },
+ {
+  "shot": "S21",
+  "g": 1065,
+  "mad": 4.5,
+  "edges_A_not_B": 0.02,
+  "edges_B_not_A": 0.07
+ },
+ {
+  "shot": "S22",
+  "g": 1100,
+  "mad": 3.6,
+  "edges_A_not_B": 0.053,
+  "edges_B_not_A": 0.056
+ },
+ {
+  "shot": "S23",
+  "g": 1130,
+  "mad": 3.3,
+  "edges_A_not_B": 0.092,
+  "edges_B_not_A": 0.056
+ },
+ {
+  "shot": "S24",
+  "g": 1213,
+  "mad": 1.9,
+  "edges_A_not_B": 0.021,
+  "edges_B_not_A": 0.032
+ }
+]

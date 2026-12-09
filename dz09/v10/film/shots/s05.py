@@ -7,6 +7,7 @@ SPP = {"final": 4}
 
 def setup(F):
     F.hide_roots(["headlight_l2_b_-1", "headlight_l2_b_1", "cone_headlight_l2_b_-1", "cone_headlight_l2_b_1"])   # the SUV behind the wreck: its lamps sat next to the heads in this lens
+    for i, e in enumerate(F.extras[:6]): e.face = facing((0.5 if i % 2 == 0 else -0.5, -1.0))   # D1 (wk7): the facings S05 inherited from S04 (s04.py:20) in the approved film order
 
 
 def cam(F, g, t, u):

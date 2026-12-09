@@ -46,7 +46,7 @@ def frame(F, g, t, u):
                 gaze=(-1.0 * eyes, 0.3 + 1.4 * eyes), arm_n=near, arm_f=far)
     head, d, v, s = L.cu_place(F, a, loc, fd, fd + 35.0, DIST, LENS, est=2.3, dz=-0.3, view="q", s=-1, **pose)
     F.camera(head + d * DIST + Z(-0.3), head + Z(-0.55), F.pick(LENS, 28), focus=head, k=3.0, kmax=10)
-    L.point6("sc06_key", L.sp(28.4, 5.0, 2.8), 60.0, colour=(1.0, 0.66, 0.36), radius=0.6)
+    L.point6("sc06_key", L.sp(28.4, 5.0, 2.8), 60.0, colour=(1.0, 0.66, 0.36), radius=0.8)   # wk7 C: the approved draft's radius (asked 0.6; the reused light kept S147's 0.8)
     return L.post6("SITE")
 
 

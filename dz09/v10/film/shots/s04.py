@@ -16,6 +16,7 @@ def setup(F):
             dx = (k % 5 - 2) * 0.3 * (1 if i % 2 else -1); dy = (k // 5) * 0.6
             if F.free(x0 + dx, y0 + dy, 0.5):
                 best = (x0 + dx, y0 + dy); break
+        if i == 5: best = (-4.65, 37.0)        # the approved hook v5 spot; in v5 a hidden glow card blocked (-5.85, 36.4), so the search went on (state-reset B2 skips hidden objects): pinned for every render order
         e.loc = (best or (x0, y0)) + (0.0,)
         e.face = facing((0.5 if i % 2 == 0 else -0.5, -1.0))
     for e in F.extras[6:]:

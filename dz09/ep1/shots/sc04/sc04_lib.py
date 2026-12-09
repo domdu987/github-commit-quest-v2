@@ -386,6 +386,7 @@ def key_light(loc, watts, colour=(1.0, 0.84, 0.66), radius=0.25, name="sc04_key"
     if ob is None:
         ob = K.point(name, tuple(loc), watts, colour, radius, glossy=True)
     ob.location = Vector(loc); ob.data.energy = watts; ob.data.color = colour; ob.hide_render = False
+    ob.data.shadow_soft_size = radius                       # wk7: every call (a reused light kept the first caller's radius)
     return ob
 
 

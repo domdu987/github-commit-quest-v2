@@ -31,3 +31,9 @@ def frame(F, g, t, u):
     F.put(F.phone, ph, q.to_euler(), 1.3)
     F.kong.hide(); F.crew.hide(); F.drv.hide()
     return {"exposure": 1.25, "tilt": 0.0, "ink": 0.0}
+
+
+def late(F, g, t, u):
+    if once(F):                                            # D1 (wk7): the lamp and shadows of the approved film order (absolute
+        F.lamp((-5.839, 41.334), F.K + Z(1.2), 9000.0)     # base: heads=[F.kong.head()] raised a TypeError in S11)
+        F.shadows(F.K + Z(1.5))
