@@ -1,0 +1,1288 @@
+{
+ "scene": "sc03",
+ "source": "shots_ep1_timed.json + narr_ep1_timing.json (cut_timed.py)",
+ "timing_file": "ep1/audio/narr_ep1_timing.json",
+ "narr0": -127.333333,
+ "film_f0": 3056,
+ "fps": 24,
+ "g_base": 30000,
+ "frames": 1809,
+ "seconds": 75.375,
+ "plan_frames": 1652,
+ "frames_by_class": {
+  "B": 660,
+  "A": 1105,
+  "C2": 44
+ },
+ "final_cpu_h_estimate": 28.03,
+ "hard_cuts": [],
+ "fx": [],
+ "cues": {},
+ "mix": "ep1/audio/sc03/mix_sc03.wav",
+ "narration_wav": "ep1/audio/narr_ep1.wav",
+ "warnings": [],
+ "shots": [
+  {
+   "id": "S062",
+   "plan_id": "S62",
+   "f0": 0,
+   "f1": 44,
+   "frames": 44,
+   "plan_frames": 44,
+   "cls": "B",
+   "set": "X1s",
+   "size": "W",
+   "cut_on": "ไม่ไกลกัน",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s40",
+     "captions": [
+      "ไม่ไกลกัน",
+      "รถเก๋งคันหนึ่ง"
+     ]
+    }
+   ],
+   "action": "Back at road level, 40 D behind the truck (toward the threat, screen left): a dark sedan on its left side across a lane, hazards ticking, steam; a small figure in a white coat working at its windscreen opening. Kong at the truck in the right foreground, turning to it."
+  },
+  {
+   "id": "S063",
+   "plan_id": "S63",
+   "f0": 44,
+   "f1": 79,
+   "frames": 35,
+   "plan_frames": 29,
+   "cls": "B",
+   "set": "X1s",
+   "size": "MW low",
+   "cut_on": "พลิกตะแคง",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s40",
+     "captions": [
+      "พลิกตะแคง"
+     ]
+    }
+   ],
+   "action": "The sedan on its left side, roof toward us (the underside is never seen and is not built): hazards ticking on the upper flank, steam, glass crumbs, a briefcase in a puddle. Praew braced at the empty windscreen frame hauling on a navy sleeve."
+  },
+  {
+   "id": "S064",
+   "plan_id": "S64",
+   "f0": 79,
+   "f1": 134,
+   "frames": 55,
+   "plan_frames": 40,
+   "cls": "A",
+   "set": "X1s",
+   "size": "MCU",
+   "cut_on": "หมอแพรว",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s41",
+     "captions": [
+      "หมอแพรว",
+      "หมอห้องฉุกเฉิน"
+     ]
+    }
+   ],
+   "action": "Praew: hair bun coming loose, white coat soaked over blue scrubs, stethoscope, blue gloves; `determined`, teeth set, pulling with her whole weight (lean -18, feet planted wide)."
+  },
+  {
+   "id": "S065",
+   "plan_id": "S65",
+   "f0": 134,
+   "f1": 196,
+   "frames": 62,
+   "plan_frames": 57,
+   "cls": "A",
+   "set": "X1s",
+   "size": "M two-shot",
+   "cut_on": "กำลังดึงคุณทศ",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s41",
+     "captions": [
+      "กำลังดึงคุณทศ",
+      "ออกจากซากรถ"
+     ]
+    }
+   ],
+   "action": "Through the windscreen frame: Tos lying on his side in the tipped cabin (card rolled 80 degrees), glasses crooked, navy suit; Praew has his right arm and shoulder out; he does not come further."
+  },
+  {
+   "id": "S066",
+   "plan_id": "S66",
+   "f0": 196,
+   "f1": 261,
+   "frames": 65,
+   "plan_frames": 66,
+   "cls": "A",
+   "set": "X1s",
+   "size": "CU",
+   "cut_on": "แต่ประตูที่ยุบ",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s42",
+     "captions": [
+      "แต่ประตูที่ยุบ",
+      "อัดเขาติดเบาะ"
+     ]
+    }
+   ],
+   "action": "Tos's face, sideways in frame: `angry`-afraid, glasses askew; the buckled door's edge lies across the bottom of the frame pressing him into the seat, and he shoves at it with his free hand; it does not give."
+  },
+  {
+   "id": "S067",
+   "plan_id": "S67",
+   "f0": 261,
+   "f1": 342,
+   "frames": 81,
+   "plan_frames": 67,
+   "cls": "B",
+   "set": "X1s",
+   "size": "W long",
+   "cut_on": "ไกลออกไป",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s43",
+     "captions": [
+      "ไกลออกไป",
+      "ฝูงของมัน",
+      "กำลังวิ่งมา"
+     ]
+    }
+   ],
+   "action": "Long lens back down the lanes (screen left): infected running toward us between the cars, back-lit by headlights and hazards, seen from the waist up over the bonnets (twelve distinct figures, the rest silhouettes); two vault bonnets side-on in the middle distance; phases offset so no two are in step."
+  },
+  {
+   "id": "S068",
+   "plan_id": "S68",
+   "f0": 342,
+   "f1": 422,
+   "frames": 80,
+   "plan_frames": 60,
+   "cls": "A",
+   "set": "X1s",
+   "size": "CU",
+   "cut_on": "ก้องชะงัก",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s44",
+     "captions": [
+      "ก้องชะงัก",
+      "หนีตอนนี้",
+      "ยังทัน"
+     ]
+    }
+   ],
+   "action": "Kong at the truck door, hand on the handle: eyes go left (the horde), right (the open shoulder ahead), then to the sedan. He does not move."
+  },
+  {
+   "id": "S069",
+   "plan_id": "S69",
+   "f0": 422,
+   "f1": 480,
+   "frames": 58,
+   "plan_frames": 57,
+   "cls": "A",
+   "set": "X1s",
+   "size": "MW track",
+   "cut_on": "แต่เขา",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s45",
+     "captions": [
+      "แต่เขา",
+      "วิ่งกลับเข้าไปช่วย"
+     ]
+    }
+   ],
+   "action": "Kong runs right to left, toward the sedan and the horde, against a stream of extras fleeing left to right past him (run cycle, planted; the cutter in both hands)."
+  },
+  {
+   "id": "S070",
+   "plan_id": "S70",
+   "f0": 480,
+   "f1": 524,
+   "frames": 44,
+   "plan_frames": 50,
+   "cls": "C2",
+   "set": "X1s",
+   "size": "INSERT",
+   "cut_on": "ก้องเอาเครื่องตัดง้างประตู",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s46",
+     "captions": [
+      "ก้องเอาเครื่องตัดง้างประตู"
+     ]
+    }
+   ],
+   "action": "The hook's S08 jaw staging on new metal: the tips go into the gap between the buckled door frame and the seat and open; the frame bends away in three pushes (pump recoil each time)."
+  },
+  {
+   "id": "S071",
+   "plan_id": "S71",
+   "f0": 524,
+   "f1": 574,
+   "frames": 50,
+   "plan_frames": 40,
+   "cls": "A",
+   "set": "X1s",
+   "size": "M",
+   "cut_on": "คุณทศหลุดออกมา",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s46",
+     "captions": [
+      "คุณทศหลุดออกมา"
+     ]
+    }
+   ],
+   "action": "Tos slides out through the windscreen frame into Praew's and Kong's hands and stands (card roll back to upright over 8 f on the turn out), suit wet and dusty, both sleeves whole, glasses pushed straight."
+  },
+  {
+   "id": "S072",
+   "plan_id": "S72",
+   "f0": 574,
+   "f1": 621,
+   "frames": 47,
+   "plan_frames": 37,
+   "cls": "A",
+   "set": "X1s",
+   "size": "M low",
+   "cut_on": "พี่!",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s47",
+     "captions": [
+      "พี่!",
+      "รอผมด้วย!"
+     ]
+    }
+   ],
+   "action": "Up at a car roof: James, visor up, waves one arm and shouts the line (`shouting`), then runs on."
+  },
+  {
+   "id": "S073",
+   "plan_id": "S73",
+   "f0": 621,
+   "f1": 646,
+   "frames": 25,
+   "plan_frames": 39,
+   "cls": "A",
+   "set": "X1s",
+   "size": "CU profile",
+   "cut_on": "เจมส์",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s48",
+     "captions": [
+      "เจมส์",
+      "ไรเดอร์ส่งอาหาร"
+     ]
+    }
+   ],
+   "action": "James mid-run in profile, looking back over his shoulder with `scared`; white helmet, green jacket, no box."
+  },
+  {
+   "id": "S074",
+   "plan_id": "S74",
+   "f0": 646,
+   "f1": 685,
+   "frames": 39,
+   "plan_frames": 36,
+   "cls": "A",
+   "set": "X1s",
+   "size": "MW low",
+   "cut_on": "กระโดดลงจากหลังคารถ",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s48",
+     "captions": [
+      "กระโดดลงจากหลังคารถ"
+     ]
+    }
+   ],
+   "action": "James jumps from a bonnet to the road (anticipation crouch, air 5 f, landing crouch with a puddle burst, feet planted) and runs toward the group, left to right."
+  },
+  {
+   "id": "S075",
+   "plan_id": "S75",
+   "f0": 685,
+   "f1": 747,
+   "frames": 62,
+   "plan_frames": 68,
+   "cls": "A",
+   "set": "X1s",
+   "size": "M",
+   "cut_on": "แต่ที่ตามหลังมา",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s48",
+     "captions": [
+      "แต่ที่ตามหลังมา",
+      "คือน้องของก้อง"
+     ]
+    }
+   ],
+   "action": "On the bus roof behind him: the junior, infected, drops into a crouch, drawn back by the shout (orange long sleeves, the crest of hair, the torn neck, grey-green skin, red pupils). Kong's head and shoulder are a dark shape at the right edge, turned to him."
+  },
+  {
+   "id": "S076",
+   "plan_id": "S76",
+   "f0": 747,
+   "f1": 792,
+   "frames": 45,
+   "plan_frames": 33,
+   "cls": "B",
+   "set": "X1s",
+   "size": "W side",
+   "cut_on": "ทุกคนขึ้นรถกู้ภัย",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s49",
+     "captions": [
+      "ทุกคนขึ้นรถกู้ภัย"
+     ]
+    }
+   ],
+   "action": "All four run left to right to the truck: James first, Praew with Tos's arm, Kong last and looking back; far behind, heads and shoulders of the horde above the car roofs, closing."
+  },
+  {
+   "id": "S077",
+   "plan_id": "S77",
+   "f0": 792,
+   "f1": 865,
+   "frames": 73,
+   "plan_frames": 64,
+   "cls": "A",
+   "set": "X2c",
+   "size": "M",
+   "cut_on": "ประตูปิดทัน",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s49",
+     "captions": [
+      "ประตูปิดทัน",
+      "แค่เสี้ยววินาที"
+     ]
+    }
+   ],
+   "action": "The truck's crew door from outside: Praew and Tos go up and in, James dives after them, Kong pulls the door; the junior hits it as it shuts and his palms spread on the glass."
+  },
+  {
+   "id": "S078",
+   "plan_id": "S78",
+   "f0": 865,
+   "f1": 888,
+   "frames": 23,
+   "plan_frames": 29,
+   "cls": "A",
+   "set": "CAB",
+   "size": "CU",
+   "cut_on": "หน้าที่แนบกระจก",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s50",
+     "captions": [
+      "หน้าที่แนบกระจก"
+     ]
+    }
+   ],
+   "action": "From inside: the side window. The junior's face presses to the wet glass, red pupils, teeth, breath fogging; his fingers drag clear lines through the rain. Kong's profile is a dark edge at the right."
+  },
+  {
+   "id": "S079",
+   "plan_id": "S79",
+   "f0": 888,
+   "f1": 981,
+   "frames": 93,
+   "plan_frames": 80,
+   "cls": "A",
+   "set": "CAB",
+   "size": "MCU",
+   "cut_on": "คือคนที่เขาสัญญา",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s50",
+     "captions": [
+      "คือคนที่เขาสัญญา",
+      "ว่าจะพาไปโรงพยาบาล"
+     ]
+    }
+   ],
+   "action": "Reverse: Kong's face through the streaked glass, `guilty`; the shadow of a clawing hand slides across it; he looks away, down, and reaches for the ignition."
+  },
+  {
+   "id": "S080",
+   "plan_id": "S80",
+   "f0": 981,
+   "f1": 1047,
+   "frames": 66,
+   "plan_frames": 61,
+   "cls": "B",
+   "set": "CAB",
+   "size": "POV side",
+   "cut_on": "ก้องออกรถ",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s51",
+     "captions": [
+      "ก้องออกรถ",
+      "แทรกไปตามช่องว่าง"
+     ]
+    }
+   ],
+   "action": "From the rear bench through the side window as the cab moves off: the junior's palms slide off the wet glass, he runs three steps beside the truck and falls behind; wrecks and the barrier slide past (the camera and cab shell travel along the shoulder; the truck's exterior and wheels are not seen)."
+  },
+  {
+   "id": "S081",
+   "plan_id": "S81",
+   "f0": 1047,
+   "f1": 1103,
+   "frames": 56,
+   "plan_frames": 44,
+   "cls": "B",
+   "set": "CAB",
+   "size": "POV",
+   "cut_on": "แต่ข้างหน้า",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s52",
+     "captions": [
+      "แต่ข้างหน้า",
+      "รถบรรทุกขวาง"
+     ]
+    }
+   ],
+   "action": "Through the windscreen, wipers beating: the shoulder ahead, then in the headlights a lorry trailer lying across every lane."
+  },
+  {
+   "id": "S082",
+   "plan_id": "S82",
+   "f0": 1103,
+   "f1": 1137,
+   "frames": 34,
+   "plan_frames": 26,
+   "cls": "B",
+   "set": "X2",
+   "size": "W low",
+   "cut_on": "เต็มถนน",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s52",
+     "captions": [
+      "เต็มถนน"
+     ]
+    }
+   ],
+   "action": "Low, behind the rescue truck, which has just stopped (nose dips and settles over 6 f, brake lights flaring on the wet road): ahead in its headlights a six-wheel box truck slewed across all three lanes, cab against the left barrier. Beside the cab, at the barrier, a small steel gate under one dim lamp."
+  },
+  {
+   "id": "S083",
+   "plan_id": "S83",
+   "f0": 1137,
+   "f1": 1190,
+   "frames": 53,
+   "plan_frames": 46,
+   "cls": "A",
+   "set": "CAB",
+   "size": "CU",
+   "cut_on": "มือเขาไปเอง",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s53",
+     "captions": [
+      "มือเขาไปเอง",
+      "ตามความเคยชิน"
+     ]
+    }
+   ],
+   "action": "Kong at the wheel (`wheel`), eyes hunting for a gap; his left hand leaves the wheel and goes up to the console without his looking at it."
+  },
+  {
+   "id": "S084",
+   "plan_id": "S84",
+   "f0": 1190,
+   "f1": 1226,
+   "frames": 36,
+   "plan_frames": 36,
+   "cls": "B",
+   "set": "CAB",
+   "size": "INSERT",
+   "cut_on": "เปิดไซเรนขอทาง",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s53",
+     "captions": [
+      "เปิดไซเรนขอทาง"
+     ]
+    }
+   ],
+   "action": "The console: a gloved finger presses a red rocker switch with a hand-lettered label ไซเรน."
+  },
+  {
+   "id": "S085",
+   "plan_id": "S85",
+   "f0": 1226,
+   "f1": 1254,
+   "frames": 28,
+   "plan_frames": 28,
+   "cls": "B",
+   "set": "X2",
+   "size": "M low",
+   "cut_on": "(picture beat, no word)",
+   "how": "beat: planned 28 frames, ends on the next cut",
+   "narration": [],
+   "action": "The light bar and horn on the cab roof: beacons flashing, rain jumping off the horn mouth as the siren hits."
+  },
+  {
+   "id": "S086",
+   "plan_id": "S86",
+   "f0": 1254,
+   "f1": 1304,
+   "frames": 50,
+   "plan_frames": 44,
+   "cls": "B",
+   "set": "X2",
+   "size": "EW high",
+   "cut_on": "ทุกตัวบนทางด่วน",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s54",
+     "captions": [
+      "ทุกตัวบนทางด่วน",
+      "หยุดวิ่ง"
+     ]
+    }
+   ],
+   "action": "Wide back over the jam: every running infected figure stops, people keep fleeing past them. The stopped figures twitch on twos."
+  },
+  {
+   "id": "S087",
+   "plan_id": "S87",
+   "f0": 1304,
+   "f1": 1350,
+   "frames": 46,
+   "plan_frames": 45,
+   "cls": "A",
+   "set": "X2",
+   "size": "M",
+   "cut_on": "แล้วหันมา",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s54",
+     "captions": [
+      "แล้วหันมา",
+      "พร้อมกัน"
+     ]
+    }
+   ],
+   "action": "Three infected in a row at different depths (office man, auntie without her umbrella, a student): their heads turn to the lens one, two, three on twos; red pupils catch the beacon."
+  },
+  {
+   "id": "S088",
+   "plan_id": "S88",
+   "f0": 1350,
+   "f1": 1388,
+   "frames": 38,
+   "plan_frames": 37,
+   "cls": "A",
+   "set": "CAB",
+   "size": "CU",
+   "cut_on": "ปิดเสียง!",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s55",
+     "captions": [
+      "ปิดเสียง!",
+      "เร็ว!"
+     ]
+    }
+   ],
+   "action": "Praew leans forward between the front seats from the rear bench and shouts the line (`shouting`)."
+  },
+  {
+   "id": "S089",
+   "plan_id": "S89",
+   "f0": 1388,
+   "f1": 1411,
+   "frames": 23,
+   "plan_frames": 23,
+   "cls": "B",
+   "set": "CAB",
+   "size": "INSERT",
+   "cut_on": "ก้องปิดไซเรน",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s56",
+     "captions": [
+      "ก้องปิดไซเรน"
+     ]
+    }
+   ],
+   "action": "The console again, from the side: Kong's palm slaps the switch off."
+  },
+  {
+   "id": "S090",
+   "plan_id": "S90",
+   "f0": 1411,
+   "f1": 1446,
+   "frames": 35,
+   "plan_frames": 23,
+   "cls": "A",
+   "set": "X2c",
+   "size": "CU",
+   "cut_on": "แต่สายไปแล้ว",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s56",
+     "captions": [
+      "แต่สายไปแล้ว"
+     ]
+    }
+   ],
+   "action": "Kong through the windscreen from the bonnet, a wiper crossing his face: `alarmed`, eyes on the mirror."
+  },
+  {
+   "id": "S091",
+   "plan_id": "S91",
+   "f0": 1446,
+   "f1": 1515,
+   "frames": 69,
+   "plan_frames": 72,
+   "cls": "B",
+   "set": "X2",
+   "size": "W",
+   "cut_on": "ทั้งฝูงรู้แล้ว",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s56",
+     "captions": [
+      "ทั้งฝูงรู้แล้ว",
+      "ว่าเขาอยู่ตรงไหน"
+     ]
+    }
+   ],
+   "action": "From the truck's roof looking back and left: the horde comes through four gaps between cars, converging on us, seen from the waist up over the bonnets; two cross a roof side-on."
+  },
+  {
+   "id": "S092",
+   "plan_id": "S92",
+   "f0": 1515,
+   "f1": 1560,
+   "frames": 45,
+   "plan_frames": 21,
+   "cls": "A",
+   "set": "CAB",
+   "size": "CU",
+   "cut_on": "เสียง กับแสง",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s57",
+     "captions": [
+      "เสียง กับแสง"
+     ]
+    }
+   ],
+   "action": "Kong: eyes to the switch, to the red and blue sweeping over the bonnet, back. He reaches up again and the sweeping light on his face stops: he has cut the beacons too."
+  },
+  {
+   "id": "S093",
+   "plan_id": "S93",
+   "f0": 1560,
+   "f1": 1597,
+   "frames": 37,
+   "plan_frames": 49,
+   "cls": "B",
+   "set": "X2",
+   "size": "M",
+   "cut_on": "คือสิ่งที่เรียกมัน",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s57",
+     "captions": [
+      "คือสิ่งที่เรียกมัน"
+     ]
+    }
+   ],
+   "action": "Outside: the light bar goes dark; a breath later the first two infected hit the truck's flank and it rocks on its springs."
+  },
+  {
+   "id": "S094",
+   "plan_id": "S94",
+   "f0": 1597,
+   "f1": 1654,
+   "frames": 57,
+   "plan_frames": 63,
+   "cls": "A",
+   "set": "CAB",
+   "size": "CU",
+   "cut_on": "ขับไปสิ!",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s58",
+     "captions": [
+      "ขับไปสิ!",
+      "จะจอดให้มันกิน",
+      "หรือไง!"
+     ]
+    }
+   ],
+   "action": "Tos on the rear bench, lunging forward, finger jabbing at the windscreen, shouting (`angry`); glasses flash white; both suit sleeves still whole."
+  },
+  {
+   "id": "S095",
+   "plan_id": "S95",
+   "f0": 1654,
+   "f1": 1712,
+   "frames": 58,
+   "plan_frames": 51,
+   "cls": "A",
+   "set": "X2c",
+   "size": "M two-shot",
+   "cut_on": "รถข้างหน้า",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s59",
+     "captions": [
+      "รถข้างหน้า",
+      "ขยับไม่ได้!"
+     ]
+    }
+   ],
+   "action": "Through the windscreen: Kong half-turned, shouting back, his hand thrown toward the lorry; James beside him flinches as two palms slap the side glass."
+  },
+  {
+   "id": "S096",
+   "plan_id": "S96",
+   "f0": 1712,
+   "f1": 1753,
+   "frames": 41,
+   "plan_frames": 34,
+   "cls": "A",
+   "set": "CAB",
+   "size": "CU",
+   "cut_on": "พี่! ผมเคยผ่านแถวนี้",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s60",
+     "captions": [
+      "พี่! ผมเคยผ่านแถวนี้"
+     ]
+    }
+   ],
+   "action": "James in the front passenger seat, helmet on, pointing past Kong to the left front, talking fast."
+  },
+  {
+   "id": "S097",
+   "plan_id": "S97",
+   "f0": 1753,
+   "f1": 1809,
+   "frames": 56,
+   "plan_frames": 53,
+   "cls": "B",
+   "set": "CAB",
+   "size": "POV",
+   "cut_on": "มีทางลง",
+   "how": "word",
+   "narration": [
+    {
+     "id": "s60",
+     "captions": [
+      "มีทางลง",
+      "ข้างรถคันนั้น!"
+     ]
+    }
+   ],
+   "action": "Through the left of the windscreen: beside the lorry's cab the steel mesh gate, a stair landing and handrail going down outside the barrier, one caged lamp, a small green running-man sign drawn for this film. Twelve D away. An infected crosses the foreground."
+  }
+ ],
+ "captions": [
+  {
+   "id": "s40",
+   "text": "ไม่ไกลกัน",
+   "t0": -0.0003,
+   "t1": 0.8377,
+   "speaker": "narr"
+  },
+  {
+   "id": "s40",
+   "text": "รถเก๋งคันหนึ่ง",
+   "t0": 0.8377,
+   "t1": 1.8247,
+   "speaker": "narr"
+  },
+  {
+   "id": "s40",
+   "text": "พลิกตะแคง",
+   "t0": 1.8247,
+   "t1": 3.1837,
+   "speaker": "narr",
+   "emph": "พลิกตะแคง",
+   "colour": "amber"
+  },
+  {
+   "id": "s41",
+   "text": "หมอแพรว",
+   "t0": 3.2917,
+   "t1": 4.0327,
+   "speaker": "narr",
+   "emph": "หมอแพรว",
+   "colour": "amber"
+  },
+  {
+   "id": "s41",
+   "text": "หมอห้องฉุกเฉิน",
+   "t0": 4.0327,
+   "t1": 5.5677,
+   "speaker": "narr"
+  },
+  {
+   "id": "s41",
+   "text": "กำลังดึงคุณทศ",
+   "t0": 5.5677,
+   "t1": 6.8457,
+   "speaker": "narr",
+   "emph": "คุณทศ",
+   "colour": "amber"
+  },
+  {
+   "id": "s41",
+   "text": "ออกจากซากรถ",
+   "t0": 6.8457,
+   "t1": 8.0547,
+   "speaker": "narr"
+  },
+  {
+   "id": "s42",
+   "text": "แต่ประตูที่ยุบ",
+   "t0": 8.1667,
+   "t1": 9.4537,
+   "speaker": "narr"
+  },
+  {
+   "id": "s42",
+   "text": "อัดเขาติดเบาะ",
+   "t0": 9.4537,
+   "t1": 10.6577,
+   "speaker": "narr",
+   "emph": "ติดเบาะ",
+   "colour": "red"
+  },
+  {
+   "id": "s43",
+   "text": "ไกลออกไป",
+   "t0": 10.8747,
+   "t1": 11.8787,
+   "speaker": "narr"
+  },
+  {
+   "id": "s43",
+   "text": "ฝูงของมัน",
+   "t0": 11.8787,
+   "t1": 12.8647,
+   "speaker": "narr",
+   "emph": "ฝูงของมัน",
+   "colour": "red"
+  },
+  {
+   "id": "s43",
+   "text": "กำลังวิ่งมา",
+   "t0": 12.8647,
+   "t1": 14.0637,
+   "speaker": "narr"
+  },
+  {
+   "id": "s44",
+   "text": "ก้องชะงัก",
+   "t0": 14.2497,
+   "t1": 15.0717,
+   "speaker": "narr"
+  },
+  {
+   "id": "s44",
+   "text": "หนีตอนนี้",
+   "t0": 15.0717,
+   "t1": 16.4567,
+   "speaker": "narr"
+  },
+  {
+   "id": "s44",
+   "text": "ยังทัน",
+   "t0": 16.4567,
+   "t1": 17.3767,
+   "speaker": "narr"
+  },
+  {
+   "id": "s45",
+   "text": "แต่เขา",
+   "t0": 17.5837,
+   "t1": 18.4187,
+   "speaker": "narr"
+  },
+  {
+   "id": "s45",
+   "text": "วิ่งกลับเข้าไปช่วย",
+   "t0": 18.4187,
+   "t1": 19.8797,
+   "speaker": "narr",
+   "emph": "กลับเข้าไปช่วย",
+   "colour": "amber"
+  },
+  {
+   "id": "s46",
+   "text": "ก้องเอาเครื่องตัดง้างประตู",
+   "t0": 19.9997,
+   "t1": 21.8477,
+   "speaker": "narr"
+  },
+  {
+   "id": "s46",
+   "text": "คุณทศหลุดออกมา",
+   "t0": 21.8477,
+   "t1": 23.7007,
+   "speaker": "narr"
+  },
+  {
+   "id": "s47",
+   "text": "พี่!",
+   "t0": 23.9167,
+   "t1": 24.5027,
+   "speaker": "james"
+  },
+  {
+   "id": "s47",
+   "text": "รอผมด้วย!",
+   "t0": 24.5027,
+   "t1": 25.7687,
+   "speaker": "james"
+  },
+  {
+   "id": "s48",
+   "text": "เจมส์",
+   "t0": 25.8747,
+   "t1": 26.2947,
+   "speaker": "narr",
+   "emph": "เจมส์",
+   "colour": "amber"
+  },
+  {
+   "id": "s48",
+   "text": "ไรเดอร์ส่งอาหาร",
+   "t0": 26.2947,
+   "t1": 26.9167,
+   "speaker": "narr"
+  },
+  {
+   "id": "s48",
+   "text": "กระโดดลงจากหลังคารถ",
+   "t0": 26.9167,
+   "t1": 28.5327,
+   "speaker": "narr"
+  },
+  {
+   "id": "s48",
+   "text": "แต่ที่ตามหลังมา",
+   "t0": 28.5327,
+   "t1": 29.6467,
+   "speaker": "narr"
+  },
+  {
+   "id": "s48",
+   "text": "คือน้องของก้อง",
+   "t0": 29.6467,
+   "t1": 30.9697,
+   "speaker": "narr",
+   "emph": "น้องของก้อง",
+   "colour": "red"
+  },
+  {
+   "id": "s49",
+   "text": "ทุกคนขึ้นรถกู้ภัย",
+   "t0": 31.1247,
+   "t1": 32.9817,
+   "speaker": "narr"
+  },
+  {
+   "id": "s49",
+   "text": "ประตูปิดทัน",
+   "t0": 32.9817,
+   "t1": 34.2767,
+   "speaker": "narr"
+  },
+  {
+   "id": "s49",
+   "text": "แค่เสี้ยววินาที",
+   "t0": 34.2767,
+   "t1": 35.8027,
+   "speaker": "narr"
+  },
+  {
+   "id": "s50",
+   "text": "หน้าที่แนบกระจก",
+   "t0": 36.0417,
+   "t1": 37.0037,
+   "speaker": "narr",
+   "emph": "แนบกระจก",
+   "colour": "red"
+  },
+  {
+   "id": "s50",
+   "text": "คือคนที่เขาสัญญา",
+   "t0": 37.0037,
+   "t1": 38.5427,
+   "speaker": "narr"
+  },
+  {
+   "id": "s50",
+   "text": "ว่าจะพาไปโรงพยาบาล",
+   "t0": 38.5427,
+   "t1": 40.6257,
+   "speaker": "narr"
+  },
+  {
+   "id": "s51",
+   "text": "ก้องออกรถ",
+   "t0": 40.8747,
+   "t1": 41.9227,
+   "speaker": "narr"
+  },
+  {
+   "id": "s51",
+   "text": "แทรกไปตามช่องว่าง",
+   "t0": 41.9227,
+   "t1": 43.5317,
+   "speaker": "narr"
+  },
+  {
+   "id": "s52",
+   "text": "แต่ข้างหน้า",
+   "t0": 43.6247,
+   "t1": 44.8187,
+   "speaker": "narr"
+  },
+  {
+   "id": "s52",
+   "text": "รถบรรทุกขวาง",
+   "t0": 44.8187,
+   "t1": 45.9667,
+   "speaker": "narr",
+   "emph": "ขวาง",
+   "colour": "red"
+  },
+  {
+   "id": "s52",
+   "text": "เต็มถนน",
+   "t0": 45.9667,
+   "t1": 47.2367,
+   "speaker": "narr"
+  },
+  {
+   "id": "s53",
+   "text": "มือเขาไปเอง",
+   "t0": 47.3747,
+   "t1": 48.4157,
+   "speaker": "narr"
+  },
+  {
+   "id": "s53",
+   "text": "ตามความเคยชิน",
+   "t0": 48.4157,
+   "t1": 49.6037,
+   "speaker": "narr"
+  },
+  {
+   "id": "s53",
+   "text": "เปิดไซเรนขอทาง",
+   "t0": 49.6037,
+   "t1": 51.0627,
+   "speaker": "narr",
+   "emph": "ไซเรน",
+   "colour": "red"
+  },
+  {
+   "id": "s54",
+   "text": "ทุกตัวบนทางด่วน",
+   "t0": 52.2497,
+   "t1": 53.4817,
+   "speaker": "narr"
+  },
+  {
+   "id": "s54",
+   "text": "หยุดวิ่ง",
+   "t0": 53.4817,
+   "t1": 54.3207,
+   "speaker": "narr"
+  },
+  {
+   "id": "s54",
+   "text": "แล้วหันมา",
+   "t0": 54.3207,
+   "t1": 55.2147,
+   "speaker": "narr",
+   "emph": "หันมา",
+   "colour": "red"
+  },
+  {
+   "id": "s54",
+   "text": "พร้อมกัน",
+   "t0": 55.2147,
+   "t1": 56.0927,
+   "speaker": "narr"
+  },
+  {
+   "id": "s55",
+   "text": "ปิดเสียง!",
+   "t0": 56.2497,
+   "t1": 57.0437,
+   "speaker": "praew"
+  },
+  {
+   "id": "s55",
+   "text": "เร็ว!",
+   "t0": 57.0437,
+   "t1": 57.7497,
+   "speaker": "praew"
+  },
+  {
+   "id": "s56",
+   "text": "ก้องปิดไซเรน",
+   "t0": 57.8337,
+   "t1": 58.7767,
+   "speaker": "narr"
+  },
+  {
+   "id": "s56",
+   "text": "แต่สายไปแล้ว",
+   "t0": 58.7767,
+   "t1": 60.2497,
+   "speaker": "narr",
+   "emph": "สายไปแล้ว",
+   "colour": "red"
+  },
+  {
+   "id": "s56",
+   "text": "ทั้งฝูงรู้แล้ว",
+   "t0": 60.2497,
+   "t1": 61.3067,
+   "speaker": "narr"
+  },
+  {
+   "id": "s56",
+   "text": "ว่าเขาอยู่ตรงไหน",
+   "t0": 61.3067,
+   "t1": 62.8777,
+   "speaker": "narr"
+  },
+  {
+   "id": "s57",
+   "text": "เสียง กับแสง",
+   "t0": 63.1247,
+   "t1": 65.0017,
+   "speaker": "narr",
+   "emph": "เสียง กับแสง",
+   "colour": "amber"
+  },
+  {
+   "id": "s57",
+   "text": "คือสิ่งที่เรียกมัน",
+   "t0": 65.0017,
+   "t1": 66.3477,
+   "speaker": "narr"
+  },
+  {
+   "id": "s58",
+   "text": "ขับไปสิ!",
+   "t0": 66.5417,
+   "t1": 67.1547,
+   "speaker": "tos"
+  },
+  {
+   "id": "s58",
+   "text": "จะจอดให้มันกิน",
+   "t0": 67.1547,
+   "t1": 67.9547,
+   "speaker": "tos"
+  },
+  {
+   "id": "s58",
+   "text": "หรือไง!",
+   "t0": 67.9547,
+   "t1": 68.8257,
+   "speaker": "tos"
+  },
+  {
+   "id": "s59",
+   "text": "รถข้างหน้า",
+   "t0": 68.9167,
+   "t1": 69.8177,
+   "speaker": "kong"
+  },
+  {
+   "id": "s59",
+   "text": "ขยับไม่ได้!",
+   "t0": 69.8177,
+   "t1": 71.1997,
+   "speaker": "kong"
+  },
+  {
+   "id": "s60",
+   "text": "พี่! ผมเคยผ่านแถวนี้",
+   "t0": 71.3337,
+   "t1": 73.0437,
+   "speaker": "james"
+  },
+  {
+   "id": "s60",
+   "text": "มีทางลง",
+   "t0": 73.0437,
+   "t1": 73.9617,
+   "speaker": "james",
+   "emph": "ทางลง",
+   "colour": "amber"
+  },
+  {
+   "id": "s60",
+   "text": "ข้างรถคันนั้น!",
+   "t0": 73.9617,
+   "t1": 75.1157,
+   "speaker": "james"
+  }
+ ]
+}

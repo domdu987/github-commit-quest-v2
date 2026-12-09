@@ -1,0 +1,7 @@
+shot C camera g173->g239: position moves 0.200 units, pan 4.938 deg = about 85.8 px, tilt -0.001 deg = about 0.0 px
+shot C camera g200->g201: position moves 0.004 units, pan 0.011 deg = about 0.2 px, tilt 0.001 deg = about 0.0 px
+shot C camera g173->g174: position moves 0.000 units, pan 0.017 deg = about 0.3 px, tilt -0.000 deg = about 0.0 px
+shot C camera g238->g239: position moves 0.000 units, pan 0.204 deg = about 3.5 px, tilt -0.003 deg = about 0.1 px
+set pass (linear, denoised, before post) g200 vs g201: pixels changing by >10 %: 11.5 %, >25 %: 4.5 %, >50 %: 2.1 %; per 160-row band, top to bottom, >10 %: [0, 0, 1, 10, 35, 29, 13, 4]
+set pass (linear, denoised, before post) g201 vs g202: pixels changing by >10 %: 9.7 %, >25 %: 3.1 %, >50 %: 0.9 %; per 160-row band, top to bottom, >10 %: [0, 0, 1, 12, 28, 23, 11, 3]
+set pass (linear, denoised, before post) g202 vs g203: pixels changing by >10 %: 10.1 %, >25 %: 3.2 %, >50 %: 0.9 %; per 160-row band, top to bottom, >10 %: [0, 0, 1, 13, 30, 24, 10, 3]
