@@ -323,6 +323,12 @@ face decal; inputs in `dz09/v17/kong_ai/in/`) needs a new user decision and his 
   exists, and `stage.py` line 354's bare `raise` then kills the worker. Fix: delete the 0-byte file (it regenerates). A full scan of the
   399,338 cache PNGs (signature and IEND tail) found no other bad file. If a worker log shows `pose retry ... cannot identify image file`,
   delete that file and relaunch.
+- sc06 v3 must-fixes are done and committed (168855d): S139 no glove box, S141 head gap, S146 hands clear of the standing cutter,
+  S151 without James, the black's sting louder (`mix_sc06.wav` rebuilt). Its final waits its turn after sc02-sc05.
+  **Do not put a lens on ones when it follows a drawing on twos.** S146 tried it (the camera aimed at the ones-clock head): Kong swung
+  back and forth 8-10 px at 360 wide every other frame, which reads worse than the whole frame stepping on twos. A lens on ones is
+  only fine when it does not track the puppet (a slow independent push or pan).
+- sc02 relaunched again 18:16 UTC (1,268/1,776; the 2-hour background cap). The A-class shots S039-S061 render last.
 - Hook v6 final (look3) is done and was sent to the user (`v10/film/DZ09_EP1_hook_916_v6_send.mp4`).
 - The sc02 final was relaunched at 14:06 UTC with 486 of 1,776 frames done (`run_final.py ep --scene sc02 --tier final --size 720x1280 --spawn 4`).
   Between 13:20 and 13:35 UTC, OOM kills (rc -9) and Chromium "Target crashed" in the sprite pages (rc 1) stopped three workers.
