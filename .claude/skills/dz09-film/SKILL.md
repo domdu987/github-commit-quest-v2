@@ -313,7 +313,16 @@ face decal; inputs in `dz09/v17/kong_ai/in/`) needs a new user decision and his 
 
 ## 10. Resume here (2026-12-04 22:30 UTC)
 
-**2026-12-05 update (read first):**
+**2026-12-09 update (read first):**
+- Hook v6 final (look3) is done and was sent to the user (`v10/film/DZ09_EP1_hook_916_v6_send.mp4`).
+- The sc02 final was relaunched at 14:06 UTC with 486 of 1,776 frames done (`run_final.py ep --scene sc02 --tier final --size 720x1280 --spawn 4`).
+  Between 13:20 and 13:35 UTC, OOM kills (rc -9) and Chromium "Target crashed" in the sprite pages (rc 1) stopped three workers.
+  They happened while a parallel workflow ran extra Blender processes. During finals, do not start other Blender jobs beyond the 4 render processes.
+  A light one-thread test at nice 19 is fine.
+- The user asked for a skill for the character motion of the toon-3D clip: `.claude/skills/toon3d-character-motion` packages the existing
+  `v18/toon3d` code (not a rewrite). It was sent as a `.skill` file. EP.1 still stays on the 2.5D puppets.
+
+**2026-12-05 update:**
 - The user asked how the parked true-3D toon test (`v18/toon3d/toon3d_test_10s_v2_H.mp4`) moves so smoothly, then said "ผมแค่ถามเฉยๆ" and "ไม่ต้องเทียบ ทำแบบที่ทำอยู่ตอนนี้ให้เสร็จ". The film stays 2.5D puppets on twos, and EP.1 is to be finished. A smooth-motion overlay test (`wk8/smooth`) was started and then cancelled; no file changed.
 - The user approved deleting the old hook v4 frames: 20,145 PNG files under `v10/film/out` are deleted. Logs and json files are kept, and `DZ09_EP1_hook_916_v4.mp4` stays.
 - Standing approval, 06:45 UTC: when a finals render task hits the 2-hour background limit, restart it with the same command until the EP.1 finals are done. Its frames resume.
