@@ -314,6 +314,15 @@ face decal; inputs in `dz09/v17/kong_ai/in/`) needs a new user decision and his 
 ## 10. Resume here (2026-12-04 22:30 UTC)
 
 **2026-12-09 update (read first):**
+- **User rule, 16:40 UTC: "ไม่ต้องรายงาน ทำเสร็จแล้วส่งคลิปที่เสร็จแล้วมาแค่นั้น".** No progress, status or plan messages. Keep working
+  silently (relaunch renders, fix, check) and send only finished clips: each scene final as soon as it is conformed and checked, then
+  the EP.1 master. The caption is one short line; a real weak point you found goes in that line. This overrides section 1's "send
+  early / every report says" for EP.1. Background-task wakeups that need no user decision get an empty reply.
+- sc02 relaunch 16:16 UTC with 878 of 1,776 frames. Worker 1 had died at 14:32: a 0-byte sprite cache file
+  (`v8/cast/tmp/_cache/<key>_c.png`, written 2026-12-04 17:39) is never regenerated because `raster8.py` only checks that the file
+  exists, and `stage.py` line 354's bare `raise` then kills the worker. Fix: delete the 0-byte file (it regenerates). A full scan of the
+  399,338 cache PNGs (signature and IEND tail) found no other bad file. If a worker log shows `pose retry ... cannot identify image file`,
+  delete that file and relaunch.
 - Hook v6 final (look3) is done and was sent to the user (`v10/film/DZ09_EP1_hook_916_v6_send.mp4`).
 - The sc02 final was relaunched at 14:06 UTC with 486 of 1,776 frames done (`run_final.py ep --scene sc02 --tier final --size 720x1280 --spawn 4`).
   Between 13:20 and 13:35 UTC, OOM kills (rc -9) and Chromium "Target crashed" in the sprite pages (rc 1) stopped three workers.
