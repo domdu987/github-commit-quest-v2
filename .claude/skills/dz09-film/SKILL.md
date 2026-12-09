@@ -314,6 +314,7 @@ face decal; inputs in `dz09/v17/kong_ai/in/`) needs a new user decision and his 
 ## 10. Resume here (2026-12-04 22:30 UTC)
 
 **2026-12-09 update (read first):**
+- **STOPPED by the user, 2026-12-09 22:20 UTC: "ไม่ต้องทำล่ะ".** All EP.1 final renders, the chain and the sc02 review workflow were stopped; no process is left. This cancels the standing "restart until the finals are done" approval: do NOT relaunch anything unless the user asks again. State kept on disk (resumable): sc02 final 1776/1776, conformed to `ep1/pipe/out_look3/DZ09_EP1_sc02_916_v3.mp4` (74.0 s, -14.0 LUFS, -1.9 dBTP, audio identical to v1, every frame matches its raw final; NOT sent, its review was stopped before any findings); sc03 497/1809; sc04-sc06 0. To resume only if asked: `bash ep1/pipe/run_chain.sh` (skips sc02 by `out_look3/DONE_sc02`). Disk: the regenerable comp folders were deleted (11 GB free).
 - **User rule, 16:40 UTC: "ไม่ต้องรายงาน ทำเสร็จแล้วส่งคลิปที่เสร็จแล้วมาแค่นั้น".** No progress, status or plan messages. Keep working
   silently (relaunch renders, fix, check) and send only finished clips: each scene final as soon as it is conformed and checked, then
   the EP.1 master. The caption is one short line; a real weak point you found goes in that line. This overrides section 1's "send
