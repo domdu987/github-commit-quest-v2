@@ -45,6 +45,10 @@ v2 (review of the draft; mix only unless noted):
     gain movement inside a voice period).
   * the gains (KEY_DB, DROPS_DB, the runners' RUN_OTHERS_DB / RUN_NEAR_DB, the walla and burst) were set by measuring
     the stems (wk6/sc06v2/mix_check.py, ev_delta.py) against the review's targets.
+v3 (v2 verify, S160): the black's trailer hit was ducked 9 dB under 'ใคร' (which ends 0.25 s into the black) and came out
+    at -27.5 dBFS over its first 0.15 s, too weak to land the black.  The effects duck is released from the black on and
+    the hit and its harmonics copy go up from -4.0 to STING_DB (the verify's simulation: about -12 dBFS full band over the
+    black's first 0.15 s, sample peak after the black about -4.6 dBFS).
 """
 import os, sys, json, math, subprocess, random
 import numpy as np
@@ -92,6 +96,7 @@ RUN_DIP = (46.3, 46.5, 47.8, 48.1, -5.0)          # v2: the music and the rain d
 # the bed and >= 12 dB under the voice where the two fit; S157 / S159's chase bed sits only 14-16 dB under the voice)
 RUN_TRIM = dict(line156=-2.0, s157=0.0, s158=-3.8, s159=-0.5)
 KEY_YIELD_DB = 0.5      # v2: the KEY buffer alone gives way where it would take a voiced window under FLOOR_DB + this
+STING_DB = 2.0          # v3: the black's trailer hit and its harmonics copy (v2: -4.0, and ducked 9 dB: -27.5 dBFS, too quiet)
 MISSING = ["no recorded gate, chain, crowbar, blood-drop or body sounds: all synthesised (sfx_synth6.py and scenes 02-05's synths)",
            "the argument under S155 is the narration track's own lines of the three, filtered (no separate recording)",
            "no forecourt crowd murmur, river water or hospital sounds: none recorded, none synthesised"]
@@ -405,11 +410,11 @@ def main():
     k = int(0.004 * SR); cut[I(t_black):I(t_black) + k] = np.linspace(1, 0, k)[:len(cut[I(t_black):I(t_black) + k])]
     for b in (fx, hits, mus, key, keyh, drops, runb, wal): b *= cut[:, None]
     hit = load(os.path.join(HOOK_SFX, "hit_trailer.wav"))
-    put(fx, hit, t_black, -4.0, fout=0.6); T["black_hit"] = t_black
+    put(fx, hit, t_black, STING_DB, fout=0.6); T["black_hit"] = t_black
     hh = fband(hit, 150.0, 600.0)                            # v2: its upper harmonics, saturated, 10 dB under it (phones)
     hh = np.tanh(4.0 * hh / (np.abs(hh).max() + 1e-9)); hh = fband(hh, 150.0, 600.0)
     hh *= rms(fband(hit, 0.0, 150.0)) / (rms(hh) + 1e-12) * db(-10.0)
-    put(fx, hh, t_black, -4.0, fout=0.6); ev["S160 hit harmonics"] = (t_black, 0.6, "fx")
+    put(fx, hh, t_black, STING_DB, fout=0.6); ev["S160 hit harmonics"] = (t_black, 0.6, "fx")
     fx *= db(-7.0); key *= db(-7.0)
     # ================================================================== ducking + the guarantee
     env = np.convolve(np.abs(v), np.ones(int(0.12 * SR)) / int(0.12 * SR), "same")
@@ -419,6 +424,7 @@ def main():
     hw = np.zeros(N); i_h = I(F0 + JOIN_HOLD); r_ = int(0.5 * SR)
     hw[:i_h] = 1.0; hw[i_h:i_h + r_] = np.linspace(1.0, 0.0, r_)[:max(0, min(r_, N - i_h))]
     duck = np.minimum(duck, db(-8.0 * hw)); fxduck = np.minimum(fxduck, db(-9.0 * hw))
+    fxduck[I(t_black):] = 1.0                                # v3: the black's hit is not ducked under 'ใคร' (v2: -9 dB to 54.1 s)
     T["join"] = dict(duck_hold_s=JOIN_HOLD, rain_file_offset_s=0.2)
     speak = env > 0.012
     win = int(0.4 * SR); hop = int(0.1 * SR); vv = voice.mean(1)

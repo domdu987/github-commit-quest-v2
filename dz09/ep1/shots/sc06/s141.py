@@ -5,7 +5,13 @@ lens; the wet street (the caption band) is empty.
 v2 (review): at 135 mm they were 48-52 px tall (7.5-8 % of the frame), bunched into one clump by k 63, and read as three
 pedestrians.  Now LENS mm (about 12 % of the frame), the look point raised LOOK_DZ so the lamp head stays in the top of
 the frame and their heads sit above the caption band; the walkers hunched (SHAMBLE lean), heads lolled, arms hanging
-forward, the standing one swaying wider; marks spread so at least about 1 m stays between them all shot."""
+forward, the standing one swaying wider; marks spread so at least about 1 m stays between them all shot.
+v3 (v2 verify): the 1 m held in 3D only.  At 210 mm the 4 m depth gap does not separate them on screen: blue d_inf1
+(walking north = screen right) and yellow d_inf3 (south-west = screen left) closed to a 5 px head gap at 360 by k 62-63,
+the yellow head half hidden, under 'มาทั้งฝูง'.  d_inf3 now starts 1 m further north (about +30 px at 360); accept: the
+blue-yellow head gap at least 10 px at 360 on every frame k 0-63.  Also: the far lamp head is NOT in the frame at 210 mm
+(v1 had it top right); bringing it back needs a lens of about 190 mm or shorter, which shrinks the dead again, so it
+stays out."""
 import os, sys, math, importlib.util
 from epbase import *
 
@@ -30,7 +36,7 @@ ARMS = dict(arm_n=dict(hand=(0.34, 0.80), elbow=None, hand_shape="claw"),
             arm_f=dict(hand=(0.24, 0.88), elbow=None, hand_shape="claw"))
 # (cast key, start (local x, y), heading (local), cycle phase s); None heading = standing, swaying
 WALK = (("d_inf1", (-115.0, -9.6), (0.15, 1.0), 0.10),
-        ("d_inf3", (-119.2, -6.9), (-0.60, -1.0), 0.85),     # v2: heading was (-0.30, -1.0)
+        ("d_inf3", (-119.2, -5.9), (-0.60, -1.0), 0.85),     # v2: heading was (-0.30, -1.0); v3: start y was -6.9
         ("d_inf8", (-121.8, -11.0), None, 0.0))               # v2: y was -9.1
 ZST = L.O.z + L.riv.ZS
 

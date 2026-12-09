@@ -7,14 +7,14 @@ the flattest insert of the scene (p95 luma 65: the hook's work lamp is off here 
 is the hook's S09 macro axis (presets.table 'macro': off the gauge on its LED side) mapped through cutter_rig's turn,
 CAM_D from the gauge, at LENS, aimed LOOK_W of the way from the gauge to the tip (and LOOK_DZ), so the LEDs sit above
 the caption band and the jaws inside the right edge; the push (K_PUSH, on ones) closes PUSH of the distance toward the
-jaws.  The gloves are on the handles (cutter3d hand=True; F.cut_hand is not parented to the cutter, so it is moved
-here by the cutter's own matrix and put back by begin()).  The key: a sodium spot from the street-lamp side
+jaws.  v3 (v2 verify): no gloves (cutter3d hand=False).  hand=True put a beige-grey rounded box on the loop handle that
+read as a box, not as Kong's black glove; the body runs out of frame left, so the holder is implied (arms=True is not
+used: cut_arm's skin-coloured cylinders).  The key: a sodium spot from the street-lamp side
 (sc06_s139_key, KEY_CONE, on the tips, the link and the gauge; props_off hides it in the next shot), and
 post_macro(EXPO) --
 sc06_lib's MACRO_EXPO is not changed (sc06_lib is in every scene-06 shot's DEPS)."""
 import os, sys, math, importlib.util
 import bpy
-from mathutils import Matrix
 from epbase import *
 
 
@@ -45,24 +45,11 @@ def setup(F):
     L.prep6(F)
 
 
-def _move_hand(F, Mv):
-    """the gloves (F.cut_hand, not parented to the cutter) by the cutter's own move; begin() puts them back."""
-    h = F.cut_hand
-    for o, m0 in F._moved:
-        if o is h: H0 = m0; break
-    else:
-        bpy.context.view_layer.update(); H0 = h.matrix_world.copy(); F._moved.append((h, H0))
-    h.matrix_world = Mv @ H0
-    bpy.context.view_layer.update()
-
-
 def frame(F, g, t, u):
     L.always6(F, g)
     tau, tc, tt = L.clock(F, t)
     tip = L.CHAIN + Z(0.02)
     R = L.L3.cutter_rig(F, tip, TOWARD)                     # the cutter turned about the hook's jaw point onto the link
-    Mv = Matrix.Translation(tip) @ R.to_4x4() @ Matrix.Translation(-Vector(F.A["cutter_jaw"]))
-    _move_hand(F, Mv)
     led = bpy.data.objects["cutter3d_led1"].matrix_world.translation.copy()
     jaws = tip + (led - tip) * 0.15                         # just behind the tips, on the link
     cam0 = led + (R @ Vector(S09_DIR)).normalized() * CAM_D
@@ -71,7 +58,7 @@ def frame(F, g, t, u):
     cam = cam0 + (jaws - cam0) * (PUSH * w)
     look = look0 + (jaws - look0) * (0.25 * PUSH * w)
     F.camera(cam, look, F.pick(LENS, 26), focus=jaws, k=16.0, kmax=14, clip=0.02, shake=hand_cam(t, 0.06, 1.0))
-    F.cutter3d(True, jaw=0.45, bars=3, hand=True, arms=ARMS)
+    F.cutter3d(True, jaw=0.45, bars=3, hand=False, arms=ARMS)   # v3: hand was True (the glove box)
     # the key: from the street lamp's side (south, high), on the tips and the link
     lamp = L.RL(2.0, -16.0, 14.6)                           # the nearest street lamp's head (riv STREET_LAMPS[0])
     src = tip + (lamp - tip).normalized() * KEY_D
